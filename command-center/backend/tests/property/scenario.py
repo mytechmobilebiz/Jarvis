@@ -221,6 +221,9 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
     # next import of a backup holding it; owner Q6): the test copy imports the decision backup again (deviation 240)
     await run.import_(decision)
     tc_seq.append(decision)
+    reviewed = {h.get("message") for h in holds}
+    if round4:  # D-63: what the next import listed and the review had not seen
+        await review_next_listed(run, reviewed, decision, tc_seq, "test copy")
     tc = await state()
     o.check_no_readable_leak(run, "A1", tc, fam_a, decision, "test copy after the review")
     o.check_certain_derive(run, "A2", tc, {h.get("message") for h in await run.api.holds()}, fam_a,
@@ -228,7 +231,7 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
     group_a = await check_c(run, "test copy after the review", decision)
     two = None
     if second and round4:
-        two = await two_files(run, tmp, decision, tc_seq, tc)
+        two = await two_files(run, tmp, decision, tc_seq, tc, reviewed)
         group_a = two["group_a"] | group_a
         fam_a, tc = two["fam_a"], two["tc"]
     elif second:
@@ -430,8 +433,40 @@ class first_file_withholds:
             self.run.withholds, self.full = self.full, None
 
 
-async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.Snapshot], tc: dict[str, Any]
-                    ) -> dict[str, Any]:
+NEXT_REVIEW_ROUNDS = 2
+
+
+async def review_next_listed(run: Run, reviewed: set[Any], snap: hs.Snapshot, tc_seq: list[hs.Snapshot],
+                             where: str) -> int:
+    """D-63 (fix round 4, step F4; round-4 arm): the review is complete when Held for review lists nothing the admin
+    has not looked at. An admin's keep can make a hold's conversation a group conversation (withheld_here), and the
+    documented next import then holds what links to it, an orphaned conversation whose inherited fork marker names it
+    by an uncertain link (O-D1; 13481, 13487): the export waits for those. The admin reviews what the next import listed
+    and has not seen (A3 checks its evidence first, as after Settle; the same scripted review: released only when the
+    ground truth calls it independent), then the next import again; at most NEXT_REVIEW_ROUNDS times. Holds reviewed
+    before are never reviewed again (a released row re-listed while its text waits, RECON-52/55, stays as it is).
+    Returns how many listed holds are still unseen (A5 then reports the export's refusal as before)."""
+    for n in range(NEXT_REVIEW_ROUNDS + 1):
+        new = [h for h in await run.api.holds() if h.get("message") not in reviewed]
+        if not new or n == NEXT_REVIEW_ROUNDS:
+            if new:
+                run.notes.append("D-63: %s: %d hold(s) still listed and unseen after %d review rounds" % (
+                    where, len(new), n))
+            return len(new)
+        st = await state()
+        run.notes.append("D-63: %s: the next import listed %d hold(s) the review had not seen (%s); reviewed" % (
+            where, len(new), ", ".join(sorted({",".join(h.get("relations") or []) for h in new}))))
+        o.check_evidence(run, "A3", new, st, snap, "%s, listed by the next import" % where)
+        await o.scripted_review(run, new, st, "%s, listed by the next import" % where)
+        reviewed |= {h.get("message") for h in new}
+        o.check_released_blank(run, "A1", await state(), "%s, after reviewing what the next import listed" % where)
+        await run.import_(snap)
+        tc_seq.append(snap)
+    return 0
+
+
+async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.Snapshot], tc: dict[str, Any],
+                    reviewed: set[Any] | None = None) -> dict[str, Any]:
     """The round-4 arm's second withhold (round-3 releases N1, S1 and S2): the test copy exports the first decisions
     file; JARVIS goes on (a new conversation among the operations), the test copy imports the next backup and
     withholds W2 there (most of the time in a conversation the decision backup did not hold), Settle, review, the next
@@ -480,6 +515,9 @@ async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.S
     o.check_released_blank(run, "A1", await state(), "test copy after the second review")
     await run.import_(d1b)
     tc_seq.append(d1b)
+    reviewed = set(reviewed or ()) | {h.get("message") for h in holds}
+    await review_next_listed(run, reviewed, d1b, tc_seq,
+                             "test copy, second withhold")  # D-63
     tc = await state()
     o.check_no_readable_leak(run, "A1", tc, fam_a, d1b, "test copy after the second review")
     group_a = await check_c(run, "test copy after the second review", d1b)

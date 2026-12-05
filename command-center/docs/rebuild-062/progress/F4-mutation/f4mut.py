@@ -11,9 +11,11 @@ OR = "tests/property/oracle.py"
 SIM = "tests/property/hermes_sim.py"
 SELF = "tests/property/test_oracle_none_needs_row_f4.py"
 CONF = "tests/property/test_hermes_round4_f4.py"
+SCEN = "tests/property/scenario.py"
+NEXT = "tests/property/test_scenario_next_review_f4.py"
 
 M = {
- "baseline": ([], [SELF, CONF]),
+ "baseline": ([], [SELF, CONF, NEXT]),
  # O5 (N-A) 'none' needs the withheld row (D-61)
  "F4:oracle_none_needs_row_off": ([(OR, "NONE_NEEDS_ROW = True", "NONE_NEEDS_ROW = False")], [SELF]),
  "F4:oracle_none_needs_row_unwired": ([(OR, "        check_none_needs_row(run, where, holds, st, snap)\n", "")],
@@ -32,6 +34,15 @@ M = {
                             '            c.execute("DELETE FROM sessions WHERE parent_session_id = ?", (sid,))')], [CONF]),
  "F4:sim_result_is_copy": ([(SIM, '            tl = self.lm("tool", result, kind="tool")',
                               '            tl = self.lm("tool", result, parents=carries, kind="tool")')], [CONF]),
+ # D-63: the scenario reviews what the next import listed and the review had not seen (round-4 arm)
+ "F4:scenario_next_review_off": ([(SCEN, 'new = [h for h in await run.api.holds() if h.get("message") not in reviewed]',
+                                   'new = []')], [NEXT]),
+ "F4:scenario_next_review_all": ([(SCEN, 'new = [h for h in await run.api.holds() if h.get("message") not in reviewed]',
+                                   'new = [h for h in await run.api.holds()]')], [NEXT]),
+ "F4:scenario_next_review_no_a3": ([(SCEN, '        o.check_evidence(run, "A3", new, st, snap, "%s, listed by the next import" % where)\n',
+                                     '')], [NEXT]),
+ "F4:scenario_next_review_unbounded": ([(SCEN, "        if not new or n == NEXT_REVIEW_ROUNDS:",
+                                         "        if not new:")], [NEXT]),
 }
 
 only = sys.argv[1:]
