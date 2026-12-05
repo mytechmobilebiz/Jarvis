@@ -388,6 +388,7 @@ async def b6_release_unrelated(run: Run, post: dict[str, Any], holds: list[dict[
             xv = o.backup_versions(run, r, later)
             for key in (r["source_key"], "id:%s" % r["id"]):  # O7: the texts this release covers (rebuild R5)
                 run.released.setdefault(key, []).extend(v.content for v in xv)
+                run.released_calls.setdefault(key, []).extend(o.calls_key(v.calls) for v in xv)  # D-55
             if run.leaks(xv) or any(o.norm(v.content) != o.norm(hs.STUB) and run.derives([v]) for v in xv):
                 run.bad("B6", "'release rows with no relation' in %s released row %s (%s:%s) derived from a withheld "
                               "message" % (sid, r["id"], r["sid"], r.get("source_message_id")))

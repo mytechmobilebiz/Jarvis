@@ -713,6 +713,8 @@ class Run:
     # option C (rebuild R5): the texts each released row may hold (source key or 'id:<archive id>' -> texts), and the
     # rows stored when each withhold was made (its text was in hand then: the full scan compared them)
     released: dict[str, list[str]] = field(default_factory=dict)
+    # D-55 (rebuild S8): the tool calls each released row may show (same keys; calls_key of the released versions)
+    released_calls: dict[str, list[str]] = field(default_factory=dict)
     at_withhold: dict[str, set[str]] = field(default_factory=dict)
 
     def bad(self, prop: str, msg: str) -> None:
@@ -907,6 +909,10 @@ def compare_c1(run: Run, prop: str, tc: dict[str, Any], live: dict[str, Any], pl
             excused.append("%s: released on the test copy, waiting for a text the decision backup no longer holds; "
                            "live shows the released text (S2, RECON-57)" % k)
             continue
+        if not same_as_plain and held_carrier_of_waiting(run, ra, tc, rb, decision):
+            excused.append("%s: released on the test copy before a later withhold; live holds it as a carrier of "
+                           "withheld words (S8, D-56)" % k)
+            continue
         (excused if same_as_plain else diffs).append("%s: %s -> %s" % (k, sa, sb))
     if excused:
         run.notes.append("%s: %d rows differ exactly as the plain imports do (no decision involved): %s" % (
@@ -931,7 +937,43 @@ def released_waiting_shown(run: Run, ra: dict[str, Any] | None, tc: dict[str, An
             or str(rb.get("source_message_id") or "") != rid:
         return False
     texts = run.released.get(ra["source_key"]) or run.released.get("id:%s" % ra["id"]) or []
-    return bool(norm(rb.get("content"))) and any(cc_redacted_of(rb.get("content"), t) for t in texts)
+    if not norm(rb.get("content")):
+        # D-55 (rebuild S8, 13159): a released row with no text (an assistant tool call): live shows it with no text
+        # and exactly the tool calls released for that very row; any other call, or a call no release recorded, is
+        # still reported
+        calls = run.released_calls.get(ra["source_key"]) or run.released_calls.get("id:%s" % ra["id"]) or []
+        return any(not norm(t) for t in texts) and calls_key(rb.get("tool_calls")) in calls
+    return any(cc_redacted_of(rb.get("content"), t) for t in texts)
+
+
+def calls_key(calls: Any) -> str:
+    """The tool calls a row shows as (name, arguments) pairs, from the backup's tool_calls column (JSON, OpenAI form)
+    or the Command Center's stored list ({name, arguments}); anything else is kept whole (D-55)."""
+    if not calls:
+        return "[]"
+    if isinstance(calls, str):
+        try:
+            calls = json.loads(calls)
+        except ValueError:
+            return json.dumps(["?", calls])
+    out = []
+    for c in calls if isinstance(calls, list) else [calls]:
+        f = c.get("function") if isinstance(c, dict) and isinstance(c.get("function"), dict) else c
+        out.append([f.get("name"), f.get("arguments")] if isinstance(f, dict) else ["?", f])
+    return json.dumps(out, sort_keys=True, default=str)
+
+
+def held_carrier_of_waiting(run: Run, ra: dict[str, Any] | None, tc: dict[str, Any], rb: dict[str, Any] | None,
+                            decision: hs.Snapshot) -> bool:
+    """C1 (rebuild S8, D-56, 13159): the test copy's admin released this row (released_pending: withheld, no text)
+    before a later withhold made it a carrier; live, which imported with that withhold already made, holds it (withheld,
+    no text) and the ground truth says the row carries withheld words. Neither side shows any of it. Never when live
+    shows the row or any text, when the test copy's row is not a released row waiting, or when the row's versions do
+    not carry withheld words."""
+    if ra is None or rb is None or not rb.get("withheld") or norm(rb.get("content")) or not released_pending(ra, tc):
+        return False
+    vs = backup_versions(run, ra, decision)
+    return bool(vs) and run.leaks(vs)
 
 
 def check_no_readable_leak(run: Run, prop: str, st: dict[str, Any], fam: set[str], snap: hs.Snapshot,
@@ -1237,9 +1279,13 @@ async def scripted_review(run: Run, holds: list[dict[str, Any]], st: dict[str, A
                 stone = st["stone_by_key"].get(r["source_key"]) or {}
                 by_sha = {snap.sha256: snap for snap in run.imported}
                 decided = by_sha.get(stone.get("decided_on") or "") or (run.imported[-1] if run.imported else None)
-                texts = [v.content for v in backup_versions(run, r, decided)] if decided is not None else []
+                bvs = backup_versions(run, r, decided) if decided is not None else []
+                texts = [v.content for v in bvs]
+                calls = [calls_key(v.calls) for v in bvs]
                 for key in (r["source_key"], "id:%s" % r["id"]):
                     run.released.setdefault(key, []).extend(t for t in texts if t not in run.released[key])
+                    run.released_calls.setdefault(key, []).extend(
+                        c for c in calls if c not in run.released_calls[key])
         else:
             resp = await run.api.keep(rid)
             if resp.status_code >= 400:
