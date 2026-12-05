@@ -105,3 +105,15 @@ def test_a_file_s_hold_carries_what_its_none_was_compared_with_and_its_form():
     assert st.compared == ("a", "b") and st.form == identity.PLAIN_FORM
     st = imp._carried_stone({**r, "compared": "a", "form": "<script>"}, via="decisions", after=0)
     assert st.compared == () and st.form == ""
+
+
+def test_f2_stale_none_never_reads_none_when_a_withhold_was_not_compared():
+    """F2 (RECON-72, read side): 'none' compared with fewer withheld texts than there are now reads 'later_withhold';
+    'none' compared with every one stays 'none'; other evidence is never changed."""
+    assert identity.stale_none([NONE], ["w1", "w2"], ["w1", "w2"]) == [NONE]
+    assert identity.stale_none([NONE], ["w1"], ["w1", "w2"]) == [LATER]
+    assert identity.stale_none([NONE], [], ["w1"]) == [LATER]
+    assert identity.stale_none([identity.CONTAINS], ["w1"], ["w1", "w2"]) == [identity.CONTAINS]
+    assert identity.stale_none([NONE, identity.SAME_UID], ["w1"], ["w1", "w2"]) == identity.relation_order(
+        [LATER, identity.SAME_UID])
+    assert identity.stale_none([NONE], ["w1", "w2", "w0"], ["w1"]) == [NONE]

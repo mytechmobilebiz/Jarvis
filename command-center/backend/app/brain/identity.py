@@ -1470,6 +1470,8 @@ async def put_stone(s: AsyncSession, binding: Stone, *, actor: str) -> bool:
               "relations": list(relation_order(binding.relations)),
               "compared": await _compared(s, binding.relations, binding.compared),
               "form": binding.form if binding.form in FORMS else ""}
+    # F2 (RECON-72, N-A on every path): whether this write makes the key an admin's own withhold it was not before
+    becomes_root = not binding.anchor and binding.review != PENDING and not await is_admin_withhold(s, binding.key)
     stmt = pg_insert(BrainTombstone).values(**values)
     stmt = stmt.on_conflict_do_update(
         index_elements=[BrainTombstone.source_key],
@@ -1505,7 +1507,36 @@ async def put_stone(s: AsyncSession, binding: Stone, *, actor: str) -> bool:
             BrainTombstone.source_key == binding.key, BrainTombstone.reason == WITHHELD_BY_ADMIN,
             BrainTombstone.source_at.is_(None), BrainTombstone.source_session_id == binding.session[:200],
             BrainTombstone.source_row_id == binding.row[:200]).values(source_at=binding.at))
+    if becomes_root and await is_admin_withhold(s, binding.key):
+        # a withhold that came later (a decisions file's or a restore's withhold of a key held here for another
+        # withhold, an import's upgrade): the 'none' holds of the other withholds are stale at once
+        await later_withhold_arrived(s, binding.key)
     return changed
+
+
+async def is_admin_withhold(s: AsyncSession, key: str) -> bool:
+    """Whether the key's stone is an admin's own withhold (an anchor 'none' must have been compared with)."""
+    return bool(key) and await s.scalar(select(func.count()).select_from(BrainTombstone).where(
+        BrainTombstone.source_key == key, BrainTombstone.reason == WITHHELD_BY_ADMIN, BrainTombstone.anchor_key == "",
+        BrainTombstone.review != PENDING)) > 0
+
+
+async def later_withhold_arrived(s: AsyncSession, anchor: str) -> list[str]:
+    """F2 (RECON-72): N-A for a withhold however it came in (put_stone, a kept hold of no group): mark_later_withhold
+    and every decision backup it names finished again (the export waits). The backups reopened."""
+    shas = await mark_later_withhold(s, anchor)
+    for sha in shas:
+        await reopen_decision_backup(s, sha)
+    return shas
+
+
+def stale_none(relations: Iterable[str], compared: Iterable[str], anchors: Iterable[str]) -> list[str]:
+    """F2 (RECON-72, read side): a hold's evidence as shown now: 'none' compared with fewer withheld texts than there
+    are now (a later withhold, whatever path brought it) reads 'later_withhold', never 'none'."""
+    found = relation_order(relations)
+    if NO_RELATION in found and not set(anchors) <= set(compared or ()):
+        found = relation_order([LATER_WITHHOLD if r == NO_RELATION else r for r in found])
+    return found
 
 
 async def update_hold(s: AsyncSession, key: str, *, via: str, relations: Iterable[str], decided_on: str = "",

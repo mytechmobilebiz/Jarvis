@@ -1057,7 +1057,8 @@ async def holds(session: AsyncSession, scope: PersonScope) -> list[dict[str, Any
                                                          ArchiveMessage.id > row.id)))
             .order_by(ArchiveMessage.position, ArchiveMessage.id).limit(1))
         hidden = bool((sess.flags or {}).get("title_withheld"))
-        relations = hold_relations(stone)
+        # F2 (RECON-72): 'none' compared with fewer withheld texts than there are now is never shown as 'none'
+        relations = identity.stale_none(hold_relations(stone), stone.compared or [], anchors)
         if sess.source_session_id in uncertain and identity.UNCERTAIN_REL not in relations:
             relations = identity.relation_order([*relations, identity.UNCERTAIN_REL])
         own_uid = identity.row_uid(row)
@@ -1122,6 +1123,10 @@ async def keep_hold(session: AsyncSession, message: ArchiveMessage, *, actor: st
     flag.update(review=identity.KEPT, kept_at=at.isoformat(), kept_by=actor[:200])
     message.flags = {**(message.flags or {}), "withheld_by_admin": flag}
     await session.flush()
+    if not stone.anchor_key and stone.reason == WITHHELD_BY_ADMIN:
+        # F2 (RECON-72): a kept hold of no group is an admin's own withhold from now on (admin_anchor_keys): the 'none'
+        # holds of the other withholds were never compared with it
+        await identity.later_withhold_arrived(session, stone.source_key)
     return stone
 
 

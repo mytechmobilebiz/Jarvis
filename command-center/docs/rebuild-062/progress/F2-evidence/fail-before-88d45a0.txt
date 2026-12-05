@@ -1,0 +1,136 @@
+.....FFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_f2_s1_a_file_withhold_of_a_key_held_here_for_another_withhold_makes_none_stale _
+
+client = <httpx.AsyncClient object at 0x7f4925ceec30>
+fx = {'root': '/tmp/pytest-of-root/pytest-2691/test_f2_s1_a_file_withhold_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2691/...ile_withhold_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2691/test_f2_s1_a_file_withhold_of_0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2691/test_f2_s1_a_file_withhold_of_0')
+
+    async def test_f2_s1_a_file_withhold_of_a_key_held_here_for_another_withhold_makes_none_stale(client, fx, tmp_path):
+        """Live, file by file: f1 brought W2's row as a hold of W1's conversation ('none'); f2 makes that very key an admin's
+        own withhold (the stone is here: the file's 'withholds already here' branch). X (held 'none' for W1, repeating
+        W2) must say 'later_withhold' at once, and the earlier decision is finished again."""
+        mark2 = "zqf2g1s1"
+        pa, ca, b1, f1, f2 = await _held_then_withheld_on_the_test_copy(client, fx, tmp_path, mark2)
+        await _fresh_production()
+        await imp.run(bj.paths(b1), ALL, actor=ADMIN[0], decisions=str(f1))
+        x = await row_id("f2_p", pa[2])
+        assert (await holds(client))[x]["relations"] == [identity.NO_RELATION]
+        first = (await stone_of("f2_p", pa[2])).decided_on
+        await imp.run(bj.paths(fx), ALL, actor=ADMIN[0], decisions=str(f2))
+        w2 = await stone_of("f2_c", ca[1])
+        assert w2.anchor_key == "" and w2.review != identity.PENDING  # W2 is an admin's own withhold here now
+>       await assert_x_stale(client, x)
+
+tests/integration/test_brain_releases_f2_062.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <httpx.AsyncClient object at 0x7f4925ceec30>, x = 3
+
+    async def assert_x_stale(client, x: int) -> None:
+        h = (await holds(client))[x]
+>       assert identity.NO_RELATION not in h["relations"], h
+E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 2, ...}
+E       assert 'none' not in ['none']
+E        +  where 'none' = identity.NO_RELATION
+
+tests/integration/test_brain_releases_f2_062.py:64: AssertionError
+_ test_f2_s2_decisions_apply_of_a_key_held_here_for_another_withhold_makes_none_stale _
+
+client = <httpx.AsyncClient object at 0x7f49260bf240>
+fx = {'root': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_decisions_apply_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2691/...isions_apply_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_decisions_apply_of_0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2691/test_f2_s2_decisions_apply_of_0')
+
+    async def test_f2_s2_decisions_apply_of_a_key_held_here_for_another_withhold_makes_none_stale(client, fx, tmp_path):
+        """decisions-apply (_apply_removal) when the stone is already here as another withhold's hold: live imported the
+        first backup with f1 (W2's row held with W1's conversation, X 'none'), then applies f2 to that run with
+        decisions-apply. X must say 'later_withhold' at once."""
+        mark2 = "zqf2g1da"
+        pa, ca, b1, f1, f2 = await _held_then_withheld_on_the_test_copy(client, fx, tmp_path, mark2)
+        await _fresh_production()
+        out = await imp.run(bj.paths(b1), ALL, actor=ADMIN[0], decisions=str(f1))
+        x = await row_id("f2_p", pa[2])
+        assert (await holds(client))[x]["relations"] == [identity.NO_RELATION]
+        await imp.decisions_apply(str(f2), out["run_id"], actor=ADMIN[0], apply=True)
+        w2 = await stone_of("f2_c", ca[1])
+        assert w2.anchor_key == "" and w2.review != identity.PENDING
+>       await assert_x_stale(client, x)
+
+tests/integration/test_brain_releases_f2_062.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <httpx.AsyncClient object at 0x7f49260bf240>, x = 3
+
+    async def assert_x_stale(client, x: int) -> None:
+        h = (await holds(client))[x]
+>       assert identity.NO_RELATION not in h["relations"], h
+E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 2, ...}
+E       assert 'none' not in ['none']
+E        +  where 'none' = identity.NO_RELATION
+
+tests/integration/test_brain_releases_f2_062.py:64: AssertionError
+_ test_f2_s2_restore_removal_of_a_key_held_here_for_another_withhold_makes_none_stale _
+
+client = <httpx.AsyncClient object at 0x7f49260be690>
+fx = {'root': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_restore_removal_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2691/...tore_removal_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_restore_removal_of_0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2691/test_f2_s2_restore_removal_of_0')
+restore_point = <tests.integration.test_brain_contract_062.restore_point.<locals>.Point object at 0x7f492743a7b0>
+
+    async def test_f2_s2_restore_removal_of_a_key_held_here_for_another_withhold_makes_none_stale(client, fx, tmp_path,
+                                                                                               restore_point):
+        """restore.ps1: a restore point taken while W2's row was held with W1's group ('none', X 'none'); the admin then
+        released W2, the next import brought it back and the admin withheld it; JARVIS deleted W2's conversation; the
+        database is restored and the removals-only file applied (_apply_removal: the stone is here as W1's hold). X must
+        say 'later_withhold' at once, and the earlier decision is finished again."""
+        db = fx["db"]
+        mark2 = "zqf2g1s2"
+        w1 = secret("zqf2g2")
+        pa = conversation(db, "f2_p", T, [("user", "What is the deal worth?"), ("assistant", w1),
+                                          ("user", w2_text(mark2) + " Please confirm.")])
+        ca = conversation(db, "f2_c", T + DAY, [("user", "And the settlement?"), ("assistant", w2_text(mark2))],
+                          parent="f2_p")
+        await run(fx)
+        await withhold(client, await row_id("f2_p", pa[1]))
+        await bj.settle(fx, keep=False)
+        x = await row_id("f2_p", pa[2])
+        assert (await holds(client))[x]["relations"] == [identity.NO_RELATION]
+        first = (await stone_of("f2_p", pa[2])).decided_on
+        restore_point.take()  # W2's row held with W1's group, X 'none'
+        await as_(client, "admin")
+        r = await client.post("/api/brain/holds/%d/release" % await row_id("f2_c", ca[1]), json=TYPED)
+        assert r.status_code == 200, r.text
+        await run(fx)
+        await withhold(client, await row_id("f2_c", ca[1]))
+        delete_conversation(db, "f2_c")
+        removals = tmp_path / "removals.json"
+        await imp.decisions_export(str(removals), removals_only=True)
+        await restore_point.restore()
+        await imp.decisions_apply(str(removals), None, actor=None, apply=True, removals_only=True)
+        w2 = await stone_of("f2_c", ca[1])
+        assert w2.anchor_key == "" and w2.review != identity.PENDING
+>       await assert_x_stale(client, x)
+
+tests/integration/test_brain_releases_f2_062.py:301: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <httpx.AsyncClient object at 0x7f49260be690>, x = 3
+
+    async def assert_x_stale(client, x: int) -> None:
+        h = (await holds(client))[x]
+>       assert identity.NO_RELATION not in h["relations"], h
+E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 2, ...}
+E       assert 'none' not in ['none']
+E        +  where 'none' = identity.NO_RELATION
+
+tests/integration/test_brain_releases_f2_062.py:64: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped]
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped]
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s3_with_w2_in_hand_the_stale_none_is_never_shown
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_s1_a_file_withhold_of_a_key_held_here_for_another_withhold_makes_none_stale
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_s2_decisions_apply_of_a_key_held_here_for_another_withhold_makes_none_stale
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_s2_restore_removal_of_a_key_held_here_for_another_withhold_makes_none_stale
+3 failed, 5 passed in 22.47s
