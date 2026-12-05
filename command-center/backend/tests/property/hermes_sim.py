@@ -186,7 +186,7 @@ class Logical:
     role: str
     text: str
     parents: frozenset[int] = frozenset()  # derived from (a copy of their words made by JARVIS or quoted)
-    kind: str = "typed"  # typed | tool | answer | summary | resend | restate | quote | repeat
+    kind: str = "typed"  # typed | tool | answer | summary | resend | restate | quote | repeat | cut (D-64)
 
 
 @dataclass(frozen=True)
@@ -445,18 +445,63 @@ class Round4Mixin:
                         continue
                     tag = self.tags[(r["session_id"], r["id"])]
                     if m.get("content_truncated") or m.get("content") != r["content"]:
-                        out |= {lm for lm in tag.carries if carried_piece(self.lms[lm].text, m.get("content") or "")}
+                        out |= self._cut_carries(tag, r["content"] or "", m.get("content") or "")
                     else:
                         out |= set(tag.carries)
             snippet = (hit.get("snippet") or "").replace(">>>", "").replace("<<<", "")
             r = by_id.get(hit.get("match_message_id"))
             if r is not None and (r["session_id"], r["id"]) in self.tags:
-                out |= {lm for lm in self.tags[(r["session_id"], r["id"])].carries
-                        if carried_piece(self.lms[lm].text, snippet)}
+                out |= self._cut_carries(self.tags[(r["session_id"], r["id"])], r["content"] or "", snippet,
+                                         snippet=True)
                 hay.append(snippet)
             tt = self.title_tags.get(hit.get("session_id"))
             if tt is not None and hit.get("title"):
                 out |= {lm for lm in self.lineage(tt) if carried_piece(self.lms[lm].text, hit["title"])}
+        return out
+
+    def _cut_carries(self, tag: Tag, full: str, shown: str, *, snippet: bool = False) -> set[int]:
+        """What a part of a message Hermes shows carries (F4, D-64, 13544): a message cut (its first characters, then
+        '…': _shape_message's max_content_len) or the FTS5 snippet of the hit message (a window of its text, '...' at
+        a cut end, the highlight marks read away by the caller). A logical message the row holds as written is carried
+        where it sits: when an occurrence of it has PIECE (16) of its characters, or all of a shorter text, in the
+        part shown; a run of 16 characters that merely repeats some of its words elsewhere in the part shown is not
+        it. The row's own message (its text is the row's whole text: a summary, a fold) becomes a piece of it (a new
+        logical message, the part shown) whose parents are the messages it holds as written in the part shown, and
+        every parent it does not hold as written (a transformed copy: placed nowhere, so kept, fail-closed). A message
+        the row does not hold as written keeps the 16-character rule on the part shown. A part shown that is not
+        found once in the row's text as written: the 16-character rule for every message (as before)."""
+        if snippet:
+            part = shown[3:] if shown.startswith("...") else shown
+            part = part[:-3] if part.endswith("...") else part
+            a = full.find(part) if full and part else -1
+            if a < 0 or full.find(part, a + 1) >= 0:
+                a = -1
+        else:
+            part = shown[:-1] if shown.endswith("\u2026") else shown
+            a = 0 if full and part and full.startswith(part) else -1
+        if a < 0:
+            return {lm for lm in tag.carries if carried_piece(self.lms[lm].text, shown)}
+        b = a + len(part)
+
+        def placed(text: str) -> bool | None:
+            t = (text or "").strip()
+            starts = [i.start() for i in re.finditer(re.escape(t), full)] if t else []
+            if not starts:
+                return None  # not in the row as written
+            return any(min(i + len(t), b) - max(i, a) >= min(PIECE, len(t)) for i in starts)
+
+        out: set[int] = set()
+        for lm in sorted(tag.carries):
+            x = self.lms[lm]
+            if x.text and x.text == full and x.parents:
+                if not carried_piece(x.text, part):
+                    continue
+                keep = {p for p in x.parents if placed(self.lms[p].text) is not False}
+                out.add(self.lm(x.role, part, parents=keep, kind="cut"))
+                continue
+            at = placed(x.text)
+            if at or (at is None and carried_piece(x.text, shown)):
+                out.add(lm)
         return out
 
     def big_tool(self, sid: str, text_row: tuple[str, int] | None, *, shape: str) -> dict[str, int] | None:

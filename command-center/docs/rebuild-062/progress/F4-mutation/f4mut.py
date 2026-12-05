@@ -15,10 +15,11 @@ CONF = "tests/property/test_hermes_round4_f4.py"
 SCEN = "tests/property/scenario.py"
 NEXT = "tests/property/test_scenario_next_review_f4.py"
 REV = "app/brain/review.py"
+CUTT = "tests/property/test_sim_cut_carries_f4.py"
 REL = "tests/integration/test_brain_later_release_f4_062.py"  # needs TEST_DATABASE_URL (own database)
 
 M = {
- "baseline": ([], [SELF, CONF, NEXT]),
+ "baseline": ([], [SELF, CONF, NEXT, CUTT]),
  # O5 (N-A) 'none' needs the withheld row (D-61)
  "F4:oracle_none_needs_row_off": ([(OR, "NONE_NEEDS_ROW = True", "NONE_NEEDS_ROW = False")], [SELF]),
  "F4:oracle_none_needs_row_unwired": ([(OR, "        check_none_needs_row(run, where, holds, st, snap)\n", "")],
@@ -46,6 +47,26 @@ M = {
                                      '')], [NEXT]),
  "F4:scenario_next_review_unbounded": ([(SCEN, "        if not new or n == NEXT_REVIEW_ROUNDS:",
                                          "        if not new:")], [NEXT]),
+ # D-64 (13544): what a message Hermes shows cut carries (the simulator's ground truth)
+ "F4:sim_cut_placed_never": ([(SIM, "            return any(min(i + len(t), b) - max(i, a) >= min(PIECE, len(t)) for i in starts)",
+                               "            return False")], [CUTT]),
+ "F4:sim_cut_window": ([(SIM, "            return any(min(i + len(t), b) - max(i, a) >= min(PIECE, len(t)) for i in starts)",
+                         "            return any(min(i + len(t), b) - max(i, a) > min(PIECE, len(t)) for i in starts)")], [CUTT]),
+ "F4:sim_cut_unplaced_dropped": ([(SIM, "                keep = {p for p in x.parents if placed(self.lms[p].text) is not False}",
+                                   "                keep = {p for p in x.parents if placed(self.lms[p].text)}")], [CUTT]),
+ "F4:sim_cut_fallback_off": ([(SIM, "            if at or (at is None and carried_piece(x.text, shown)):",
+                               "            if at:")], [CUTT]),
+ "F4:sim_cut_prefix_any": ([(SIM, "            a = 0 if full and part and full.startswith(part) else -1",
+                             "            a = 0 if full and part else -1")], [CUTT]),
+ "F4:sim_cut_piece_no_parents": ([(SIM, "                out.add(self.lm(x.role, part, parents=keep, kind=\"cut\"))",
+                                   "                out.add(self.lm(x.role, part, kind=\"cut\"))")], [CUTT]),
+ "F4:sim_cut_snippet_unwired": ([(SIM, """                out |= self._cut_carries(self.tags[(r["session_id"], r["id"])], r["content"] or "", snippet,
+                                         snippet=True)""", """                out |= {lm for lm in self.tags[(r["session_id"], r["id"])].carries
+                        if carried_piece(self.lms[lm].text, snippet)}""")], [CUTT]),
+ "F4:sim_cut_window_inside": ([(SIM, "            return any(min(i + len(t), b) - max(i, a) >= min(PIECE, len(t)) for i in starts)",
+                                "            return any(i >= a and min(i + len(t), b) - i >= min(PIECE, len(t)) for i in starts)")],
+                              [CUTT]),
+ "F4:sim_cut_snippet_ambiguous": ([(SIM, "            if a < 0 or full.find(part, a + 1) >= 0:", "            if a < 0:")], [CUTT]),
  # RECON-84 (13503): a release of a hold 'new in a later backup' covers the content it was compared on (product)
  "F4:release_later_on_evidence_off": ([(REV, "RELEASE_ON_EVIDENCE = brain_groups.RELEASE_ON_EVIDENCE | {identity.LATER_HOLD}",
                                         "RELEASE_ON_EVIDENCE = brain_groups.RELEASE_ON_EVIDENCE")], [REL]),
