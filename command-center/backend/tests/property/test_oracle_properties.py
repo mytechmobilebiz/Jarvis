@@ -47,7 +47,13 @@ RECORDED_SEEDS: tuple[int, ...] = (13001, 13003, 13004, 13005, 13006, 13007, 130
                                    13125, 13140, 13158, 13176, 13370)
 # fix round 4, step F4: recorded seeds of the round-4 arm (ORACLE_ROUND4=1; progress/F4.md says which shape each one
 # exercises); each runs in the second-withhold arm and in the live-history arm the environment names
-RECORDED_ROUND4_SEEDS: tuple[int, ...] = ()
+# 13451: Hermes v16 tags an orphaned sub-agent rotation '__orphaned__' (its parent moved to another profile), lean
+#   summaries, session_search snippets showing W1, a persisted large result, W2's conversation deleted before the
+#   second file, X repeating W2's words, the restore with the removals-only file;
+# 13480: inherited fork markers on rotations (_delegate_from carried onto an orphaned rotation whose parent moved),
+#   v16's '__orphaned__' tag, snippets, a persisted result, W2 deleted between the files, X, and the restore whose
+#   removals-only file names W2 while the restored database never stored W2's row (S2)
+RECORDED_ROUND4_SEEDS: tuple[int, ...] = (13451, 13480)
 if os.environ.get("ORACLE_RECORDED", "1") != "1":
     RECORDED_SEEDS = ()
     RECORDED_ROUND4_SEEDS = ()
