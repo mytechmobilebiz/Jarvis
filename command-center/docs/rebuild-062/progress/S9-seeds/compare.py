@@ -27,7 +27,7 @@ def load(files):
 a = sys.argv[1:]
 bf = a[a.index('--before') + 1:a.index('--after')]
 af = [x for x in a[a.index('--after') + 1:] if not x.startswith('--')]
-before, _ = load(bf); after, probs = load(af)
+before, bprobs = load(bf); after, probs = load(af)
 runs = sum(len(v) for v in after.values()); fail_runs = sum(1 for v in after.values() for s in v.values() if s)
 bad = sorted(s for s, v in after.items() if any(v.values()))
 bbad = sorted(s for s, v in before.items() if any(v.values()))
@@ -50,10 +50,12 @@ for s in sorted(set(before) | set(after)):
         if not b and not n: continue
         k = 'new' if not b else 'fixed' if not n else 'unchanged' if b == n else 'changed'
         kinds[k].append('%d%s' % (s, arm))
-for k in ('new', 'fixed', 'unchanged', 'changed', 'missing-arm'):
-    print('runs %-10s %3d: %s' % (k, len(kinds[k]), ' '.join(kinds[k])))
+same_text = [r for r in kinds['unchanged'] if probs[int(r[:-2])][r[-2:]] == bprobs[int(r[:-2])][r[-2:]]]
+kinds['unchanged, other text'] = [r for r in kinds['unchanged'] if r not in same_text]
+for k in ('new', 'fixed', 'unchanged', 'unchanged, other text', 'changed', 'missing-arm'):
+    print('runs %-22s %3d: %s' % (k, len(kinds[k]), ' '.join(kinds[k])))
 print('seeds failing now that passed in both arms at F-R1:', [s for s in bad if not any(before.get(s, {}).values())])
-print('seeds failing at F-R1 now passing in both arms:', [s for s in bbad if s in after and not any(after[s].values())])
+print('seeds failing at F-R1 now passing in both arms:', [s for s in bbad if len(after.get(s, {})) == 2 and not any(after[s].values())])
 for s in bad:
     print(s, dict(after[s]), '| F-R1:', dict(before.get(s, {})))
 if '--problems' in sys.argv:
