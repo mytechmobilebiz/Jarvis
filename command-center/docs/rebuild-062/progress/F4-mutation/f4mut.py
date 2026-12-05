@@ -30,6 +30,8 @@ M = {
  "F4:sim_marker_carry_off": ([(SIM, "        if self.round4 and carry:", "        if False:")], [CONF]),
  "F4:sim_move_cascades": ([(SIM, '            c.execute("UPDATE sessions SET parent_session_id = NULL WHERE parent_session_id = ?", (sid,))',
                             '            c.execute("DELETE FROM sessions WHERE parent_session_id = ?", (sid,))')], [CONF]),
+ "F4:sim_result_is_copy": ([(SIM, '            tl = self.lm("tool", result, kind="tool")',
+                              '            tl = self.lm("tool", result, parents=carries, kind="tool")')], [CONF]),
 }
 
 only = sys.argv[1:]

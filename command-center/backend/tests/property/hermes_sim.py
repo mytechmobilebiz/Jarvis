@@ -412,7 +412,9 @@ class Round4Mixin:
             out["call"] = self.insert(c, reader, "assistant", "", ts, self.new_uid(), Tag(a_lm, ccarry),
                                       tool_calls=json.dumps([{"id": call, "type": "function", "function": {
                                           "name": "session_search", "arguments": json.dumps(args)}}]))
-            tl = self.lm("tool", result, parents=carries, kind="tool")
+            # the result carries what it shows but is no copy of it (RECON-78: plan 4.3, owner Q8 (a), deviation 249:
+            # withholding the result withholds its own words; the messages it shows stay theirs)
+            tl = self.lm("tool", result, kind="tool")
             out["tool"] = self.insert(c, reader, "tool", result, ts + 0.5, self.new_uid(),
                                       Tag(tl, frozenset({tl} | carries)), call=call)
             words_a = self.answer_text()
@@ -496,7 +498,7 @@ class Round4Mixin:
             out["call"] = self.insert(c, sid, "assistant", "", ts, self.new_uid(), Tag(a_lm, frozenset()),
                                       tool_calls=json.dumps([{"id": call, "type": "function", "function": {
                                           "name": name, "arguments": json.dumps(args)}}]))
-            tl = self.lm("tool", persisted, parents=carried, kind="tool")
+            tl = self.lm("tool", persisted, kind="tool")  # carries, no copy (RECON-78)
             out["tool"] = self.insert(c, sid, "tool", persisted, ts + 0.5, self.new_uid(),
                                       Tag(tl, frozenset({tl} | carries)), call=call)
             self.clock = max(self.clock, ts + 0.5)

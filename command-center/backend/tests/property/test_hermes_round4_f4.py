@@ -252,3 +252,21 @@ def test_f4_arm_off_changes_nothing(tmp_path):
     assert d in {i for i, _, _ in sessions(sim)}
     names = [sim.random_op() for _ in range(200)]
     assert not set(names) & set(hs.ROUND4_WEIGHTS)
+
+
+def test_f4_a_result_carries_what_it_shows_and_is_no_copy_of_it(tmp_path, r4):
+    """RECON-78: a session_search result (and a persisted large result) carries the messages it shows (a row showing
+    W is a carrier of W), but is not their copy: withholding the result withholds its own words (plan 4.3, owner Q8
+    (a), deviation 249), not every message it shows."""
+    for sim, p, summ, _ in _lean_worlds(tmp_path, r4):
+        o_sid = sim.new_session(source="cli")
+        sim.append(o_sid, tool=False)
+        out = sim.search_snippet(o_sid, (p, summ["id"]), words=3)
+        tag = sim.tags[(o_sid, out["tool"])]
+        shown = set(tag.carries) - {tag.origin}
+        if not shown:
+            continue
+        assert sim.lineage(tag.origin) == {tag.origin}
+        assert sim.leaks(tag, shown)  # a carrier of what it shows
+        return
+    raise AssertionError("no search result showing a message")
