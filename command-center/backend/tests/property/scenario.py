@@ -466,6 +466,8 @@ async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.S
         return {"f1": f1, "f1_ok": f1_ok, "tc1": tc1, "fam_a1": fam_a1, "fam_a": fam_a1, "tc": await state(),
                 "group_a": set(), "live": [], "n_tc1": n_tc1, "n_w1": n_w1}
     w2 = run.withholds[-1]
+    if (w2.sid, int(w2.row)) not in decision.rows:
+        run.notes.append("round4: W2's row is not in the decision backup (live's restore point never stores it: S2)")
     settled = await settle_decisions(run, d1b)
     st = await state()
     holds = await run.api.holds()
