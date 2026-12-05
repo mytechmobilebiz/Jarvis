@@ -267,3 +267,16 @@ RECON-67, D-51):
 
 The new tests were not run on i22 itself; the tests closing mutants pass on 443080c as on HEAD (no product change), so
 their evidence is the mutant, not a failure on an earlier tree.
+
+
+## S7 update (2026-11-19): privacy first (P1 / F1, P3, the planted PIN)
+Product change RECON-68 (app/brain/importer.py, later.py, review.py); oracle change D-52; test change D-53
+(progress/S7.md):
+
+| item | now | evidence |
+|---|---|---|
+| P1 13457 13756 (RECON-62 second part, 881c9c6: a carrier of W readable when W's own row is gone) | candidate texts compared for carriers; stand-ins for W's text never give 'none' | `integration/test_brain_w_candidates_s7_062.py` (10): 6 fail on 23632ad, the moved-copy test on 97231d6, the single-withhold JSON test under the "no plain-form test" mutant; both seeds pass in both arms |
+| F1 (13 seeds: 'not in this backup' while W's words were in hand) | stand-in evidence ('other_not_compared' when nothing relates) | 29 of 30 class runs failed in S6, 30 of 30 pass |
+| RECON-62's protection (13409, 13537) | kept | `test_brain_release_twin_s4_062.py` 6 passed; JSON reads never stand in (two tests) |
+| P3 13315 13418 (O2) | oracle reads the stored cut of a released text | `property/test_oracle_stored_cut_s7.py` (5; admitted case fails on 06b35ad's oracle; 3 mutants killed); both seeds pass in both arms |
+| planted PIN under load | check leaves out whole clock-time values only | crafted row reproduces S6's exact failures; `unit/test_planted_check_s7.py` (3); 600 loop runs under load passed (not caught again) |
