@@ -40,6 +40,15 @@ WINDOW_LITERAL_OFF = (ID, "        window = bool(_WINDOW_KEY.search(text, max(0,
                       "        window = False")
 WINDOW_DETECT_OFF = (ID, " or _WINDOW_VALUE.search(text)):", "):")
 QUICK_MARKS_OFF = (ID, '|[:\\[{(,=]\\s?[\'"]|>>>""")', '|[:\\[{(,=]\\s?[\'"]""")')
+MASKS_OFF_B = (ID, "        masked = _masked(r)\n", "        masked = []\n")
+DECODE_ONCE_OFF = (ID, "MASK_DECODE_ONCE = True  # F3", "MASK_DECODE_ONCE = False  # F3")
+FTS_SHAPE_LOOSE = (ID, '_FTS_PAIR = re.compile(r"""(?<![\\w"\'\\\\])>>>(?=\\w)[^"\'\\\\<>]*?(?<=\\w)<<<(?!\\w)""")',
+                   '_FTS_PAIR = re.compile(r">>>[^<>]*?<<<")')
+PARSE_FAILED_IGNORED = (ID, """                and not any(getattr(fn, "failed", False) for fn in decodes)):""", """                ):""")
+O_DECODE_ONCE_OFF = (OR, "MASK_DECODE_ONCE = True\n", "MASK_DECODE_ONCE = False\n")
+O_FTS_SHAPE_LOOSE = (OR, '_FTS_MARK_PAIR = re.compile(r"""(?<![\\w"\'\\\\])>>>(?=\\w)[^"\'\\\\<>]*?(?<=\\w)<<<(?!\\w)""")',
+                     '_FTS_MARK_PAIR = re.compile(r">>>[^<>]*?<<<")')
+O_PARSE_FAILED_IGNORED = (OR, """                and not any(getattr(fn, "failed", False) for fn in steps_here)):""", """                ):""")
 O_MASKS_OFF = (OR, "HIGHLIGHT_MASKS = True", "HIGHLIGHT_MASKS = False")
 O_WINDOW_OFF = (OR, "SNIPPET_WINDOW = True", "SNIPPET_WINDOW = False")
 O_SPANS_OFF = (OR, "DEMAND_SPANS = True", "DEMAND_SPANS = False")
@@ -80,6 +89,16 @@ if "_WINDOW_VALUE" in open(os.path.join(WT, "backend", ID)).read():  # the F3 tr
      "oracle_window_off": [O_WINDOW_OFF],
      "oracle_spans_off": [O_SPANS_OFF],
      "oracle_n4_keep": [O_N4_KEEP],
+    })
+if "MASK_DECODE_ONCE" in open(os.path.join(WT, "backend", ID)).read():  # the F3 tree with the F2 decode-once rule
+    M.update({
+     "f3_masks_off": [MASKS_OFF_B],
+     "f3_decode_once_off": [DECODE_ONCE_OFF],
+     "f3_fts_shape_loose": [FTS_SHAPE_LOOSE],
+     "f3_parse_failed_ignored": [PARSE_FAILED_IGNORED],
+     "oracle_decode_once_off": [O_DECODE_ONCE_OFF],
+     "oracle_fts_shape_loose": [O_FTS_SHAPE_LOOSE],
+     "oracle_parse_failed_ignored": [O_PARSE_FAILED_IGNORED],
     })
 KILL = {}  # filled below once the closing tests exist
 try:
