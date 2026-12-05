@@ -3169,6 +3169,15 @@ class Processor:
                     "flags": {**(row["flags"] or {}), "withheld_by_admin": self._held_flag(held)} if held else {}}
         if released and self._later_session and not self._release_covers(p.m):
             released = False  # a release covers the content it was decided on, never a later backup's (plan 1.2)
+        if (self._later_session and not session_withheld and not released and held is None and not row["withheld"]
+                and not same and not old_key and p.action not in ("excluded", "duplicate")
+                and m.key not in self.ids.by_key and self._release_covers(p.m)):
+            # S8 (RECON-69, 13800 / 13000: B7 after a restore): a readable stored row of a withheld family whose content
+            # this backup changed, and an admin's release of this exact JARVIS row decided on this very backup: the
+            # admin released this backup's content of it (held for review, released, its text back from the source).
+            # A restore of a dump taken before this backup brings the release back with the older stored row: the
+            # row takes the text the admin released, as before the restore, never the older text kept as stored.
+            released = True
         if (self._later_session and not session_withheld and not released and held is not None
                 and not row["withheld"] and (p.action in ("excluded", "duplicate") or not same or old_key)):
             # A readable stored row of a withheld family that a later backup shows is the withheld message (or holds
