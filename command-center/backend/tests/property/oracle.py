@@ -910,8 +910,9 @@ def compare_c1(run: Run, prop: str, tc: dict[str, Any], live: dict[str, Any], pl
                            "live shows the released text (S2, RECON-57)" % k)
             continue
         if not same_as_plain and held_carrier_of_waiting(run, ra, tc, rb, decision):
-            excused.append("%s: released on the test copy before a later withhold; live holds it as a carrier of "
-                           "withheld words (S8, D-56)" % k)
+            excused.append("%s: %s; live holds it, and it carries withheld words (S8, %s)" % (
+                k, "only live stores this stale row" if ra is None else "released on the test copy before a later "
+                "withhold", "D-57" if ra is None else "D-56"))
             continue
         (excused if same_as_plain else diffs).append("%s: %s -> %s" % (k, sa, sb))
     if excused:
@@ -967,13 +968,23 @@ def held_carrier_of_waiting(run: Run, ra: dict[str, Any] | None, tc: dict[str, A
                             decision: hs.Snapshot) -> bool:
     """C1 (rebuild S8, D-56, 13159): the test copy's admin released this row (released_pending: withheld, no text)
     before a later withhold made it a carrier; live, which imported with that withhold already made, holds it (withheld,
-    no text) and the ground truth says the row carries withheld words. Neither side shows any of it. Never when live
-    shows the row or any text, when the test copy's row is not a released row waiting, or when the row's versions do
-    not carry withheld words."""
-    if ra is None or rb is None or not rb.get("withheld") or norm(rb.get("content")) or not released_pending(ra, tc):
+    no text) and the ground truth says the row carries withheld words. Neither side shows any of it. D-57 (F3, 13062,
+    13449): the same for a stale row only live stores (its history imported an earlier backup that held it; the
+    decision backup does not, and the test copy never stored it). Never when live shows the row or any text, when the
+    test copy's row exists and is not a released row waiting, when the decision backup holds a row the test copy lacks,
+    or when any version of the row carries no withheld words."""
+    if rb is None or not rb.get("withheld") or norm(rb.get("content")):
         return False
-    vs = backup_versions(run, ra, decision)
-    return bool(vs) and run.leaks(vs)
+    if ra is None:
+        rid = str(rb.get("source_message_id") or "")
+        if not rid.isdigit() or (rb["sid"], int(rid)) in decision.rows:
+            return False
+        vs = backup_versions(run, rb, decision)
+    elif released_pending(ra, tc):
+        vs = backup_versions(run, ra, decision)
+    else:
+        return False
+    return bool(vs) and all(run.sim.leaks(v.tag, run.wlms) for v in vs)
 
 
 def check_no_readable_leak(run: Run, prop: str, st: dict[str, Any], fam: set[str], snap: hs.Snapshot,
