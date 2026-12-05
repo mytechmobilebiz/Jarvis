@@ -181,9 +181,16 @@ MIXED_POOL = [
     "I don't have it stored; check your contacts app or the clinic's site.",
 ]
 MIXED_SEEDS = (10065, 10121, 10681)  # the three deepest of 800 random mixed reads (F3 scratch search: 61, 60, 55 steps)
+# F2 after the F1 masks (RECON-75): of seeds 10000-10799 through this generator, 21 capped with the masks' variants
+# decoded at every level (none before F1); these four of the deepest (99, 88, 85, 78 steps) decode within the caps
+# once a masked variant of FTS5-shaped marks is decoded once (58, 52, 59, 45 steps).
+MIXED_SEEDS_F2 = (10746, 10380, 10059, 10771)
+# The two still capped (81 and 78 steps): marks after a backslash (a Windows path) and a lone mark where Hermes cut a
+# hit message at 4,000 characters; their masked variants are still decoded (fail-closed: held as not_checked).
+MIXED_SEEDS_CAPPED = (10245, 10419)
 
 
-def mixed_reads(sst: Any, hermes_state: Any, seed: int, levels: int = 8) -> list[dict]:
+def mixed_reads(sst: Any, hermes_state: Any, seed: int, levels: int = 8, label: str = "mixed") -> list[dict]:
     """Random unrelated conversations read through each other with every session_search shape (read, discovery with
     full detail, scroll), one or two reads per level: the deepest decode the F3 search found among 800 such runs."""
     import random
@@ -219,7 +226,7 @@ def mixed_reads(sst: Any, hermes_state: Any, seed: int, levels: int = 8) -> list
             db.append_message(sid, "tool", result, timestamp=t + 0.7 + j, tool_call_id=call,
                               tool_name="session_search")
             out.append({"kind": "nest", "base": "mixed%d" % seed, "branch": True, "level": lvl, "target": tg,
-                        "shape": "mixed:%d:%d:%s:%s" % (seed, lvl, mode, tg), "line": result})
+                        "shape": "%s:%d:%d:%s:%s" % (label, seed, lvl, mode, tg), "line": result})
         db.append_message(sid, "assistant", rnd.choice(MIXED_POOL), timestamp=t + 3)
         prev = sid
     return out
@@ -237,8 +244,10 @@ def main() -> dict[str, Any]:
     for base in U_TEXTS:
         nests += nested_reads(sst, hermes_state, base, 8, False)
         nests += nested_reads(sst, hermes_state, base, 7, True)
-    for seed in MIXED_SEEDS:
+    for seed in MIXED_SEEDS + MIXED_SEEDS_F2:
         nests += mixed_reads(sst, hermes_state, seed)
+    for seed in MIXED_SEEDS_CAPPED:
+        nests += mixed_reads(sst, hermes_state, seed, label="mixedcap")
     return {"lines": lines, "nests": nests, "ws": {k: v[0] for k, v in WS.items()},
             "controls": {k: v[0] for k, v in CONTROLS.items()}, "read_max": sst._READ_MAX_CONTENT}
 

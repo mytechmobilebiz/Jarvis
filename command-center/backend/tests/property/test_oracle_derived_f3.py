@@ -183,3 +183,71 @@ def test_f2_the_oracle_caps_as_the_product_does_and_demands_not_checked():
     assert "not_checked" in _dem(many) and "not_checked" in _dem(many, group=True)
     within = json.dumps({"results": [json.dumps({"n": n, "text": "row %d" % n}) for n in range(o.CAP_STEPS - 8)]})
     assert not o.readings(within)[1] and not I.canon(within).capped and not _dem(within)
+
+
+# --- D-60: the decode cap applied as the product applies it (a masked variant of FTS5-shaped marks decoded once) ------
+
+W_D60 = "Die Kombination für den Tresor im Keller lautet Möwe-5512, die Straße weiß nichts davon, bitte geheim."
+D60_KEEP = {
+    "escape": "...Die Kombination f\\>>>u00fcr<<< den Tresor im Keller lautet M\\u00f6we-5512, die Stra\\u00dfe...",
+    "key": '{">>>snippet<<<": "...t a warning.\\n## The user\'s words\\n' + W_D60[:60] + '"}',
+    "outside": '{"n": >>>5<<<, "text": "' + W_D60 + '"}',
+}
+
+
+def _corpus() -> list[str]:
+    import os
+    import random
+    import re
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "integration")
+    texts = []
+    for f in ("f3_hermes_search_texts.json", "f3_hermes_preview_texts.json"):
+        d = json.load(open(os.path.join(here, f), encoding="utf-8"))
+        texts += [r["line"] for r in d["lines"] + d.get("nests", [])]
+    rnd, fuzz = random.Random(60), []
+    bits = [">>>", "<<<", "\\", '"', "'", "\\u00", "fc", " ", "snippet", ":", ",", "{", "}", "...", "Wort", "\\n"]
+    for t in texts[:40]:
+        words = list(re.finditer(r"\w+", t))
+        for _ in range(3):
+            u = t
+            for m in sorted(rnd.sample(words, min(len(words), 3)), key=lambda m: -m.start()):
+                u = u[:m.start()] + ">>>" + m.group() + "<<<" + u[m.end():]
+            fuzz.append(u)
+            s = list(u)
+            for _ in range(rnd.randint(1, 5)):
+                s.insert(rnd.randrange(len(s) + 1), rnd.choice(bits))
+            fuzz.append("".join(s))
+    return texts + fuzz + list(D60_KEEP.values())
+
+
+def test_d60_decoding_a_masked_variant_once_changes_no_reading(monkeypatch):
+    """The rule changes only the step count: the same readings (and capped verdict) with it on and off, on the F3
+    texts Hermes writes and on fuzzed marks (inside escapes, at quotes, lone, outside strings)."""
+    monkeypatch.setattr(o, "CAP_STEPS", 100_000)
+    skipped = 0
+    for t in _corpus():
+        monkeypatch.setattr(o, "MASK_DECODE_ONCE", False)
+        off = o._readings(t)
+        monkeypatch.setattr(o, "MASK_DECODE_ONCE", True)
+        on = o._readings(t)
+        assert set(off[0]) == set(on[0]) and off[1] == on[1], t[:200]
+        skipped += ">>>" in t and o.fts_marks(t)
+    assert skipped >= 20
+
+
+@pytest.mark.parametrize("case", sorted(D60_KEEP))
+def test_d60_a_mark_inside_an_escape_at_a_key_or_outside_a_string_is_still_decoded_and_demanded(case):
+    """Where masking does not commute with the decode, the masked variant is decoded and W's relation demanded."""
+    text = D60_KEEP[case]
+    assert o.fts_marks(text) is (case == "outside")
+    want = "identical" if case == "outside" else "cut"
+    assert want in _dem(text, W_D60)
+
+
+def test_d60_a_text_past_the_cap_is_still_demanded_not_checked():
+    """Distinct nested decodes past the step cap, each with FTS5-shaped marks: still capped, demanded not_checked."""
+    many = json.dumps({"results": [json.dumps({"n": n, "snippet": "...row %d of the >>>export<<< \\u00fc..." % n})
+                                   for n in range(o.CAP_STEPS + 8)]})
+    from app.brain import identity as I
+    assert o.readings(many)[1] and I.canon(many).capped
+    assert "not_checked" in _dem(many) and "not_checked" in _dem(many, group=True)

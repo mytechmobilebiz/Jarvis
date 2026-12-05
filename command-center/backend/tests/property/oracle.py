@@ -217,6 +217,21 @@ _MARKS = re.compile(r">>>|<<<")
 _MARK_PAIR = re.compile(r">>>(.*?)<<<", re.S)
 _SNIPPET_KEY = re.compile(r"""["']snippet["']\s*\Z""")
 _SNIPPET_VALUE = re.compile(r"""["']snippet["']\s*:\s?["']""")
+# F3 (RECON-75, D-60): the product's decode-step cap applied as the product applies it: a masked variant of a text
+# whose marks are all FTS5-shaped pairs (written from FTS5's highlight(): a mark pair around a term, never inside an
+# escape, a quote or a key) is not decoded again once the text's own decode ran whole (a JSON document parsed), its
+# decoded readings being the text's decoded readings with the marks removed (the masks give those in turn). The
+# readings are the same either way (self-tests in test_oracle_derived_f3.py); only the step count differs.
+MASK_DECODE_ONCE = True
+_FTS_MARK_PAIR = re.compile(r"""(?<![\w"'\\])>>>(?=\w)[^"'\\<>]*?(?<=\w)<<<(?!\w)""")
+
+
+def fts_marks(text: str) -> bool:
+    return not _MARKS.search(_FTS_MARK_PAIR.sub("", text))
+
+
+def mask_variants(t: str) -> list[str]:
+    return [m for m in dict.fromkeys((_MARKS.sub("", t), _MARK_PAIR.sub(r"\1", t))) if m and m != t]
 
 
 def quote_spans(text: str) -> list[Rd]:
@@ -378,6 +393,7 @@ def _decode_steps(text: str) -> list[Any]:
             except RecursionError as exc:
                 raise _CapHit from exc
             except ValueError:
+                parse.failed = True  # type: ignore[attr-defined]
                 return [x for fn in rest for x in fn()]
             return _strings(value)
         return [parse]
@@ -391,9 +407,7 @@ def masked_readings(r: Rd) -> list[Rd]:
     if not HIGHLIGHT_MASKS or ">>>" not in t or "<<<" not in t:
         return []
     out: list[Rd] = []
-    for m in dict.fromkeys((_MARKS.sub("", t), _MARK_PAIR.sub(r"\1", t))):
-        if m == t or not m:
-            continue
+    for m in mask_variants(t):
         out.append(Rd(m, unit=r.unit, lead=r.lead, cut_end=r.cut_end, span=r.span))
         frag, lead, cut = m.strip(), r.lead, r.cut_end
         if frag.startswith("..."):
@@ -427,6 +441,7 @@ def _readings(text: str | None) -> tuple[list[Rd], bool]:
     seen: set[Rd] = set()
     queue: list[tuple[Rd, int]] = [(Rd(text, unit=True, lead=True), 0)]
     steps, budget, capped = 0, CAP_BUDGET, False
+    mask_only: set[str] = set()
     while queue:
         r, depth = queue.pop(0)
         if r in seen or not r.text:
@@ -438,8 +453,9 @@ def _readings(text: str | None) -> tuple[list[Rd], bool]:
             break
         out.append(r)
         queue.extend((x, depth) for x in _cheap_readings(r.text) if x.text != r.text)
-        queue.extend((x, depth) for x in masked_readings(r))
-        steps_here = _decode_steps(r.text)
+        masked = masked_readings(r)
+        queue.extend((x, depth) for x in masked)
+        steps_here = _decode_steps(r.text) if r.text not in mask_only else []
         if not steps_here:
             continue
         if DECODE_CAP and depth >= CAP_DEPTH:
@@ -458,6 +474,9 @@ def _readings(text: str | None) -> tuple[list[Rd], bool]:
             queue.extend((x, depth + 1) for x in found if x.text != r.text or x.cut_end != r.cut_end)
         if DECODE_CAP and steps > CAP_STEPS:
             break
+        if (MASK_DECODE_ONCE and masked and not capped and fts_marks(r.text)
+                and not any(getattr(fn, "failed", False) for fn in steps_here)):
+            mask_only.update(mask_variants(r.text))
     return out, capped
 
 

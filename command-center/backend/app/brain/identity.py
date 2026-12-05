@@ -477,6 +477,7 @@ _VALUE_OPEN = re.compile(r"""(?:\A|[:\[{(,=]\s?)(['"])""")
 _HIGHLIGHT = re.compile(r">>>|<<<")
 _HIGHLIGHT_PAIR = re.compile(r">>>(.*?)<<<", re.S)
 WINDOW_KEYS = frozenset({"snippet"})
+MASK_DECODE_ONCE = True  # F3 (RECON-75): see _fts_marks; the mutant that turns it off is the round-3 decode cost
 _WINDOW_KEY = re.compile(r"""["'](?:snippet)["']\s*\Z""")
 _WINDOW_VALUE = re.compile(r"""["'](?:snippet)["']\s*:\s?["']""")
 
@@ -623,6 +624,7 @@ def _decodes(text: str) -> list[Callable[[], list[Reading]]]:
             except RecursionError as exc:
                 raise _Capped from exc
             except ValueError:
+                parse.failed = True  # type: ignore[attr-defined]  # read as a cut JSON text (F3: see _canon)
                 return [x for fn in rest for x in fn()]
             return _json_strings_of(value)
         return [parse]
@@ -645,6 +647,26 @@ def _open_literal(text: str) -> bool:
     return False
 
 
+# F3 (RECON-75): a highlight pair as FTS5 writes it: '>>>' after neither a word character, a quote nor a backslash (so
+# never inside an escape or at a key's start) and before a word character; '<<<' after a word character and before
+# none; no quote, backslash or mark inside (so a pair never spans two literals).
+_FTS_PAIR = re.compile(r"""(?<![\w"'\\])>>>(?=\w)[^"'\\<>]*?(?<=\w)<<<(?!\w)""")
+
+
+def _fts_marks(text: str) -> bool:
+    """Whether every highlight mark of a text is in an FTS5-shaped pair. Then no mark touches an escape, a quote or a
+    key, and removing the marks commutes with every decode step: the masked text's decode gives the text's decoded
+    readings with the marks removed, which _masked gives of them in turn (F3, RECON-75: such a masked variant is not
+    decoded again; _canon does that only after the text's own decode ran whole, a JSON document parsed as one)."""
+    return not _HIGHLIGHT.search(_FTS_PAIR.sub("", text))
+
+
+def _mask_variants(t: str) -> list[str]:
+    """The text with every highlight mark removed, and with each '>>>term<<<' pair unwrapped (a '>>>' or '<<<' of W's
+    own kept)."""
+    return [m for m in dict.fromkeys((_HIGHLIGHT.sub("", t), _HIGHLIGHT_PAIR.sub(r"\1", t))) if m and m != t]
+
+
 def _masked(r: Reading) -> list[Reading]:
     """F3 (RECON-74): a reading with highlight marks read as masks, at no decode step: the text with every mark
     removed and with each '>>>term<<<' pair unwrapped (a '>>>' or '<<<' of W's own kept), each with the reading's
@@ -654,9 +676,7 @@ def _masked(r: Reading) -> list[Reading]:
     if ">>>" not in t or "<<<" not in t:
         return []
     out: list[Reading] = []
-    for m in dict.fromkeys((_HIGHLIGHT.sub("", t), _HIGHLIGHT_PAIR.sub(r"\1", t))):
-        if m == t or not m:
-            continue
+    for m in _mask_variants(t):
         out.append(Reading(m, unit=r.unit, lead=r.lead, cut_end=r.cut_end))
         frag, lead, cut = m.strip(), r.lead, r.cut_end
         if frag.startswith("..."):
@@ -690,6 +710,7 @@ def _canon(text: str) -> Canon:
     seen: set[Reading] = set()
     queue: deque[tuple[Reading, int]] = deque([(Reading(text, unit=True, lead=True), 0)])
     steps, budget, capped = 0, CANON_BUDGET, False
+    mask_only: set[str] = set()  # masked variants whose decode the text's own decode already gave (F3, RECON-75)
     while queue:
         r, depth = queue.popleft()
         if r in seen or not r.text:
@@ -703,8 +724,9 @@ def _canon(text: str) -> Canon:
         for x in _cheap(r.text):
             if x.text != r.text:
                 queue.append((x, depth))
-        queue.extend((x, depth) for x in _masked(r))
-        decodes = _decodes(r.text)
+        masked = _masked(r)
+        queue.extend((x, depth) for x in masked)
+        decodes = _decodes(r.text) if r.text not in mask_only else []
         if not decodes:
             continue
         if depth >= CANON_DEPTH:
@@ -723,6 +745,9 @@ def _canon(text: str) -> Canon:
             queue.extend((x, depth + 1) for x in found if x.text != r.text or x.cut_end != r.cut_end)
         if steps > CANON_STEPS:
             break
+        if (MASK_DECODE_ONCE and masked and not capped and _fts_marks(r.text)
+                and not any(getattr(fn, "failed", False) for fn in decodes)):
+            mask_only.update(_mask_variants(r.text))
     return Canon(tuple(out), capped)
 
 

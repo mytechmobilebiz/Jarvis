@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.environ.get("HERMES_SRC", "")
 FIXTURE = os.path.join(HERE, "..", "integration", "f3_hermes_search_texts.json")
 TEXT = set(I.TEXT_RELATIONS)
+MIXED_F2 = (10746, 10380, 10059, 10771)  # hermes_search_gen.MIXED_SEEDS_F2
 
 
 @pytest.fixture(scope="module")
@@ -123,8 +124,10 @@ def test_f3_f2_a_nested_read_is_capped_the_same_in_product_and_oracle(gen):
 def test_f3_f2_an_unrelated_nested_session_search_read_stays_readable(gen):
     """F2 (skeptic's unit test, line 53, and integration test nest:U:5 / nest:U2:5): an ordinary nested read of
     unrelated conversations decodes within the caps (64 steps, depth 32, the size budget: unchanged) and relates to no
-    W, in the product and the oracle."""
-    for r in gen["nests"]:
+    W, in the product and the oracle; with the F1 masks, the deepest mixed reads too (a masked variant of FTS5-shaped
+    marks decoded once: RECON-75). The two residual seeds still capped (mixedcap) are compared by the test above."""
+    assert any(r["shape"].startswith("mixed:%d:" % MIXED_F2[0]) for r in gen["nests"])
+    for r in [x for x in gen["nests"] if not x["shape"].startswith("mixedcap:")]:
         line = r["line"]
         assert not I.canon_capped(line), r["shape"]
         for w in gen["ws"].values():

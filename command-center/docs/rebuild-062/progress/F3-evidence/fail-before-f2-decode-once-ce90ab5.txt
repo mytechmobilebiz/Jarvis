@@ -1,0 +1,31 @@
+tests/unit/test_brain_derived_f3_062.py:199: AttributeError
+________ test_f3_f2_a_marked_snippet_key_still_decodes_the_masked_text _________
+    def test_f3_f2_a_marked_snippet_key_still_decodes_the_masked_text():
+        """A mark around a key (a quote before '>>>'): the masked document's 'snippet' value is a window cut at its end."""
+        text = '{">>>snippet<<<": "...t a warning.\\n## The user\'s words\\n' + W_F2[:60] + '"}'
+>       assert not I._fts_marks(text)
+                   ^^^^^^^^^^^^
+E       AttributeError: module 'app.brain.identity' has no attribute '_fts_marks'
+tests/unit/test_brain_derived_f3_062.py:206: AttributeError
+___ test_f3_f2_a_mark_outside_a_json_string_still_parses_the_masked_document ___
+    def test_f3_f2_a_mark_outside_a_json_string_still_parses_the_masked_document():
+        """FTS5-shaped marks around a number make the document unparseable; its masked variant parses: W is a string of
+        it (identical), so the variant is decoded (the text's own parse failed)."""
+        text = '{"n": >>>5<<<, "text": "' + W_F2 + '"}'
+>       assert I._fts_marks(text)
+               ^^^^^^^^^^^^
+E       AttributeError: module 'app.brain.identity' has no attribute '_fts_marks'
+tests/unit/test_brain_derived_f3_062.py:214: AttributeError
+=========================== short test summary info ============================
+FAILED tests/property/test_hermes_search_f3.py::test_f3_f2_an_unrelated_nested_session_search_read_stays_readable
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f2_a_masked_variant_of_fts_marks_is_not_decoded_again_and_no_reading_is_lost
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f2_a_mark_inside_an_escape_still_decodes_the_masked_text
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f2_a_marked_snippet_key_still_decodes_the_masked_text
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f2_a_mark_outside_a_json_string_still_parses_the_masked_document
+5 failed, 1 passed, 24 deselected in 44.37s
+E           AssertionError: mixed:10746:8:scroll:s7
+E           assert not True
+E            +  where True = <function canon_capped at 0x7f2ef0570720>('{"success": true, "mode": "scroll", "session_id": "s7", "around_message_id": 56, "session_meta": {"when": "November 1...epeats as an orientation marker). messages_before/messages_after < window means you\'ve hit that end of the 
+E            +    where <function canon_capped at 0x7f2ef0570720> = I.canon_capped
+FAILED tests/property/test_hermes_search_f3.py::test_f3_f2_an_unrelated_nested_session_search_read_stays_readable
+1 failed, 5 deselected in 12.22s

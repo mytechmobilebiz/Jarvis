@@ -158,3 +158,58 @@ def test_f3_m1_controls_previews_of_unrelated_text_hold_nothing():
     for r in [x for x in PREVIEWS["lines"] if x["kind"] == "control"]:
         for w in PREVIEWS["ws"].values():
             assert not I.carrier_relations([r["line"]], w), (r["shape"], w[:12])
+
+
+# --- F2 (RECON-75): a masked variant of FTS5-shaped marks is not decoded again -----------------------------------------
+# The F1 masks made a marked text's masked variant decode again at every nesting level (21 of 800 random mixed
+# session_search reads eight levels deep capped and held as not_checked, none before F1). Where every mark is an
+# FTS5-shaped pair, the variant's decode gives the text's own decoded readings with the marks removed, which the masks
+# give in turn: it is not run again. Elsewhere it still is (a mark inside an escape, at a key, outside a JSON string).
+
+W_F2 = "Die Kombination für den Tresor im Keller lautet Möwe-5512, die Straße weiß nichts davon, bitte geheim."
+
+
+def _decode_calls(monkeypatch, text: str, once: bool) -> tuple[set, int]:
+    calls = []
+    real = I._decodes
+    monkeypatch.setattr(I, "_decodes", lambda t: calls.append(t) or real(t))
+    monkeypatch.setattr(I, "MASK_DECODE_ONCE", once)
+    monkeypatch.setattr(I, "CANON_STEPS", 100_000)
+    return set(I._canon(text).readings), len(calls)
+
+
+def test_f3_f2_a_masked_variant_of_fts_marks_is_not_decoded_again_and_no_reading_is_lost(monkeypatch):
+    """A session_search discovery result nested three times, its snippets marked: the same readings with and without
+    the rule, in fewer decode steps."""
+    inner = json.dumps({"success": True, "results": [{"session_id": "a", "snippet": "...the >>>dentist<<< number is "
+                        "in the notes, and the >>>Lisbon<<< trip...", "messages": [{"role": "user",
+                        "content": "Where is the >>>dentist<<< number? \\u00fc"}]}]})
+    text = json.dumps({"results": [{"snippet": "...earlier: " + json.dumps({"r": inner})[:900] + "...",
+                                    "messages": [{"role": "tool", "content": json.dumps({"r": inner})}]}]})
+    assert ">>>" in text and I._fts_marks(json.loads(text)["results"][0]["snippet"])
+    full, n_full = _decode_calls(monkeypatch, text, False)
+    once, n_once = _decode_calls(monkeypatch, text, True)
+    assert full == once and n_once < n_full
+
+
+def test_f3_f2_a_mark_inside_an_escape_still_decodes_the_masked_text():
+    """A mark right after a backslash (the term after it starts inside an escape, as in a Windows path): masking does
+    not commute with the unescape, so the masked variant is decoded: W's beginning is a cut."""
+    text = "...Die Kombination f\\>>>u00fcr<<< den Tresor im Keller lautet M\\u00f6we-5512, die Stra\\u00dfe..."
+    assert not I._fts_marks(text)
+    assert I.CUT in I.carrier_relations([text], W_F2)
+
+
+def test_f3_f2_a_marked_snippet_key_still_decodes_the_masked_text():
+    """A mark around a key (a quote before '>>>'): the masked document's 'snippet' value is a window cut at its end."""
+    text = '{">>>snippet<<<": "...t a warning.\\n## The user\'s words\\n' + W_F2[:60] + '"}'
+    assert not I._fts_marks(text)
+    assert I.CUT in I.carrier_relations([text], W_F2)
+
+
+def test_f3_f2_a_mark_outside_a_json_string_still_parses_the_masked_document():
+    """FTS5-shaped marks around a number make the document unparseable; its masked variant parses: W is a string of
+    it (identical), so the variant is decoded (the text's own parse failed)."""
+    text = '{"n": >>>5<<<, "text": "' + W_F2 + '"}'
+    assert I._fts_marks(text)
+    assert I.IDENTICAL_REL in I.carrier_relations([text], W_F2)
