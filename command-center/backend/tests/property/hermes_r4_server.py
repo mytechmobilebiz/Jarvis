@@ -184,7 +184,31 @@ def lean_summary(req: dict[str, Any]) -> str:
                                      req["turns"])
 
 
-OPS = {"search": search, "persist": persist, "upgrade": upgrade, "lean_summary": lean_summary}
+def delete(req: dict[str, Any]) -> list[list[Any]]:
+    """SessionDB.delete_session (how 'delete') or delete_moved_session (how 'moved') on the sessions sent: what is left
+    (id, parent_session_id, model_config), for the conformance tests."""
+    db, path, d = _fresh()
+    try:
+        _load(db, path, req["sessions"], req["rows"])
+        (db.delete_session if req["how"] == "delete" else db.delete_moved_session)(req["sid"])
+        con = sqlite3.connect(path)
+        try:
+            return [list(r) for r in con.execute("SELECT id, parent_session_id, model_config FROM sessions ORDER BY id")]
+        finally:
+            con.close()
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def source(req: dict[str, Any]) -> str:
+    """The source text of a Hermes function (module, name), for the conformance tests."""
+    import importlib
+    import inspect
+    return inspect.getsource(getattr(importlib.import_module(req["module"]), req["name"]))
+
+
+OPS = {"search": search, "persist": persist, "upgrade": upgrade, "lean_summary": lean_summary, "delete": delete,
+       "source": source}
 
 
 def main() -> None:

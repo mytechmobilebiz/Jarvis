@@ -264,6 +264,7 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
     # --- Oracle A: live ---------------------------------------------------------------------------------------------
     live_seq: list[hs.Snapshot] = []
     await cc.wipe()
+    run.scope = []
     if live_history:
         # live already imported this JARVIS's earlier backups (plain, before any decision existed)
         early = tc_seq[:tc_seq.index(decision)] if two is not None else [x for x in tc_seq if x is not decision]
@@ -271,6 +272,7 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
             await cc.import_backup(snap.path, profile, content)
             live_seq.append(snap)
     live_seq.append(decision)
+    first_only = first_file_withholds(run, two)  # before the second file, live knows the first file's withholds only
     if exported:
         await cc.watch_start()
         try:
@@ -289,25 +291,30 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
     o.check_no_readable_leak(run, "A1", live, o.family(run, decision, live["rows"], live["stones"]), decision,
                              "live after the decisions import")
     await check_c(run, "live after the decisions import", decision)
+    first_only.close()
 
-    point = None
+    point, point_scope = None, []
     if two is not None:
         # live, file by file (round-3 releases N1 S1): the second file comes with a later backup that no longer holds
         # W2's conversation; before it, a plain import of a backup with a new row of W1's group repeating W2's words
         if restore is not None:
             point = restore.take("seed%d" % seed)  # S2: restored later, with the removals-only file
+            point_scope = list(run.scope)
         for snap, dec in two["live"]:
+            scoped = first_file_withholds(run, two if not dec else None)
             await run.import_(snap, **({"decisions": dec} if dec else {}))
             live_seq.append(snap)
             post = await state()
             await check_c(run, "live after %s%s" % (snap.n, " with the second decisions file" if dec else ""), snap)
             o.check_no_readable_leak(run, "A1", post, o.family(run, snap, post["rows"], post["stones"]), snap,
                                      "live after backup %s" % snap.n)
+            scoped.close()
 
     # --- Oracle B: later backups on live -------------------------------------------------------------------------
     sim.focus |= o.family(run, decision, live["rows"], live["stones"])
     if restore is not None and seed % RESTORE_EVERY == 0 and two is None:
         point = restore.take("seed%d" % seed)
+        point_scope = list(run.scope)
     for i in range(steps - a_steps):
         sim.random_op()
         if rng.random() < 0.12:
@@ -363,6 +370,7 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
         removals = str(tmp / "removals.json")
         await cc.export_decisions(removals, removals_only=True)
         await restore.restore(point)
+        run.scope = list(point_scope)  # the restored database is the one as of the point
         await cc.apply_removals_only(removals)
         if two is not None:
             # S2: the removals-only file names W2, whose row the restored database never stored
@@ -378,25 +386,48 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
 
     # --- A4 and B4: the same imports with no decision ------------------------------------------------------------
     await cc.wipe()
+    run.scope = []
     for snap in tc_seq:
         await cc.import_backup(snap.path, profile, content)
     plain_tc = await state()
     o.compare_outside(run, "A4", tc, plain_tc, fam_a | group_a, "test copy vs a no-withhold import", tc_seq[-1])
     if two is not None:  # C1 of the first file: the test copy as it exported it, against its own backups then
         await cc.wipe()
+        run.scope = []
         for snap in tc_seq[:two["n_tc1"]]:
             await cc.import_backup(snap.path, profile, content)
         plain_tc = await state()
     await cc.wipe()
+    run.scope = []
     for snap in live_seq[:live_seq.index(decision) + 1]:
         await cc.import_backup(snap.path, profile, content)
+    first_only = first_file_withholds(run, two)
     o.compare_c1(run, "A5", tc_c1, live, plain_tc, await state(), decision)
+    first_only.close()
     await cc.wipe()
+    run.scope = []
     for snap in live_seq:
         await cc.import_backup(snap.path, profile, content)
     o.compare_outside(run, "B4", s2, await state(), fam | grp, "live vs a plain import of the same backups",
                       live_seq[-1])
     return run
+
+
+class first_file_withholds:
+    """Round-4 arm, two decisions files: until the second file reaches live, live knows the first file's withholds
+    only (W2 was withheld on the test copy after the first export), so the checks of live then (and C1 of the first
+    file) judge those; W2's words are W2's to hold from the second file on. No-op without two files. close() puts
+    every withhold back."""
+
+    def __init__(self, run: Run, two: dict[str, Any] | None) -> None:
+        self.run, self.full = run, None
+        if two is not None and two.get("n_w1") is not None and two["n_w1"] < len(run.withholds):
+            self.full = run.withholds
+            run.withholds = run.withholds[:two["n_w1"]]
+
+    def close(self) -> None:
+        if self.full is not None:
+            self.run.withholds, self.full = self.full, None
 
 
 async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.Snapshot], tc: dict[str, Any]
@@ -433,7 +464,7 @@ async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.S
     if not await withhold_some(run, d1b, short_ok=run.rng.random() < 0.3, once=True, prefer=new_sids):
         run.notes.append("round4: no second withhold; one decisions file")
         return {"f1": f1, "f1_ok": f1_ok, "tc1": tc1, "fam_a1": fam_a1, "fam_a": fam_a1, "tc": await state(),
-                "group_a": set(), "live": [], "n_tc1": n_tc1}
+                "group_a": set(), "live": [], "n_tc1": n_tc1, "n_w1": n_w1}
     w2 = run.withholds[-1]
     settled = await settle_decisions(run, d1b)
     st = await state()
@@ -475,7 +506,7 @@ async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.S
     d2 = sim.backup("decision2")
     live.append((d2, f2))
     return {"f1": f1, "f1_ok": f1_ok, "tc1": tc1, "fam_a1": fam_a1, "fam_a": fam_a, "tc": tc, "group_a": group_a,
-            "live": live, "n_tc1": n_tc1}
+            "live": live, "n_tc1": n_tc1, "n_w1": n_w1}
 
 
 async def b6_release_unrelated(run: Run, post: dict[str, Any], holds: list[dict[str, Any]], fam: set[str],

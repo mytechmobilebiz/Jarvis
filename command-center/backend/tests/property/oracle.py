@@ -773,6 +773,9 @@ class Run:
     # D-55 (rebuild S8): the tool calls each released row may show (same keys; calls_key of the released versions)
     released_calls: dict[str, list[str]] = field(default_factory=dict)
     at_withhold: dict[str, set[str]] = field(default_factory=dict)
+    # F4 (D-61): the backups the installation now in use imported since it was last wiped (or as of a restored
+    # database's point): where it can have had a withheld text in hand
+    scope: list[hs.Snapshot] = field(default_factory=list)
 
     def bad(self, prop: str, msg: str) -> None:
         self.problems.append("%s seed %d: %s" % (prop, self.seed, msg))
@@ -793,6 +796,7 @@ class Run:
     async def import_(self, snap: hs.Snapshot, **kw: Any) -> dict[str, Any]:
         out = await cc.import_backup(snap.path, self.profile, self.content, **kw)
         self.imported.append(snap)
+        self.scope.append(snap)
         if out.get("run_id"):
             self.runs.append(out["run_id"])
         return out
@@ -1951,6 +1955,12 @@ def w_row_absent(w: Withhold, snap: hs.Snapshot) -> bool:
 
 def check_none_needs_row(run: Run, where: str, holds: list[dict[str, Any]], st: dict[str, Any],
                          snap: hs.Snapshot) -> None:
+    """O5, 'none' needs the withheld row (fix round 4, step F4, D-61; round-3 releases N1 S1/S2): a hold showing
+    'none' while this installation knows a withhold (its admin stone) was compared with that W nowhere when neither
+    the backup the hold was decided on nor any backup this installation imported (run.scope: since its last wipe, or
+    as of a restored database's point) held W's row or a uid copy of it, and the decided backup gives no text for W
+    (w_text_in). The stone's decided_on can be the backup a row was stored from (RECON-20) rather than the one the
+    comparison read, hence the installation-wide condition."""
     if not NONE_NEEDS_ROW:
         return
     rows = {r["id"]: r for r in st["rows"]}
@@ -1964,12 +1974,15 @@ def check_none_needs_row(run: Run, where: str, holds: list[dict[str, Any]], st: 
         stone = st["stone_by_key"].get(r["source_key"]) or {}
         decided = by_sha.get(stone.get("decided_on") or "", snap)
         for w in known:
-            if w.key != r["source_key"] and w_row_absent(w, decided) and w_text_in(run, w, decided, st) is None:
-                run.bad("O5", "%s: hold %s (%s:%s %s) shows 'none' (one click %s) although the withheld %s:%s was not "
-                              "in the backup it was decided on (%s): compared nowhere (N-A)" % (
-                                  where, r["id"], r["sid"], r.get("source_message_id"), r.get("role"),
-                                  h.get("one_click"), w.sid, w.row, decided.n))
-                break
+            if w.key == r["source_key"] or not w_row_absent(w, decided) or w_text_in(run, w, decided, st) is not None:
+                continue
+            if any(not w_row_absent(w, x) for x in run.scope + [snap]):
+                continue  # W's row came to this installation with some import: in hand when it compared
+            run.bad("O5", "%s: hold %s (%s:%s %s) shows 'none' (one click %s) although the withheld %s:%s was in no "
+                          "backup this installation imported (decided on %s): compared nowhere (N-A)" % (
+                              where, r["id"], r["sid"], r.get("source_message_id"), r.get("role"),
+                              h.get("one_click"), w.sid, w.row, decided.n))
+            break
 
 
 def is_carrier_hold(row: dict[str, Any], st: dict[str, Any], run: Run) -> bool:
