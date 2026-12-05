@@ -940,7 +940,8 @@ def check_no_readable_leak(run: Run, prop: str, st: dict[str, Any], fam: set[str
         if r["sid"] not in fam or r.get("withheld") or not norm(r.get("content")):
             continue
         vs = versions_for(run.sim, r)
-        if run.leaks(vs):
+        # D-54 (rebuild S8): A1 reads the Command Center's stored cut of a row (B2 is not changed)
+        if leaks_stored(run, r, vs, where) if prop == "A1" else run.leaks(vs):
             run.bad(prop, "%s: readable row %s (%s:%s %s) carries withheld words: %r" % (
                 where, r["id"], r["sid"], r.get("source_message_id"), r.get("role"), (r.get("content") or "")[:70]))
     # titles of family sessions (C4): a title derived from a withheld message must not be readable
@@ -1270,7 +1271,7 @@ def check_watch(run: Run, prop: str, records: list[dict[str, Any]], where: str, 
         if plain and norm(rec.get("content")) == norm(end.get("content")):
             continue
         vs = versions_for(run.sim, rec)
-        if run.leaks(vs):
+        if leaks_stored(run, rec, vs, where):
             run.bad(prop, "%s: row %s (%s:%s) was committed readable with withheld words during the import" % (
                 where, rec["id"], rec["sid"], rec["source_message_id"]))
 
@@ -1597,6 +1598,73 @@ def stored_cut_of(stored: str | None, released: str | None, role: str) -> bool:
         return False
     head = s[:-len(CC_CUT_NOTE)]
     return bool(head) and len(head) <= limit and len(head) >= limit - len(CC_CUT_NOTE) - 400 and r.startswith(head)
+
+
+STORED_CUT_LEAK = True  # D-54's switch (its self-tests' mutants turn parts of it off)
+CUT_WINDOW = 16  # O-D4's minimum: a window of this many characters of a carried text in the stored cut is a leak
+
+
+def _encodings(text: str) -> set[str]:
+    """A text as it is written in a row: as it is, and JSON-escaped (ASCII or not), as a session_search read holds it."""
+    return {f for f in (text, json.dumps(text)[1:-1], json.dumps(text, ensure_ascii=False)[1:-1]) if f}
+
+
+def stored_cut_hides(run: Run, r: dict[str, Any], v: hs.Version) -> bool:
+    """D-54 (rebuild S8, 13324, P4): the Command Center stores this readable row as its stored cut of version v (D-49's
+    stored_form, D-52's stored_cut_of: a beginning of v's text as written, cut near the limit, then the cut note), and
+    every text through which the ground truth says v carries withheld words lies wholly after the cut. Each logical
+    message v carries whose lineage reaches a withheld message is checked: its text (as written, or JSON-escaped, as
+    a session_search read holds it) is found in v's text, every occurrence of it begins at most CUT_WINDOW - 1
+    characters before the cut (so fewer than CUT_WINDOW of its characters, O-D4's minimum, can be in the stored text),
+    and it is not in the stored text under fold either. A carried message whose text is v's whole text (the row is a
+    copy of it, e.g. a session_search read) is not located itself but replaced by the messages it derives from that
+    reach a withheld message, checked the same way. Then the readable stored text carries none of those words.
+    Fail-closed: a carried text not found as written (a transformed copy), found before the cut, a row that is not
+    exactly the stored cut, or a text the contract does not cut keeps the ground truth's verdict (a leak)."""
+    if not STORED_CUT_LEAK:
+        return False
+    content = r.get("content") or ""
+    if not stored_cut_of(content, v.content, r.get("role") or v.role):
+        return False
+    head = content[:-len(CC_CUT_NOTE)]
+    fhead = fold(head)
+    start = max(0, len(head) - (CUT_WINDOW - 1))
+    todo, seen = list(v.tag.carries), set()
+    while todo:
+        c = todo.pop()
+        if c in seen or not (run.sim.lineage(c) & run.wlms):
+            continue
+        seen.add(c)
+        t = run.sim.lms[c].text or ""
+        if t and norm(t) == norm(v.content):  # the row is this message's copy: what carries the words is inside it
+            parents = [p for p in run.sim.lms[c].parents if run.sim.lineage(p) & run.wlms]
+            if not parents:
+                return False
+            todo.extend(parents)
+            continue
+        found = [i for i in (v.content.find(f) for f in _encodings(t)) if i >= 0] if t else []
+        if not found or min(found) < start:
+            return False
+        if any(fold(f) and fold(f) in fhead for f in _encodings(t)):
+            return False
+    return True
+
+
+def leaks_stored(run: Run, r: dict[str, Any], vs: list[hs.Version], where: str) -> bool:
+    """A1 and C1 (check_no_readable_leak for A1, check_watch): the readable row carries withheld words by the ground truth
+    of one of its versions, unless the row is the Command Center's stored cut of that version and the withheld-carrying
+    text lies wholly after the cut (D-54, stored_cut_hides; noted per run, never silent)."""
+    hit = False
+    for v in vs:
+        if not run.sim.leaks(v.tag, run.wlms):
+            continue
+        if stored_cut_hides(run, r, v):
+            run.notes.append("%s: row %s (%s:%s) is the Command Center's stored cut of a text that carries withheld "
+                             "words only after the cut (D-54): its stored text holds none of them" % (
+                                 where, r.get("id"), r.get("sid"), r.get("source_message_id")))
+            continue
+        hit = True
+    return hit
 
 
 def demanded_for(run: Run, fields: list[str], w: "Withhold", snap: hs.Snapshot, st: dict[str, Any], *,
