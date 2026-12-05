@@ -773,6 +773,7 @@ class Processor:
         self._hidden_titles: set[str] | None = None
         self._title_hidden: dict[str, bool] = {}
         self._by_session_id: dict[str, src.SourceSession] | None = None
+        self._held_ids: frozenset[str] | None = None  # the backup's session ids (F1: flags.marker_parent_gone)
         self.current_sess_id: int | None = None  # the archive session held_rows() looks at (None: not known)
         # (JARVIS row id, role) -> the ids of this session's stored rows of it (whatever their keys): _collides()
         self._stored_rows: dict[tuple[str, str], list[int]] = {}
@@ -2890,6 +2891,10 @@ class Processor:
         # option C (groups.py): Hermes stored no parent (the parent read comes from a marker only), or two parents
         if ss.parent_id and not ss.hermes_parent:
             flags["orphan"] = True
+            if self._held_ids is None:
+                self._held_ids = frozenset(x.id for x in self.src.backup.sessions())
+            if brain_groups.marker_parent_gone(ss, self._held_ids):
+                flags["marker_parent_gone"] = True  # F1 (RECON-71): its marker names no conversation Hermes holds
         if ss.conflict:
             flags["two_parents"] = True
         # A conversation's lineage and parent are never forgotten (0.6.2 plan 1.4; migration 0008 keeps them too):

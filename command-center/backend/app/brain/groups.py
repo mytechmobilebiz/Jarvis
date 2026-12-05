@@ -13,12 +13,18 @@ J6 a rotation that inherited its parent's own fork marker (source._markers, roun
 J7 a markerless child of a conversation (O-D1): from the parent down only (its parent side is a pending owner decision,
    groups-paths B and D: not implemented);
 J8 copied history, for a conversation with no anchoring parent (none, one that resolves nowhere here, or an orphan whose
-   only parent is a delegate reading: Hermes v16's '__orphaned__' tag and an older Hermes's inherited _delegate_from):
+   only parent is a fork-marker reading: Hermes v16's '__orphaned__' tag, an older Hermes's inherited _delegate_from,
+   _branched_from or _reset_from; fix round 4 F1, RECON-71):
    rows at or before its start at the very role, tool call and time of another conversation's rows (Hermes keeps a
    copied row's time); J8_MIN_ROWS such rows join it as a member, fewer as 'uncertain'; a gateway reset copies no rows,
    so copied-looking rows join it only as 'uncertain';
 J9 provenance: an orphaned branch (its parent resolves nowhere here) joins with one copied row; a conversation with a
    row that carries or absorbs a certain stone's uid joins ('shared_uid').
+An orphan read from a fork marker that names no conversation Hermes holds (the backup in hand) is never certainly that
+conversation's child: the marker link makes it 'uncertain'. An orphan read from a fork marker whose copied history
+decides nothing (no certain J8/J9 link) and the other children of the conversation its marker names are 'uncertain' in
+each other's groups: it may be the rotation of any of them (F1, RECON-71; never the marker-named parent itself, whose
+side is the pending owner decision B/D; never through v16's '__orphaned__', which names no conversation).
 
 Links come from the JARVIS backup in hand (each session's parent and every lineage marker), from the archive's
 lineage, and from the links any import recorded (brain_session_links, never forgotten). A conversation is 'uncertain'
@@ -57,6 +63,8 @@ from . import source as src
 from . import text as brain_text
 
 MEMBER, UNCERTAIN = "member", "uncertain"
+FORK_LINEAGES = frozenset({"delegated", "branch", "reset"})  # source.FORK_LINEAGE: a parent read from a fork marker
+V16_ORPHAN_TAG = "__orphaned__"  # Hermes schema migration v16's _delegate_from tag of an orphan: names no conversation
 WITHHELD_HERE = "withheld_here"
 HOWS = ("withheld_here", "continuation", "branch", "reset", "delegated", "child", "linked", "shared_uid", "copied_rows",
         "provenance")  # brain_withheld_sessions.how
@@ -114,6 +122,7 @@ class Node:
     parent: str = ""
     lineage: str = ""
     orphan: bool = False  # Hermes stored no parent (NULL): the parent read comes from a marker only
+    marker_gone: bool = False  # an orphan whose marker names no conversation Hermes holds (F1, RECON-71)
     conflict: bool = False
     branch_marker: bool = False
     started_at: datetime | None = None
@@ -176,14 +185,44 @@ class Graph:
         return bool(not e.copied and e.child == sid and n is not None and e.parent != n.parent
                     and self.unresolved(sid))
 
+    def marker_orphan(self, sid: str) -> bool:
+        """An orphan (Hermes stored no parent) whose parent is read only from a fork marker (round 3 A: with no parent
+        any fork marker counts): an older Hermes's inherited marker, or Hermes v16's '__orphaned__' tag."""
+        n = self.nodes.get(sid)
+        return bool(n is not None and n.orphan and n.parent and n.lineage in FORK_LINEAGES)
+
     def unanchored(self, sid: str) -> bool:
         """No parent anchors it, so its copied history decides (J8): none, one that resolves nowhere here, or (an
-        orphan) a parent read only from a delegate marker (round 3 skeptic groups-paths N1, N2: an inherited
-        _delegate_from, Hermes v16's '__orphaned__')."""
+        orphan) a parent read only from a fork marker (round 3 skeptic groups-paths N1, N2: an inherited
+        _delegate_from, Hermes v16's '__orphaned__'; F1, RECON-71: any fork marker never switches J8 off)."""
         n = self.nodes.get(sid)
         if n is None:
             return False
-        return not n.parent or n.parent not in self.known or (n.orphan and n.lineage == "delegated")
+        return not n.parent or n.parent not in self.known or self.marker_orphan(sid)
+
+    def _marker_doubt(self, sid: str, e: Edge) -> bool:
+        """It joins through a lineage link while it is an orphan read from a fork marker that names no conversation
+        Hermes holds (or v16's tag): that link cannot be decided, so it is uncertain (F1, RECON-71). Its copied history
+        (J8, J9) decides by its own rules."""
+        n = self.nodes.get(sid)
+        return bool(not e.copied and e.child == sid and n is not None and n.marker_gone and self.marker_orphan(sid))
+
+    def undecided(self, sid: str) -> bool:
+        """An orphan read from a fork marker whose copied history decides nothing: no certain J8/J9 link (F1)."""
+        return self.marker_orphan(sid) and not any(
+            e.copied and not e.uncertain for e in self.adj.get(sid, ()))
+
+    def _siblings(self, g: str) -> Iterable[tuple[str, str]]:
+        """The conversations that may be g's own (uncertain, F1, RECON-71): an undecided marker orphan and every other
+        child of the conversation its marker names, both ways; never that conversation itself, and never through
+        v16's '__orphaned__' (it names no conversation: every v16 orphan has it)."""
+        parents = {e.parent for e in self.adj.get(g, ()) if e.child == g and not e.copied}
+        for x in sorted(parents - {V16_ORPHAN_TAG}):
+            for e in self.adj.get(x, ()):
+                c = e.child
+                if e.parent == x and not e.copied and c != g and (self.undecided(g) or self.undecided(c)):
+                    n = self.nodes.get(c)
+                    yield c, LINEAGE_HOW.get(n.lineage if n is not None else "", "child")
 
     # J8 and J9 ------------------------------------------------------------------------------------------------
 
@@ -252,7 +291,8 @@ class Graph:
         while work:  # certain links
             g = work.pop()
             for other, e in self._steps(g, extra):
-                if other in out or e.uncertain or self.conflicting(other) or self._joined_past_its_parent(other, e):
+                if (other in out or e.uncertain or self.conflicting(other) or self._joined_past_its_parent(other, e)
+                        or self._marker_doubt(other, e)):
                     continue
                 out[other] = Member(e.how, MEMBER, g)
                 work.append(other)
@@ -262,6 +302,10 @@ class Graph:
             for other, e in self._steps(g, extra):
                 if other not in out:
                     out[other] = Member(e.how, UNCERTAIN, g)
+                    work.append(other)
+            for other, how in self._siblings(g):
+                if other not in out:
+                    out[other] = Member(how, UNCERTAIN, g)
                     work.append(other)
         return out
 
@@ -278,6 +322,7 @@ async def build(s: AsyncSession, backup: src.Backup | None = None) -> Graph:
         n.parent, n.lineage, n.started_at = (parent or "")[:200], lineage or "", started
         flags = flags or {}
         n.orphan = bool(flags.get("orphan"))
+        n.marker_gone = bool(flags.get("marker_parent_gone"))
         n.conflict = bool(flags.get("two_parents"))
         if n.parent:
             n.claims.add(n.parent)
@@ -298,11 +343,13 @@ async def build(s: AsyncSession, backup: src.Backup | None = None) -> Graph:
                         tuple(u[:200] for u in (absorbed or ())),
                         at is not None and start is not None and at <= start))
     if backup is not None:
+        held = {ss.id for ss in backup.sessions()}
         for ss in backup.sessions():
             n = g.node(ss.id)
             g.known.add(n.sid)
             n.parent, n.lineage, n.started_at = ss.parent_id[:200], ss.lineage, ss.started_at
             n.orphan = n.orphan or (not ss.hermes_parent and bool(ss.parent_id))
+            n.marker_gone = n.marker_gone or marker_parent_gone(ss, held)
             n.conflict = n.conflict or ss.conflict
             n.branch_marker = n.branch_marker or bool(ss.markers.get("_branched_from"))
             if n.parent:
@@ -316,6 +363,13 @@ async def build(s: AsyncSession, backup: src.Backup | None = None) -> Graph:
                                   m.uid[:200], tuple(u[:200] for u in m.absorbed),
                                   m.at is not None and ss.started_at is not None and m.at <= ss.started_at))
     return g
+
+
+def marker_parent_gone(ss: src.SourceSession, held: set[str] | frozenset[str]) -> bool:
+    """An orphan (Hermes stored no parent) whose parent read comes from a marker naming no conversation the backup
+    holds (Hermes deleted it too, or v16's '__orphaned__'). Recorded by the importer (flags.marker_parent_gone,
+    never forgotten) for the reads without the backup in hand (F1, RECON-71)."""
+    return bool(ss.parent_id and not ss.hermes_parent and ss.parent_id not in held)
 
 
 def seeds(ids: identity.Identities) -> dict[str, set[str]]:

@@ -188,3 +188,49 @@ def test_a_recorded_group_forgets_nothing_and_an_uncertain_member_stays_uncertai
              "C": Member("child", UNCERTAIN, "A")}
     out = groups.merged(found, stored)
     assert out["B"].uncertain and out["C"].uncertain and set(out) == {"A", "B", "C", "D"}
+
+
+# --- Fix round 4 F1 (groups-paths N1/N2, RECON-71) ---------------------------------------------------------------------
+
+
+def test_f1_an_orphan_read_from_any_fork_marker_has_its_copied_history_read():
+    """F1 rule 1: a fork marker (here an inherited _branched_from / _reset_from naming the stored P) never switches J8
+    off for an orphan: an orphaned branch joins the sub-agent D whose row it copied by provenance (J9, one row), an
+    orphaned reset's copied rows join it as uncertain (J4: a reset copies no rows)."""
+    for lineage, expected in (("branch", ("provenance", MEMBER)), ("reset", ("copied_rows", UNCERTAIN))):
+        g = graph({"P": ("", ""), "D": ("P", "delegated"), "D2": ("P", lineage)}, D2={"orphan": True})
+        _copied(g, "D2", "D", 1 if lineage == "branch" else 3)
+        assert states(g.closure(["D"]))["D2"] == expected, lineage
+
+
+def test_f1_a_marker_naming_no_conversation_hermes_holds_is_an_uncertain_link():
+    """F1 rule 2: W in P; the orphan O names P in its fork marker, and Hermes no longer holds P (marker_gone): O is
+    uncertain in P's group, never a member. With P still in Hermes (Hermes's own reading, round 3 A) O is a member."""
+    g = graph({"P": ("", ""), "O": ("P", "delegated")}, O={"orphan": True, "marker_gone": True})
+    assert states(g.closure(["P"]))["O"] == ("delegated", UNCERTAIN)
+    g = graph({"P": ("", ""), "O": ("P", "delegated")}, O={"orphan": True})
+    assert states(g.closure(["P"]))["O"] == ("delegated", MEMBER)
+
+
+def test_f1_an_undecided_marker_orphan_and_its_marker_parents_other_children_are_uncertain_both_ways():
+    """F1 rule 3: the orphaned rotation D2 copied no row (its history decides nothing) and names P: it may be the
+    rotation of P's sub-agent D. W in D -> D2 uncertain; W in D2 -> D uncertain. P, the marker-named parent, never
+    joins (pending B/D)."""
+    g = graph({"P": ("", ""), "D": ("P", "delegated"), "D2": ("P", "delegated")}, D2={"orphan": True})
+    assert states(g.closure(["D"])) == {"D": (WITHHELD_HERE, MEMBER), "D2": ("delegated", UNCERTAIN)}
+    assert states(g.closure(["D2"])) == {"D2": (WITHHELD_HERE, MEMBER), "D": ("delegated", UNCERTAIN)}
+
+
+def test_f1_a_decided_marker_orphan_and_unrelated_v16_orphans_are_never_held_as_siblings():
+    """F1 rule 3 stays narrow: an orphan whose copied history decided its origin (two rows of E) is not held with its
+    marker parent's other sub-agent D; and v16's '__orphaned__' names no conversation, so an unrelated v16 orphan Z is
+    never held with the v16 orphan C2 that J8 joined to W's conversation C (every v16 orphan carries the tag)."""
+    g = graph({"P": ("", ""), "D": ("P", "delegated"), "E": ("P", "delegated"), "D2": ("P", "delegated")},
+              D2={"orphan": True})
+    _copied(g, "D2", "E", 2)
+    assert set(g.closure(["D"])) == {"D"}
+    g = graph({"C": ("", ""), "C2": ("__orphaned__", "delegated"), "Z": ("__orphaned__", "delegated")},
+              C2={"orphan": True}, Z={"orphan": True})
+    g.known.discard("__orphaned__")
+    _copied(g, "C2", "C", 2)
+    assert states(g.closure(["C"])) == {"C": (WITHHELD_HERE, MEMBER), "C2": ("copied_rows", MEMBER)}
