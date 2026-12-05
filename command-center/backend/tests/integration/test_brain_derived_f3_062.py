@@ -162,3 +162,25 @@ async def test_f3_f2_an_unrelated_nested_session_search_read_stays_readable(clie
     await run(fx)
     seen["later import"] = await state("f3no", t)
     assert set(seen.values()) == {"readable"}, seen
+
+
+PREVIEWS = json.load(open(os.path.join(HERE, "f3_hermes_preview_texts.json"), encoding="utf-8"))
+
+
+@pytest.mark.parametrize("shape", ["line:persisted:WN", "line:inline:WN"])
+async def test_f3_m1_cut_per_line_a_preview_holding_ws_first_line_then_other_lines_is_held(client, tmp_path, shape):
+    """cut_per_line_off (round-3 survivor), through the flows: an unrelated conversation's terminal tool row holding
+    the preview tool_result_storage wrote of a result with only W's first line and then a directory listing is held at
+    the withhold and after the next import."""
+    fx = bj.mini(tmp_path / "fx")
+    db = fx["db"]
+    r = next(x for x in PREVIEWS["lines"] if x["shape"] == shape)
+    p = conversation(db, "f3lp", T, [("user", "Where is the spare key for the garden shed?"), ("assistant", r["text"])])
+    conversation(db, "f3lo", T + 2 * DAY, [("user", "Show me the first line of notes.txt and the folders.")])
+    t = bj.add_row(db, "f3lo", "tool", r["line"], T + 2 * DAY + 5, tool_call_id="call_l", tool_name="terminal")
+    await run(fx)
+    assert await state("f3lo", t) == "readable"
+    await withhold(client, (await message_of("f3lp", p[1]))[0].id)
+    assert await state("f3lo", t) == "held"
+    await run(fx)
+    assert await state("f3lo", t) == "held"

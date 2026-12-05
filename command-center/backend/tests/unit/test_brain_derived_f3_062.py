@@ -120,3 +120,41 @@ def test_f3_f1_the_quick_filter_never_skips_a_marked_snippet():
     every = "Earlier: " + " ".join(">>>%s<<<" % x for x in w.split()) + " (search)"
     assert I.quick_related([every], I.quick_of(w))
     assert I.CONTAINS in I.carrier_relations([every], w)
+
+
+# --- Task 3: the round-3 survivors closed on tool_result_storage.py's previews -------------------------------------
+# (tests/integration/f3_hermes_preview_texts.json, written by tests/property/hermes_preview_gen.py from the vendored
+# Hermes's maybe_persist_tool_result; tests/property/test_hermes_preview_f3.py regenerates it and compares)
+
+PREVIEWS = json.load(open(os.path.join(HERE, "..", "integration", "f3_hermes_preview_texts.json"), encoding="utf-8"))
+
+
+def preview(shape: str) -> dict:
+    return next(r for r in PREVIEWS["lines"] if r["shape"] == shape)
+
+
+@pytest.mark.parametrize("shape", ["line:persisted:WN", "line:inline:WN"])
+def test_f3_m1_cut_per_line_a_preview_holding_ws_first_line_then_other_lines_is_a_cut(shape):
+    """cut_per_line_off (round-3 survivor): a terminal result holding only W's first line (`head -n 1`), then a
+    directory listing, persisted as a preview (or inline when no write location succeeds): W's first line ends at a
+    line end inside a truncated text, a cut of W; outside every group a carrier, in a group never 'none'."""
+    r = preview(shape)
+    assert r["text"].split("\n", 1)[0] in r["line"] and r["text"] not in r["line"]
+    assert I.CUT in I.carrier_relations([r["line"]], r["text"])
+    assert I.NO_RELATION not in I.group_relations([r["line"]], r["text"], all_in_hand=True)
+
+
+def test_f3_m1_unrepr_cut_keep_a_preview_cut_inside_ws_escape_is_a_cut():
+    """unrepr_cut_keep (round-3 survivor): a one-line ensure_ascii JSON or ascii() repr result whose preview is cut
+    inside one of W's escapes: the cut escape is dropped, and W's beginning before it is a cut of W."""
+    cuts = [r for r in PREVIEWS["lines"] if r["shape"].startswith("prev:") and r["inside_escape"]]
+    assert len(cuts) >= 16
+    for r in cuts:
+        assert I.CUT in I.carrier_relations([r["line"]], r["text"]), r["shape"]
+        assert I.NO_RELATION not in I.group_relations([r["line"]], r["text"], all_in_hand=True), r["shape"]
+
+
+def test_f3_m1_controls_previews_of_unrelated_text_hold_nothing():
+    for r in [x for x in PREVIEWS["lines"] if x["kind"] == "control"]:
+        for w in PREVIEWS["ws"].values():
+            assert not I.carrier_relations([r["line"]], w), (r["shape"], w[:12])
