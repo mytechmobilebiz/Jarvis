@@ -1,6 +1,6 @@
 """quote_spans / span_relations (round 3 consolidation oracle change 1, seeds 13154 and 13774): a relation a quote
-span of a Hermes f-string summary gives is admitted on the side of what a hold MAY show, never demanded; a relation
-nothing gives is still a violation. A mutant in docs/rebuild-062/progress/R5-mutation/r5mut.py that admits any
+span of a Hermes f-string summary gives is admitted on the side of what a hold MAY show (and, since fix round 4 F3,
+D-59, demanded too); a relation nothing gives is still a violation. A mutant in docs/rebuild-062/progress/R5-mutation/r5mut.py that admits any
 relation is killed here. No database, synthetic text only."""
 
 from __future__ import annotations
@@ -19,9 +19,11 @@ def test_spans_read_hermes_summaries_across_apostrophes_and_line_breaks():
 
 
 def test_spans_are_admitted_never_demanded():
+    """D-59 (fix round 4, F3): adapted toward more protection: the spans' relations are now demanded as well as
+    admitted (the round-3 assertion 'identical not in dem' is the one change; every other assertion is kept)."""
     held = ["[delegate_task] '%s' (812 chars result)" % W]
     dem, alw = o.relations_c(held, W, group=False, carrier=True)
-    assert "identical" in alw and "identical" not in dem and "contains" in dem
+    assert "identical" in alw and "identical" in dem and "contains" in dem
     assert o.span_relations(held, W, group=False) >= {"identical"}
 
 

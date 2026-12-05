@@ -1,0 +1,20 @@
+>               assert I.NO_RELATION not in got and set(got) & TEXT, (r["shape"], got)
+______ test_f3_f1_highlight_marks_read_as_masks_cut_and_part_of_included _______
+>       assert I.CONTAINS in I.carrier_relations(["...the note: " + marked + "\nEnd..."], w)
+___________ test_f3_f1_the_quick_filter_never_skips_a_marked_snippet ___________
+>       assert I.CONTAINS in I.carrier_relations([every], w)
+=========================== short test summary info ============================
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_a_carrier[apostrophe]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_a_carrier[umlaut]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_a_carrier[line_breaks]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_a_carrier[long]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_cut_without_a_mark_is_a_carrier[apostrophe]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_cut_without_a_mark_is_a_carrier[umlaut]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_cut_without_a_mark_is_a_carrier[long]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_group_row_holding_a_snippet_of_w_is_never_none[apostrophe]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_group_row_holding_a_snippet_of_w_is_never_none[umlaut]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_group_row_holding_a_snippet_of_w_is_never_none[line_breaks]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_group_row_holding_a_snippet_of_w_is_never_none[long]
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_highlight_marks_read_as_masks_cut_and_part_of_included
+FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_the_quick_filter_never_skips_a_marked_snippet
+13 failed, 3 passed in 0.39s

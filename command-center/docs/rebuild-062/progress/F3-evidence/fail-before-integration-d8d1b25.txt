@@ -1,0 +1,16 @@
+E       AssertionError: {'withhold': 'readable', 'settle': 'readable', 'later import': 'readable', 'live': 'readable'}
+E       AssertionError: {'withhold': 'readable', 'settle': 'readable', 'later import': 'readable', 'live': 'readable'}
+E       AssertionError: {'withhold': 'readable', 'settle': 'readable', 'later import': 'readable', 'live': 'readable'}
+E       AssertionError: {'withhold': 'readable', 'settle': 'readable', 'later import': 'readable', 'live': 'readable'}
+E       AssertionError: assert 'readable' == 'held'
+E       AssertionError: assert 'readable' == 'held'
+E       AssertionError: assert 'readable' == 'held'
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_held_outside_every_group[apostrophe]
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_held_outside_every_group[umlaut]
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_held_outside_every_group[line_breaks]
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_session_search_snippet_of_w_with_highlight_marks_is_held_outside_every_group[long]
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_the_held_snippet_shows_its_relation_and_needs_the_typed_word
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_of_ws_beginning_is_held_outside_every_group[apostrophe]
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_of_ws_beginning_is_held_outside_every_group[umlaut]
+FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_of_ws_beginning_is_held_outside_every_group[long]
+8 failed, 4 passed in 20.24s

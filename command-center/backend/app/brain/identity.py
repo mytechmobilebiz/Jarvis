@@ -468,6 +468,17 @@ SNAPSHOT_LEAD = re.compile(r"\[context summary\]|context compaction|## historica
                            re.I)
 _JSON_DOC = re.compile(r'\A\s*(?:\{.*\}|\[.*\]|".*")\s*\Z', re.S)
 _VALUE_OPEN = re.compile(r"""(?:\A|[:\[{(,=]\s?)(['"])""")
+# F3 (fix round 4, RECON-74): Hermes's session_search hit (tools/session_search_tool.py) carries the FTS5 snippet
+# hermes_state_search writes with snippet(..., '>>>', '<<<', '...', 40): each search term wrapped in highlight marks,
+# '...' where the fragment does not reach the column's start or end. The marks are read as masks (W matched across
+# them). Its substring route (a role filter with tool rows, a CJK query, a stale index) writes a window instead,
+# substr(content, instr(content, term) - 40, 120): cut at its end without a mark. A value under a window key is read
+# as cut at its end, wherever it is (a parsed JSON document, a cut one's literals).
+_HIGHLIGHT = re.compile(r">>>|<<<")
+_HIGHLIGHT_PAIR = re.compile(r">>>(.*?)<<<", re.S)
+WINDOW_KEYS = frozenset({"snippet"})
+_WINDOW_KEY = re.compile(r"""["'](?:snippet)["']\s*\Z""")
+_WINDOW_VALUE = re.compile(r"""["'](?:snippet)["']\s*:\s?["']""")
 
 
 def _unescape(text: str) -> str:
@@ -527,6 +538,8 @@ def _json_strings_of(value: Any) -> list[Reading]:
         elif isinstance(v, dict):
             for k, x in v.items():
                 out.append(Reading(str(k), unit=True, lead=True))
+                if k in WINDOW_KEYS and isinstance(x, str):
+                    out.append(Reading(x, unit=True, lead=True, cut_end=True))  # a snippet window (F3)
                 stack.append(x)
         elif isinstance(v, list):
             stack.extend(v)
@@ -551,8 +564,9 @@ def _literals(text: str) -> list[Reading]:
         if j >= n:  # open at the end: a cut literal
             out.append(Reading(_unescape(body), unit=True, lead=True, cut_end=True))
             break
-        if "\\" in body:
-            out.append(Reading(_unescape(body), unit=True, lead=True))
+        window = bool(_WINDOW_KEY.search(text, max(0, found.start() - 12), found.start()))  # a snippet window (F3)
+        if "\\" in body or window:
+            out.append(Reading(_unescape(body), unit=True, lead=True, cut_end=window))
         count += 1
         i = j + 1
     return out
@@ -600,7 +614,7 @@ def _decodes(text: str) -> list[Callable[[], list[Reading]]]:
     rest: list[Callable[[], list[Reading]]] = []
     if "\\" in text:
         rest.append(lambda: [Reading(_unescape(text))])
-    if _VALUE_OPEN.search(text) and ("\\" in text or _open_literal(text)):
+    if _VALUE_OPEN.search(text) and ("\\" in text or _open_literal(text) or _WINDOW_VALUE.search(text)):
         rest.append(lambda: _literals(text))
     if _JSON_DOC.match(text) and (text.lstrip()[:1] != '"' or "\\" in text):
         def parse() -> list[Reading]:
@@ -629,6 +643,29 @@ def _open_literal(text: str) -> bool:
             return True
         i = j + 1
     return False
+
+
+def _masked(r: Reading) -> list[Reading]:
+    """F3 (RECON-74): a reading with highlight marks read as masks, at no decode step: the text with every mark
+    removed and with each '>>>term<<<' pair unwrapped (a '>>>' or '<<<' of W's own kept), each with the reading's
+    flags; and the snippet's fragment proper, compared whole (its leading '...' removed: no lead; its trailing '...'
+    removed: cut at its end), so a cut, a part (in a group) and the whole W are found across the marks."""
+    t = r.text
+    if ">>>" not in t or "<<<" not in t:
+        return []
+    out: list[Reading] = []
+    for m in dict.fromkeys((_HIGHLIGHT.sub("", t), _HIGHLIGHT_PAIR.sub(r"\1", t))):
+        if m == t or not m:
+            continue
+        out.append(Reading(m, unit=r.unit, lead=r.lead, cut_end=r.cut_end))
+        frag, lead, cut = m.strip(), r.lead, r.cut_end
+        if frag.startswith("..."):
+            frag, lead = frag[3:], False
+        if frag.endswith("..."):
+            frag, cut = frag[:-3], True
+        if frag and frag != m:
+            out.append(Reading(frag, unit=True, lead=lead, cut_end=cut))
+    return out
 
 
 def canon(text: str | None) -> Canon:
@@ -666,6 +703,7 @@ def _canon(text: str) -> Canon:
         for x in _cheap(r.text):
             if x.text != r.text:
                 queue.append((x, depth))
+        queue.extend((x, depth) for x in _masked(r))
         decodes = _decodes(r.text)
         if not decodes:
             continue
@@ -961,7 +999,7 @@ def quick_of(withheld: str) -> Quick:
     return Quick(frozenset(grams), frozenset(word_grams), tuple(sorted(whole)))
 
 
-_NEEDS_DECODE = re.compile(r"""\\|\A\s*[\[{"']|["'][:,]\s*["'\[{]|[:\[{(,=]\s?['"]""")
+_NEEDS_DECODE = re.compile(r"""\\|\A\s*[\[{"']|["'][:,]\s*["'\[{]|[:\[{(,=]\s?['"]|>>>""")
 _QUOTE_SHAPE = re.compile(r"\[Replying to|^[ \t]*>", re.M)
 
 

@@ -103,7 +103,7 @@ def test_hermes_lines_a_persisted_output_preview_cut_inside_w_is_a_cut(gen):
 
 def test_hermes_lines_the_product_shows_every_relation_the_oracle_demands(gen):
     """The oracle's demanded relations of each line (outside every group and in a group) are among the product's
-    (the oracle only admits a quote span's relation, never demands it: round-3 oracle change 1)."""
+    (a quote span's relation was only admitted by round-3 oracle change 1; since fix round 4 F3, D-59, demanded)."""
     for r in of_w(gen, ALL):
         line, w = r["line"], r["text"]
         dem = o.relations_c([line], w, group=False, carrier=True)[0] - {"none"}

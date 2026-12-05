@@ -208,6 +208,15 @@ _CUT_MARK = re.compile(r"…|\.\.\.|\[(?:output |content |message )?truncated|\(
 _TRUNC = re.compile(r"\[truncated|truncated: tool response|</persisted-output>|\n\.\.\.(?:\n|\Z)", re.I)
 _OPEN = re.compile(r"""(?:\A|[:\[{(,=]\s?)(['"])""")
 _DOC = re.compile(r'\A\s*(?:\{.*\}|\[.*\]|".*")\s*\Z', re.S)
+# F3 (RECON-74, D-58): Hermes's session_search snippet (hermes_state_search: snippet(..., '>>>', '<<<', '...', 40)) is
+# read with its highlight marks as masks, and a value under the key 'snippet' (the substring route's window,
+# substr(content, instr - 40, 120)) as cut at its end: both demanded (written from Hermes's source, not the product's).
+HIGHLIGHT_MASKS = True  # a mutant that turns the masks off must be killed (test_oracle_derived_f3.py)
+SNIPPET_WINDOW = True  # likewise
+_MARKS = re.compile(r">>>|<<<")
+_MARK_PAIR = re.compile(r">>>(.*?)<<<", re.S)
+_SNIPPET_KEY = re.compile(r"""["']snippet["']\s*\Z""")
+_SNIPPET_VALUE = re.compile(r"""["']snippet["']\s*:\s?["']""")
 
 
 def quote_spans(text: str) -> list[Rd]:
@@ -311,8 +320,9 @@ def _literals(text: str) -> list[Rd]:
         if j >= n:
             out.append(Rd(unescape(body), unit=True, lead=True, cut_end=True))
             break
-        if "\\" in body:
-            out.append(Rd(unescape(body), unit=True, lead=True))
+        window = SNIPPET_WINDOW and bool(_SNIPPET_KEY.search(text[max(0, found.start() - 12):found.start()]))
+        if "\\" in body or window:
+            out.append(Rd(unescape(body), unit=True, lead=True, cut_end=window))
         count += 1
         i = j + 1
     return out
@@ -347,6 +357,8 @@ def _strings(value: Any) -> list[Rd]:
         elif isinstance(v, dict):
             for k, x in v.items():
                 out.append(Rd(str(k), unit=True, lead=True))
+                if SNIPPET_WINDOW and k == "snippet" and isinstance(x, str):
+                    out.append(Rd(x, unit=True, lead=True, cut_end=True))
                 stack.append(x)
         elif isinstance(v, list):
             stack.extend(v)
@@ -357,7 +369,7 @@ def _decode_steps(text: str) -> list[Any]:
     rest: list[Any] = []
     if "\\" in text:
         rest.append(lambda: [Rd(unescape(text))])
-    if _OPEN.search(text) and ("\\" in text or _open_literal(text)):
+    if _OPEN.search(text) and ("\\" in text or _open_literal(text) or (SNIPPET_WINDOW and _SNIPPET_VALUE.search(text))):
         rest.append(lambda: _literals(text))
     if _DOC.match(text) and (text.lstrip()[:1] != '"' or "\\" in text):
         def parse() -> list[Rd]:
@@ -370,6 +382,27 @@ def _decode_steps(text: str) -> list[Any]:
             return _strings(value)
         return [parse]
     return rest
+
+
+def masked_readings(r: Rd) -> list[Rd]:
+    """The highlight marks as masks: every mark removed, and each '>>>term<<<' pair unwrapped, with the reading's
+    flags; and the fragment proper (a leading '...': no lead; a trailing '...': cut at its end), compared whole."""
+    t = r.text
+    if not HIGHLIGHT_MASKS or ">>>" not in t or "<<<" not in t:
+        return []
+    out: list[Rd] = []
+    for m in dict.fromkeys((_MARKS.sub("", t), _MARK_PAIR.sub(r"\1", t))):
+        if m == t or not m:
+            continue
+        out.append(Rd(m, unit=r.unit, lead=r.lead, cut_end=r.cut_end, span=r.span))
+        frag, lead, cut = m.strip(), r.lead, r.cut_end
+        if frag.startswith("..."):
+            frag, lead = frag[3:], False
+        if frag.endswith("..."):
+            frag, cut = frag[:-3], True
+        if frag and frag != m:
+            out.append(Rd(frag, unit=True, lead=lead, cut_end=cut, span=r.span))
+    return out
 
 
 def readings(text: str | None) -> tuple[list[Rd], bool]:
@@ -405,6 +438,7 @@ def _readings(text: str | None) -> tuple[list[Rd], bool]:
             break
         out.append(r)
         queue.extend((x, depth) for x in _cheap_readings(r.text) if x.text != r.text)
+        queue.extend((x, depth) for x in masked_readings(r))
         steps_here = _decode_steps(r.text)
         if not steps_here:
             continue
@@ -456,6 +490,10 @@ def wc(withheld: str) -> WC | None:
     return WC(w, fflat(withheld), fwords(body) or fwords(withheld), generic(body or withheld, whole=True))
 
 
+# F3 (D-59): the quote spans of Hermes's f-string summaries (round-3 N1) are demanded, no longer only admitted: a row
+# holding W in a span must be held, and a hold must show a relation they give (a mutant that admits them only again
+# must be killed: test_oracle_derived_f3.py)
+DEMAND_SPANS = True
 CUT_PER_LINE = True  # admitted (may show) only; a mutant that demands it is a loosening of nothing (see self-tests)
 
 
@@ -507,7 +545,7 @@ def field_relations(held: str, w: str, *, group: bool, carrier: bool = False, al
     if capped:
         out.add("not_checked")
     for r in rds:
-        if r.span and not allowed:
+        if r.span and not (allowed or DEMAND_SPANS):
             continue
         out |= _rd_relations(r, wf, group=group, carrier=carrier, allowed=allowed)
     if quote is not None and len(quote) >= MIN_REL and fflat(quote) in wf.w:
