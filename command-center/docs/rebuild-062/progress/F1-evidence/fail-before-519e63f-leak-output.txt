@@ -1,0 +1,31 @@
+E       AssertionError: {'ncd': ('withheld_here', 'member')}
+E       assert ['[CONTEXT CO...rgin for nc?'] == []
+E         
+E         Left contains 2 more items, first extra item: '[CONTEXT COMPACTION] Summary of earlier turns.'
+E         Use -v to get more diff
+E       AssertionError: {'ncd': ('withheld_here', 'member')}
+E       assert ['[CONTEXT CO...rgin for nc?'] == []
+E         
+E         Left contains 2 more items, first extra item: '[CONTEXT COMPACTION] Summary of earlier turns.'
+E         Use -v to get more diff
+E       AssertionError: {'ncd2': ('withheld_here', 'member')}
+E       assert ['Work out th...lars a year.'] == []
+E         
+E         Left contains 2 more items, first extra item: 'Work out the deal value.'
+E         Use -v to get more diff
+E       AssertionError: {'ncd2': ('withheld_here', 'member')}
+E       assert ['Work out th...lars a year.'] == []
+E         
+E         Left contains 2 more items, first extra item: 'Work out the deal value.'
+E         Use -v to get more diff
+E           AssertionError: {'mg_p': ('withheld_here', 'member'), 'mg_o': ('delegated', 'member')}
+E           assert ('delegated', 'member') == ('delegated', 'uncertain')
+E             
+E             At index 1 diff: 'member' != 'uncertain'
+E             Use -v to get more diff
+FAILED tests/integration/test_brain_groups_orphans_f1_062.py::test_f1_n1_an_orphaned_rotation_that_copied_no_rows_is_held_uncertain[w_in_stored_sub_agent-True]
+FAILED tests/integration/test_brain_groups_orphans_f1_062.py::test_f1_n1_an_orphaned_rotation_that_copied_no_rows_is_held_uncertain[w_in_stored_sub_agent-False]
+FAILED tests/integration/test_brain_groups_orphans_f1_062.py::test_f1_n1_an_orphaned_rotation_that_copied_no_rows_is_held_uncertain[w_in_orphaned_rotation-True]
+FAILED tests/integration/test_brain_groups_orphans_f1_062.py::test_f1_n1_an_orphaned_rotation_that_copied_no_rows_is_held_uncertain[w_in_orphaned_rotation-False]
+FAILED tests/integration/test_brain_groups_orphans_f1_062.py::test_f1_an_orphan_whose_fork_marker_names_no_conversation_hermes_holds_is_uncertain_under_it[inherited_delegate]
+5 failed, 14 passed in 26.22s
