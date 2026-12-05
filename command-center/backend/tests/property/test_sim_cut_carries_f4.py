@@ -134,3 +134,32 @@ def test_f4_d64_a_discovery_result_reads_its_parts_where_they_sit(tmp_path):
                "messages": [{"id": 7, "content": _shown(text), "content_truncated": True}]}
         out = sim._result_carries(json.dumps({"results": [hit]}), [{"id": 7, "session_id": "sum", "content": text}])
         assert _carries_w(sim, out, w) is carried, (quote_at, out)
+
+
+def _partial(tmp_path, *, at: int | None, paraphrase: bool = False):
+    """S quotes only W's first 40 characters (then '…') at character `at`, in the row's whole text (13123: a lean
+    summary's Progress line)."""
+    sim = hs.Sim(str(tmp_path / "sim"), 1, uids="modern")
+    w = sim.lm("assistant", W)
+    head = "[CONTEXT COMPACTION] Earlier turns were compacted. " + "y" * 200
+    if paraphrase:
+        text = head + "We talked about the Zebulon lease matter. " + "z" * 700
+    else:
+        text = head + "y" * max(0, at - len(head)) + "We looked at it; " + W[:40] + "…\n" + "z" * 300
+    s = sim.lm("assistant", text, parents=[w], kind="summary")
+    return sim, w, text, hs.Tag(s, frozenset({s}))
+
+
+def test_f4_d65_a_quote_cut_short_after_the_cut_is_no_carrier(tmp_path):
+    """13123, F4:sim_cut_runs_unplaced: a part of W the summary quotes lies after the part shown: no carrier."""
+    sim, w, text, tag = _partial(tmp_path, at=CUT + 100)
+    assert not _carries_w(sim, sim._cut_carries(tag, text, _shown(text)), w)
+
+
+def test_f4_d65_a_quote_cut_short_in_the_part_shown_is_carried(tmp_path):
+    """F4:sim_cut_runs_never: a part of W the summary quotes lies in the part shown: a carrier; a paraphrase (no run
+    of 16 characters of W in the row) stays a carrier (fail-closed)."""
+    sim, w, text, tag = _partial(tmp_path, at=CUT - 200)
+    assert _carries_w(sim, sim._cut_carries(tag, text, _shown(text)), w)
+    sim, w, text, tag = _partial(tmp_path / "p", at=None, paraphrase=True)
+    assert _carries_w(sim, sim._cut_carries(tag, text, _shown(text)), w)

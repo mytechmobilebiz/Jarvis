@@ -270,3 +270,50 @@ def test_f4_a_result_carries_what_it_shows_and_is_no_copy_of_it(tmp_path, r4):
         assert sim.leaks(tag, shown)  # a carrier of what it shows
         return
     raise AssertionError("no search result showing a message")
+
+
+def test_f4_d65_a_read_result_carries_what_it_shows_and_is_no_copy_of_it(tmp_path, r4):
+    """D-65 (13123), F4:sim_read_is_copy: in the round-4 arm a session_search read of a conversation showing W carries
+    W (a carrier: withholding W holds it) but is not W's copy: withholding the read withholds its own words, not the
+    messages it shows (RECON-78, plan 4.3, owner Q8 (a)). The arm-off read keeps the pre-F4 convention (parents)."""
+    for arm in ("round4", "off"):
+        sim = sim_r4(tmp_path / arm, r4) if arm == "round4" else hs.Sim(str(tmp_path / "off"), 1, uids="modern")
+        p = sim.new_session(source="cli")
+        sim.append(p, text=W, tool=False)
+        o_sid = sim.new_session(source="cli")
+        sim.append(o_sid, tool=False)
+        out = sim.session_search(o_sid, p)
+        tag = sim.tags[(o_sid, out["tool"])]
+        w_lm = next(i for i, m in sim.lms.items() if m.text == W)
+        assert w_lm in tag.carries and sim.leaks(tag, {w_lm})  # a carrier of what it shows
+        if arm == "round4":
+            assert sim.lineage(tag.origin) == {tag.origin}
+        else:
+            assert w_lm in sim.lineage(tag.origin)
+
+
+def _read_of_a_quote(tmp_path, r4, at: int) -> tuple[hs.Sim, hs.Tag, int]:
+    """W in conversation Q; conversation P holds one summary row quoting W verbatim at character `at`; another
+    conversation reads P (session_search read: each message cut at 2,000 characters)."""
+    sim = sim_r4(tmp_path, r4)
+    q = sim.new_session(source="cli")
+    sim.append(q, text=W, tool=False)
+    w_lm = next(i for i, m in sim.lms.items() if m.text == W)
+    p = sim.new_session(source="cli")
+    text = "[CONTEXT COMPACTION] " + "y" * (at - 23) + "> " + W + "\n" + "z" * 300
+    s_lm = sim.lm("assistant", text, parents=[w_lm], kind="summary")
+    sim.write(lambda c: sim.insert(c, p, "assistant", text, sim.tick(), sim.new_uid(),
+                                   hs.Tag(s_lm, frozenset({s_lm, w_lm}))))
+    o_sid = sim.new_session(source="cli")
+    sim.append(o_sid, tool=False)
+    out = sim.session_search(o_sid, p)
+    return sim, sim.tags[(o_sid, out["tool"])], w_lm
+
+
+def test_f4_d65_a_read_shows_a_quote_cut_away_carries_nothing_of_it(tmp_path, r4):
+    """D-65 (13123), F4:sim_read_cut_off: the read shows the summary cut at 2,000 characters, W's quote after the cut:
+    no carrier of W. With the quote before the cut, a carrier."""
+    sim, tag, w_lm = _read_of_a_quote(tmp_path / "after", r4, 2400)
+    assert not sim.leaks(tag, {w_lm}), tag
+    sim, tag, w_lm = _read_of_a_quote(tmp_path / "before", r4, 600)
+    assert sim.leaks(tag, {w_lm}), tag

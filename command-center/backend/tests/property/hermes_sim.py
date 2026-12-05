@@ -465,7 +465,8 @@ class Round4Mixin:
         a cut end, the highlight marks read away by the caller). A logical message the row holds as written is carried
         where it sits: when an occurrence of it has PIECE (16) of its characters, or all of a shorter text, in the
         part shown; a run of 16 characters that merely repeats some of its words elsewhere in the part shown is not
-        it. The row's own message (its text is the row's whole text: a summary, a fold) becomes a piece of it (a new
+        it. A message the row holds only in part (a quote cut short) is placed by its runs of 16 characters the row
+        holds: carried when one lies in the part shown. The row's own message (its text is the row's whole text: a summary, a fold) becomes a piece of it (a new
         logical message, the part shown) whose parents are the messages it holds as written in the part shown, and
         every parent it does not hold as written (a transformed copy: placed nowhere, so kept, fail-closed). A message
         the row does not hold as written keeps the 16-character rule on the part shown. A part shown that is not
@@ -483,12 +484,21 @@ class Round4Mixin:
             return {lm for lm in tag.carries if carried_piece(self.lms[lm].text, shown)}
         b = a + len(part)
 
+        grams: dict[str, list[int]] = {}
+        for j in range(len(full) - PIECE + 1):
+            grams.setdefault(full[j:j + PIECE], []).append(j)
+
         def placed(text: str) -> bool | None:
             t = (text or "").strip()
             starts = [i.start() for i in re.finditer(re.escape(t), full)] if t else []
-            if not starts:
-                return None  # not in the row as written
-            return any(min(i + len(t), b) - max(i, a) >= min(PIECE, len(t)) for i in starts)
+            if starts:
+                return any(min(i + len(t), b) - max(i, a) >= min(PIECE, len(t)) for i in starts)
+            # not in the row whole as written: its runs of 16 characters the row holds (a quote cut short, a part of
+            # it), placed the same way; none at all: not in the row as written (a transformed copy)
+            runs = [j for i in range(len(t) - PIECE + 1) for j in grams.get(t[i:i + PIECE], ())]
+            if not runs:
+                return None
+            return any(a <= j and j + PIECE <= b for j in runs)
 
         out: set[int] = set()
         for lm in sorted(tag.carries):
@@ -1458,7 +1468,14 @@ class Sim(Round4Mixin):
         carries: set[int] = set()
         shown = rows if len(rows) <= READ_HEAD + READ_TAIL else rows[:READ_HEAD] + rows[-READ_TAIL:]
         for r in shown:
-            carries |= set(self.tags[(target, r["id"])].carries)
+            tag = self.tags[(target, r["id"])]
+            part = _shape_message(dict(r), READ_MAX_CONTENT).get("content") if self.round4 else None
+            if self.round4 and (part or "") != (r["content"] or ""):
+                # the round-4 arm (D-65, 13123): a message the read shows cut carries what its part shown holds,
+                # where it sits (D-64's rule)
+                carries |= self._cut_carries(tag, r["content"] or "", part or "")
+            else:
+                carries |= set(tag.carries)
         c = self.con()
         try:
             mine = [r for r in self.active(c, sid) if r["role"] == "user" and r["content"]]
@@ -1481,7 +1498,9 @@ class Sim(Round4Mixin):
             out["call"] = self.insert(c, sid, "assistant", "", t, self.new_uid(), Tag(a, call_tag),
                                       tool_calls=json.dumps([{"id": call, "type": "function", "function": {
                                           "name": "session_search", "arguments": json.dumps(args)}}]))
-            tl = self.lm("tool", content, parents=carries, kind="tool")
+            # the round-4 arm (D-65, 13123): a read result carries what it shows and is no copy of it, as the round-4
+            # ops' results (RECON-78: plan 4.3, owner Q8 (a)); the arm-off read keeps its pre-F4 convention
+            tl = self.lm("tool", content, parents=() if self.round4 else carries, kind="tool")
             out["tool"] = self.insert(c, sid, "tool", content, t + 0.5, self.new_uid(),
                                       Tag(tl, frozenset({tl} | carries)), call=call)
             if quoted is not None and self.rng.random() < 0.5:
