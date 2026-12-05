@@ -92,3 +92,15 @@ Each step:
 - writes `progress/<step>.md` as it goes;
 - appends its `RECON-` and deviation entries to `deviations.md`;
 - commits and pushes at each checkpoint.
+
+## Release target (owner decision, 2026-12-05)
+The Command Center has moved from the Windows PC to the owner's QNAP NAS, which runs Linux containers and is reached only over Tailscale. The owner decided that future releases target the NAS.
+
+For 0.6.2:
+- The release steps "packaging and CRLF" and "Windows simulation" become:
+  - Linux packaging, with LF line endings and shell scripts in place of the `.ps1` scripts;
+  - a QNAP/Linux simulation, matching the NAS's CPU architecture and Docker version (to be read from the NAS).
+- `restore.ps1`, `jarvis-import.ps1` and the upgrade guide need NAS equivalents.
+- Upgrade tests start from the version actually installed on the NAS.
+
+None of this changes the privacy work. Nothing is installed on the NAS without the owner's separate approval.
