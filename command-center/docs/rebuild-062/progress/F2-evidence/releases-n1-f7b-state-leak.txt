@@ -1,0 +1,176 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click] _
+
+client = <httpx.AsyncClient object at 0x7fb4597b0830>
+fx = {'root': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s1_live_se0/fx', 'db': '/tmp/pytest-of-root/pytest-2719/...es_n1_s1_live_se0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s1_live_se0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s1_live_se0')
+how = 'one_click'
+
+    @pytest.mark.parametrize("how", HOW)
+    async def test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays(
+            client, fx, tmp_path, how):
+        """The test copy withholds W1 (file f1: X held with W1's conversation, 'none'), then W2 in another conversation Q
+        (file f2). JARVIS then deletes Q. Live imports the first backup with f1, then the backup without Q with f2: W2's
+        row is never stored on live. X must not keep 'none': never one click, an untyped release refused, the earlier
+        decision finished again, and X never readable with W2's words."""
+        db = fx["db"]
+        mark2 = "zqf2s1"
+        pa, _ = await p_with_x(db, mark2)
+        b1 = fresh_backup(fx, tmp_path / "b1")
+        await run(fx)
+        await withhold(client, await row_id("f2_p", pa[1]))
+        await bj.settle(fx, keep=False)
+        x_test = await row_id("f2_p", pa[2])
+        assert (await holds(client))[x_test]["relations"] == [identity.NO_RELATION]
+        f1 = tmp_path / "f1.json"
+        await imp.decisions_export(str(f1), actor=ADMIN[0])
+        qa = conversation(db, "f2_q", T + 5 * DAY, [("user", "And the other deal?"), ("assistant", w2_text(mark2))])
+        await run(fx)
+        await withhold(client, await row_id("f2_q", qa[1]))
+        await bj.settle(fx, keep=False)
+        f2 = tmp_path / "f2.json"
+        await imp.decisions_export(str(f2), actor=ADMIN[0])
+        delete_conversation(db, "f2_q")  # JARVIS deletes W2's conversation
+        await _fresh_production()  # live
+        await imp.run(bj.paths(b1), ALL, actor=ADMIN[0], decisions=str(f1))
+        x = await row_id("f2_p", pa[2])
+        assert await state("f2_p", pa[2]) == "held"
+        first = (await stone_of("f2_p", pa[2])).decided_on
+        await imp.run(bj.paths(fx), ALL, actor=ADMIN[0], decisions=str(f2))
+        assert await state("f2_q", qa[1]) == "absent"  # W2's row is not stored here
+        freed = await try_free(client, how, "f2_p", x)
+        await run(fx)
+>       assert not freed
+E       assert not True
+
+tests/integration/test_brain_releases_f2_062.py:128: AssertionError
+_ test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped] _
+
+client = <httpx.AsyncClient object at 0x7fb458700190>
+fx = {'root': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s1_live_se1/fx', 'db': '/tmp/pytest-of-root/pytest-2719/...es_n1_s1_live_se1/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s1_live_se1/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s1_live_se1')
+how = 'per_row_untyped'
+
+    @pytest.mark.parametrize("how", HOW)
+    async def test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays(
+            client, fx, tmp_path, how):
+        """The test copy withholds W1 (file f1: X held with W1's conversation, 'none'), then W2 in another conversation Q
+        (file f2). JARVIS then deletes Q. Live imports the first backup with f1, then the backup without Q with f2: W2's
+        row is never stored on live. X must not keep 'none': never one click, an untyped release refused, the earlier
+        decision finished again, and X never readable with W2's words."""
+        db = fx["db"]
+        mark2 = "zqf2s1"
+        pa, _ = await p_with_x(db, mark2)
+        b1 = fresh_backup(fx, tmp_path / "b1")
+        await run(fx)
+        await withhold(client, await row_id("f2_p", pa[1]))
+        await bj.settle(fx, keep=False)
+        x_test = await row_id("f2_p", pa[2])
+        assert (await holds(client))[x_test]["relations"] == [identity.NO_RELATION]
+        f1 = tmp_path / "f1.json"
+        await imp.decisions_export(str(f1), actor=ADMIN[0])
+        qa = conversation(db, "f2_q", T + 5 * DAY, [("user", "And the other deal?"), ("assistant", w2_text(mark2))])
+        await run(fx)
+        await withhold(client, await row_id("f2_q", qa[1]))
+        await bj.settle(fx, keep=False)
+        f2 = tmp_path / "f2.json"
+        await imp.decisions_export(str(f2), actor=ADMIN[0])
+        delete_conversation(db, "f2_q")  # JARVIS deletes W2's conversation
+        await _fresh_production()  # live
+        await imp.run(bj.paths(b1), ALL, actor=ADMIN[0], decisions=str(f1))
+        x = await row_id("f2_p", pa[2])
+        assert await state("f2_p", pa[2]) == "held"
+        first = (await stone_of("f2_p", pa[2])).decided_on
+        await imp.run(bj.paths(fx), ALL, actor=ADMIN[0], decisions=str(f2))
+        assert await state("f2_q", qa[1]) == "absent"  # W2's row is not stored here
+        freed = await try_free(client, how, "f2_p", x)
+        await run(fx)
+>       assert not freed
+E       assert not True
+
+tests/integration/test_brain_releases_f2_062.py:128: AssertionError
+_ test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click] _
+
+client = <httpx.AsyncClient object at 0x7fb45841d590>
+fx = {'root': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s2_restore0/fx', 'db': '/tmp/pytest-of-root/pytest-2719/...es_n1_s2_restore0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s2_restore0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s2_restore0')
+restore_point = <tests.integration.test_brain_contract_062.restore_point.<locals>.Point object at 0x7fb4597b17f0>
+how = 'one_click'
+
+    @pytest.mark.parametrize("how", HOW)
+    async def test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays(
+            client, fx, tmp_path, restore_point, how):
+        """One installation: the restore point is taken with X 'none' (W1 only); Q is imported and W2 withheld later,
+        then JARVIS deletes Q; the database is restored and the removals-only file applied: W2's row is not stored in the
+        restored database. X must not keep 'none'."""
+        db = fx["db"]
+        mark2 = "zqf2s2"
+        pa, _ = await p_with_x(db, mark2)
+        await run(fx)
+        await withhold(client, await row_id("f2_p", pa[1]))
+        await bj.settle(fx, keep=False)
+        x = await row_id("f2_p", pa[2])
+        assert (await holds(client))[x]["relations"] == [identity.NO_RELATION]
+        restore_point.take()
+        qa = conversation(db, "f2_q", T + 5 * DAY, [("user", "And the other deal?"), ("assistant", w2_text(mark2))])
+        await run(fx)
+        await withhold(client, await row_id("f2_q", qa[1]))
+        delete_conversation(db, "f2_q")
+        removals = tmp_path / "removals.json"
+        await imp.decisions_export(str(removals), removals_only=True)
+        await restore_point.restore()
+        assert await state("f2_q", qa[1]) == "absent"  # the restored database never stored W2's row
+        first = (await stone_of("f2_p", pa[2])).decided_on
+        await imp.decisions_apply(str(removals), None, actor=None, apply=True, removals_only=True)
+        freed = await try_free(client, how, "f2_p", x)
+        await run(fx)
+>       assert not freed
+E       assert not True
+
+tests/integration/test_brain_releases_f2_062.py:162: AssertionError
+_ test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped] _
+
+client = <httpx.AsyncClient object at 0x7fb459b00d60>
+fx = {'root': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s2_restore1/fx', 'db': '/tmp/pytest-of-root/pytest-2719/...es_n1_s2_restore1/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s2_restore1/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2719/test_f2_releases_n1_s2_restore1')
+restore_point = <tests.integration.test_brain_contract_062.restore_point.<locals>.Point object at 0x7fb4595dc2f0>
+how = 'per_row_untyped'
+
+    @pytest.mark.parametrize("how", HOW)
+    async def test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays(
+            client, fx, tmp_path, restore_point, how):
+        """One installation: the restore point is taken with X 'none' (W1 only); Q is imported and W2 withheld later,
+        then JARVIS deletes Q; the database is restored and the removals-only file applied: W2's row is not stored in the
+        restored database. X must not keep 'none'."""
+        db = fx["db"]
+        mark2 = "zqf2s2"
+        pa, _ = await p_with_x(db, mark2)
+        await run(fx)
+        await withhold(client, await row_id("f2_p", pa[1]))
+        await bj.settle(fx, keep=False)
+        x = await row_id("f2_p", pa[2])
+        assert (await holds(client))[x]["relations"] == [identity.NO_RELATION]
+        restore_point.take()
+        qa = conversation(db, "f2_q", T + 5 * DAY, [("user", "And the other deal?"), ("assistant", w2_text(mark2))])
+        await run(fx)
+        await withhold(client, await row_id("f2_q", qa[1]))
+        delete_conversation(db, "f2_q")
+        removals = tmp_path / "removals.json"
+        await imp.decisions_export(str(removals), removals_only=True)
+        await restore_point.restore()
+        assert await state("f2_q", qa[1]) == "absent"  # the restored database never stored W2's row
+        first = (await stone_of("f2_p", pa[2])).decided_on
+        await imp.decisions_apply(str(removals), None, actor=None, apply=True, removals_only=True)
+        freed = await try_free(client, how, "f2_p", x)
+        await run(fx)
+>       assert not freed
+E       assert not True
+
+tests/integration/test_brain_releases_f2_062.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped]
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped]
+4 failed, 6 deselected in 14.64s

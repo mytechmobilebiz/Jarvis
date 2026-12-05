@@ -1,0 +1,8 @@
+....                                                                     [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped]
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
+PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped]
+4 passed, 6 deselected in 15.54s

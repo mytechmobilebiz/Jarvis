@@ -124,6 +124,7 @@ async def test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_
     await imp.run(bj.paths(fx), ALL, actor=ADMIN[0], decisions=str(f2))
     assert await state("f2_q", qa[1]) == "absent"  # W2's row is not stored here
     await assert_x_stale(client, x)
+    assert identity.LATER_WITHHOLD in (await stone_of("f2_p", pa[2])).relations  # stored, as N-A marks it
     assert first in await unsettled()
     freed = await try_free(client, how, "f2_p", x)
     await run(fx)
@@ -160,6 +161,7 @@ async def test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no
     first = (await stone_of("f2_p", pa[2])).decided_on
     await imp.decisions_apply(str(removals), None, actor=None, apply=True, removals_only=True)
     await assert_x_stale(client, x)
+    assert identity.LATER_WITHHOLD in (await stone_of("f2_p", pa[2])).relations  # stored, as N-A marks it
     assert first in await unsettled()
     freed = await try_free(client, how, "f2_p", x)
     await run(fx)
@@ -252,6 +254,7 @@ async def test_f2_s1_a_file_withhold_of_a_key_held_here_for_another_withhold_mak
     w2 = await stone_of("f2_c", ca[1])
     assert w2.anchor_key == "" and w2.review != identity.PENDING  # W2 is an admin's own withhold here now
     await assert_x_stale(client, x)
+    assert identity.LATER_WITHHOLD in (await stone_of("f2_p", pa[2])).relations  # stored, as N-A marks it
     # (the decision backup: f2 says the test copy finished it again, with W2 in hand, so it is settled here too)
     assert x not in await one_click(client, "f2_p")
     assert (await client.post("/api/brain/holds/%d/release" % x)).status_code in (400, 422)
@@ -273,6 +276,7 @@ async def test_f2_s2_decisions_apply_of_a_key_held_here_for_another_withhold_mak
     w2 = await stone_of("f2_c", ca[1])
     assert w2.anchor_key == "" and w2.review != identity.PENDING
     await assert_x_stale(client, x)
+    assert identity.LATER_WITHHOLD in (await stone_of("f2_p", pa[2])).relations  # stored, as N-A marks it
     assert x not in await one_click(client, "f2_p")
     assert await state("f2_p", pa[2]) == "held"
     assert await bj.nowhere(mark2) == []
@@ -311,6 +315,7 @@ async def test_f2_s2_restore_removal_of_a_key_held_here_for_another_withhold_mak
     w2 = await stone_of("f2_c", ca[1])
     assert w2.anchor_key == "" and w2.review != identity.PENDING
     await assert_x_stale(client, x)
+    assert identity.LATER_WITHHOLD in (await stone_of("f2_p", pa[2])).relations  # stored, as N-A marks it
     assert first in await unsettled()
     assert x not in await one_click(client, "f2_p")
     await run(fx)
