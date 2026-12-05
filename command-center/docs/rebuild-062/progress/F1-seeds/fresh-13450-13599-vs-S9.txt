@@ -1,0 +1,23 @@
+F-R2: seed runs 300, seeds 150, failing seeds 8, failing runs 11
+F-R1: seed runs 900, failing seeds 18, failing runs 24
+A5                      4 runs   4 seeds  e.g. 13450h1 13466h1 13468h1 13530h1
+B4                      2 runs   1 seeds  e.g. 13517h0 13517h1
+A3-nib                  2 runs   1 seeds  e.g. 13556h0 13556h1
+A3-other                2 runs   1 seeds  e.g. 13580h0 13580h1
+B7-restore              1 runs   1 seeds  e.g. 13550h1
+runs new                      0: 
+runs fixed                    0: 
+runs unchanged               11: 13450h1 13466h1 13468h1 13517h0 13517h1 13530h1 13550h1 13556h0 13556h1 13580h0 13580h1
+runs unchanged, other text    0: 
+runs changed                  0: 
+runs missing-arm             13: 13626h0 13658h0 13658h1 13659h1 13687h0 13689h1 13706h1 13773h0 13775h0 13775h1 13825h0 13825h1 13859h1
+seeds failing now that passed in both arms at F-R1: []
+seeds failing at F-R1 now passing in both arms: []
+13450 {'h0': [], 'h1': ['A5']} | F-R1: {'h0': [], 'h1': ['A5']}
+13466 {'h0': [], 'h1': ['A5']} | F-R1: {'h0': [], 'h1': ['A5']}
+13468 {'h0': [], 'h1': ['A5']} | F-R1: {'h0': [], 'h1': ['A5']}
+13517 {'h0': ['B4'], 'h1': ['B4']} | F-R1: {'h0': ['B4'], 'h1': ['B4']}
+13530 {'h0': [], 'h1': ['A5']} | F-R1: {'h0': [], 'h1': ['A5']}
+13550 {'h0': [], 'h1': ['B7-restore']} | F-R1: {'h0': [], 'h1': ['B7-restore']}
+13556 {'h0': ['A3-nib'], 'h1': ['A3-nib']} | F-R1: {'h0': ['A3-nib'], 'h1': ['A3-nib']}
+13580 {'h0': ['A3-other'], 'h1': ['A3-other']} | F-R1: {'h0': ['A3-other'], 'h1': ['A3-other']}
