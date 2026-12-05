@@ -24,7 +24,9 @@ An orphan read from a fork marker that names no conversation Hermes holds (the b
 conversation's child: the marker link makes it 'uncertain'. An orphan read from a fork marker whose copied history
 decides nothing (no certain J8/J9 link) and the other children of the conversation its marker names are 'uncertain' in
 each other's groups: it may be the rotation of any of them (F1, RECON-71; never the marker-named parent itself, whose
-side is the pending owner decision B/D; never through v16's '__orphaned__', which names no conversation).
+side is the pending owner decision B/D; never through v16's '__orphaned__', which names no conversation). The same holds
+for a conversation whose Hermes parent is gone from Hermes but not NULLed and whose fork marker names another
+conversation (two parents).
 
 Links come from the JARVIS backup in hand (each session's parent and every lineage marker), from the archive's
 lineage, and from the links any import recorded (brain_session_links, never forgotten). A conversation is 'uncertain'
@@ -123,6 +125,7 @@ class Node:
     lineage: str = ""
     orphan: bool = False  # Hermes stored no parent (NULL): the parent read comes from a marker only
     marker_gone: bool = False  # an orphan whose marker names no conversation Hermes holds (F1, RECON-71)
+    parent_gone: bool = False  # Hermes's stored parent names a conversation Hermes no longer holds (dangling, F1)
     conflict: bool = False
     branch_marker: bool = False
     started_at: datetime | None = None
@@ -187,9 +190,13 @@ class Graph:
 
     def marker_orphan(self, sid: str) -> bool:
         """An orphan (Hermes stored no parent) whose parent is read only from a fork marker (round 3 A: with no parent
-        any fork marker counts): an older Hermes's inherited marker, or Hermes v16's '__orphaned__' tag."""
+        any fork marker counts): an older Hermes's inherited marker, or Hermes v16's '__orphaned__' tag. Also a
+        conversation whose Hermes parent is gone from Hermes (dangling) and whose fork marker names another
+        conversation (two parents): with the parent's own markers gone, nothing tells an inherited marker from a real
+        fork (F1, RECON-71; a marker naming that very parent, v16's tag of a child, is the pending B/D/N3 shape)."""
         n = self.nodes.get(sid)
-        return bool(n is not None and n.orphan and n.parent and n.lineage in FORK_LINEAGES)
+        return bool(n is not None and n.parent and n.lineage in FORK_LINEAGES
+                    and (n.orphan or (n.parent_gone and self.conflicting(sid))))
 
     def unanchored(self, sid: str) -> bool:
         """No parent anchors it, so its copied history decides (J8): none, one that resolves nowhere here, or (an
@@ -323,6 +330,7 @@ async def build(s: AsyncSession, backup: src.Backup | None = None) -> Graph:
         flags = flags or {}
         n.orphan = bool(flags.get("orphan"))
         n.marker_gone = bool(flags.get("marker_parent_gone"))
+        n.parent_gone = bool(flags.get("hermes_parent_gone"))
         n.conflict = bool(flags.get("two_parents"))
         if n.parent:
             n.claims.add(n.parent)
@@ -350,6 +358,7 @@ async def build(s: AsyncSession, backup: src.Backup | None = None) -> Graph:
             n.parent, n.lineage, n.started_at = ss.parent_id[:200], ss.lineage, ss.started_at
             n.orphan = n.orphan or (not ss.hermes_parent and bool(ss.parent_id))
             n.marker_gone = n.marker_gone or marker_parent_gone(ss, held)
+            n.parent_gone = n.parent_gone or hermes_parent_gone(ss, held)
             n.conflict = n.conflict or ss.conflict
             n.branch_marker = n.branch_marker or bool(ss.markers.get("_branched_from"))
             if n.parent:
@@ -370,6 +379,12 @@ def marker_parent_gone(ss: src.SourceSession, held: set[str] | frozenset[str]) -
     holds (Hermes deleted it too, or v16's '__orphaned__'). Recorded by the importer (flags.marker_parent_gone,
     never forgotten) for the reads without the backup in hand (F1, RECON-71)."""
     return bool(ss.parent_id and not ss.hermes_parent and ss.parent_id not in held)
+
+
+def hermes_parent_gone(ss: src.SourceSession, held: set[str] | frozenset[str]) -> bool:
+    """Hermes's stored parent names a conversation the backup does not hold (a dangling parent: Hermes deleted it
+    and left the child's parent_session_id). Recorded by the importer (flags.hermes_parent_gone, never forgotten)."""
+    return bool(ss.hermes_parent and ss.hermes_parent not in held)
 
 
 def seeds(ids: identity.Identities) -> dict[str, set[str]]:

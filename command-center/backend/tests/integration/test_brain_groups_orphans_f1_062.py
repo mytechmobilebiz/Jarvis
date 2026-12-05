@@ -308,6 +308,53 @@ async def test_f1_an_orphan_whose_fork_marker_names_no_conversation_hermes_holds
         assert "mg_o" not in found, found
 
 
+@pytest.mark.parametrize("copies", ["copied_rows", "no_rows_copied"])
+@pytest.mark.parametrize("where", ["w_in_rotation", "w_in_stored_sub_agent"])
+async def test_f1_n1_a_dangling_parent_rotation_with_an_inherited_delegate_marker_is_held_with_its_parent(
+        client, fx, where, copies):
+    """N1's sibling shape (the parent is gone from Hermes, not NULLed): D leaves Hermes while its rotation D2 keeps
+    parent_session_id = D. D2's inherited _delegate_from: P names another conversation than its parent, and with D's own
+    markers gone nothing tells the inherited marker from a real fork: D2 is read as delegated with two parents (round 3
+    A), so on 519e63f J8 never ran and, with W in D2, D's rows (the private answer) stayed readable."""
+    db = fx["db"]
+    d = b1_sub_agent(db, "dg")
+    await run(fx)
+    if copies == "copied_rows":
+        d2 = rotation(db, "dgd", "dgd2", T + 2 * DAY, {"_delegate_from": "dgp"})
+    else:
+        bj.change(db, "UPDATE sessions SET end_reason = 'compression' WHERE id = 'dgd'")
+        bj.add_session(db, "dgd2", started=T + 2 * DAY, parent="dgd", model_config={"_delegate_from": "dgp"})
+        d2 = [bj.add_row(db, "dgd2", "assistant", "[CONTEXT COMPACTION] Summary of earlier turns.", T + 2 * DAY + 1,
+                         uid=False)]
+    d2.append(bj.add_row(db, "dgd2", "user", "And the margin for dg?", T + 2 * DAY + 5, uid=False))
+    forget(db, "dgd")  # parent_session_id of D2 still names D
+    await run(fx)
+    sid, row, other = ("dgd2", d2[-1], "dgd") if where == "w_in_rotation" else ("dgd", d[1], "dgd2")
+    await withhold(client, (await message_of(sid, row))[0].id)
+    found = await group()
+    assert await readable_rows(other) == [], found
+    assert "dgp" not in found, found
+
+
+async def test_f1_data_stored_before_f1_the_backup_in_hand_supplies_the_dangling_parent(client, fx):
+    """Data an importer before F1 stored (no flags.hermes_parent_gone): the withhold reads the archive only and cannot
+    tell the dangling parent; the next import's backup in hand does, in the very run (groups.build), and D's rows are
+    held."""
+    db = fx["db"]
+    b1_sub_agent(db, "pf")
+    await run(fx)
+    d2 = rotation(db, "pfd", "pfd2", T + 2 * DAY, {"_delegate_from": "pfp"})
+    d2.append(bj.add_row(db, "pfd2", "user", "And the margin for pf?", T + 2 * DAY + 5, uid=False))
+    forget(db, "pfd")
+    await run(fx)
+    async with session_scope() as s:
+        await s.execute(sql_text("UPDATE archive_sessions SET flags = flags - 'hermes_parent_gone'"))
+        await s.commit()
+    await withhold(client, (await message_of("pfd2", d2[-1]))[0].id)
+    await run(fx)
+    assert await readable_rows("pfd") == [], await group()
+
+
 # --- sk3_graph_marker_edges_off: the backup's marker edge as the only link --------------------------------------------
 
 

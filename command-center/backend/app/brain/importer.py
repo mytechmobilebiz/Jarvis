@@ -2895,6 +2895,11 @@ class Processor:
                 self._held_ids = frozenset(x.id for x in self.src.backup.sessions())
             if brain_groups.marker_parent_gone(ss, self._held_ids):
                 flags["marker_parent_gone"] = True  # F1 (RECON-71): its marker names no conversation Hermes holds
+        if ss.hermes_parent:
+            if self._held_ids is None:
+                self._held_ids = frozenset(x.id for x in self.src.backup.sessions())
+            if brain_groups.hermes_parent_gone(ss, self._held_ids):
+                flags["hermes_parent_gone"] = True  # F1 (RECON-71): a dangling Hermes parent
         if ss.conflict:
             flags["two_parents"] = True
         # A conversation's lineage and parent are never forgotten (0.6.2 plan 1.4; migration 0008 keeps them too):
