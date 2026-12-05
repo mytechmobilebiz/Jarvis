@@ -45,8 +45,12 @@ SEEDS = list(range(SEED_BASE, SEED_BASE + N_SEEDS))
 # (each passed in both live-history arms of the fresh runs; what it covers: progress/R5.md)
 RECORDED_SEEDS: tuple[int, ...] = (13001, 13003, 13004, 13005, 13006, 13007, 13015, 13025, 13050, 13051, 13088, 13110,
                                    13125, 13140, 13158, 13176, 13370)
+# fix round 4, step F4: recorded seeds of the round-4 arm (ORACLE_ROUND4=1; progress/F4.md says which shape each one
+# exercises); each runs in the second-withhold arm and in the live-history arm the environment names
+RECORDED_ROUND4_SEEDS: tuple[int, ...] = ()
 if os.environ.get("ORACLE_RECORDED", "1") != "1":
     RECORDED_SEEDS = ()
+    RECORDED_ROUND4_SEEDS = ()
 if os.environ.get("ORACLE_RV3_SEEDS", "1") != "1":
     RV3_BUG_SEEDS = ()
 OWN_DB = os.environ["TEST_DATABASE_URL"].rsplit("/", 1)[1]
@@ -124,6 +128,20 @@ async def test_rv3_bug_seed_replayed_exactly(seed, tmp_path, client):
 @pytest.mark.parametrize("seed", RECORDED_SEEDS)
 async def test_oracle_recorded(seed, tmp_path, client, restore, monkeypatch):
     """A recorded seed of the R5 runs, in the second-withhold arm (the live-history arm from the environment)."""
+    if os.environ.get("ORACLE_SECOND_WITHHOLD") not in ("0", "1"):
+        monkeypatch.setenv("ORACLE_SECOND_WITHHOLD", "1")
+    run = await scenario.run_seed(seed, tmp_path, client, restore)
+    _record(seed, run)
+    assert not run.problems, "\n".join(run.problems + ["--- notes"] + run.notes + ["--- Hermes log"] + run.sim.log)
+
+
+@pytest.mark.parametrize("seed", RECORDED_ROUND4_SEEDS)
+async def test_oracle_round4_recorded(seed, tmp_path, client, restore, monkeypatch):
+    """A recorded seed of the round-4 arm (fix round 4, step F4): the simulator's round-4 shapes (inherited and
+    orphaned fork markers, Hermes v16's tags, lean summaries, session_search discovery snippets, persisted large
+    results) and two decisions files with W2's conversation deleted between them, the restore with the removals-only
+    file; second-withhold arm, the live-history arm from the environment."""
+    monkeypatch.setenv("ORACLE_ROUND4", "1")
     if os.environ.get("ORACLE_SECOND_WITHHOLD") not in ("0", "1"):
         monkeypatch.setenv("ORACLE_SECOND_WITHHOLD", "1")
     run = await scenario.run_seed(seed, tmp_path, client, restore)

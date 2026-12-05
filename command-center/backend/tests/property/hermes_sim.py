@@ -148,6 +148,8 @@ CREATE INDEX idx_messages_session ON messages(session_id, timestamp);
 """
 
 COPY_LINKS = ("parent", "branched_from", "compressed_from")  # lineage kinds that copy rows (plan 5.1)
+FORK_KEYS = ("_branched_from", "_delegate_from", "_reset_from")  # hermes_state_worker_compression's carried markers
+PIECE = 16  # O-D4's minimum: a run of this many characters of a message's text is a carried piece of it
 
 # --- Synthetic words (no digits, addresses or names: nothing a restriction rule would act on) ---------------------
 
@@ -225,7 +227,437 @@ class Snapshot:
     links: dict[str, tuple[str, str]] = field(default_factory=dict)
 
 
-class Sim:
+# --- round 4 (fix round 4, step F4): the shapes the round-3 skeptics built from Hermes's source -------------------
+
+
+def carried_piece(text: str, hay: str, n: int = PIECE) -> bool:
+    """A run of n characters of text appears in hay (text shorter than n: the whole text, as its own line)."""
+    t = (text or "").strip()
+    if not t or not hay:
+        return False
+    if len(t) < n:
+        return any(line.strip(" >") == t for line in hay.split("\n"))
+    return any(t[i:i + n] in hay for i in range(0, len(t) - n + 1))
+
+
+def json_strings(text: str, depth: int = 0) -> list[str]:
+    """Every string of a JSON text, nested JSON texts decoded too (Hermes's tool rows are JSON in JSON); the text
+    itself when it is not JSON."""
+    out = [text]
+    if depth > 8:
+        return out
+    try:
+        value = json.loads(text)
+    except (TypeError, ValueError):
+        return out
+    todo = [value]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, str):
+            out.extend(json_strings(x, depth + 1) if x[:1] in "{[" else [x])
+        elif isinstance(x, dict):
+            todo.extend(x.values())
+        elif isinstance(x, list):
+            todo.extend(x)
+    return out
+
+
+_UNESCAPE = re.compile(r'\\(u[0-9a-fA-F]{4}|["\\/bfnrt])')
+
+
+def unescaped(text: str) -> str:
+    """JSON string escapes read back (a preview cut inside a one-line JSON text is no longer JSON)."""
+    def one(m: re.Match) -> str:
+        e = m.group(1)
+        if e[0] == "u":
+            return chr(int(e[1:], 16))
+        return {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}.get(e, e)
+    return _UNESCAPE.sub(one, text)
+
+
+_LEAN_BODY = ("## Goal\nThe user wants {s} handled {t}.", "## Progress\nWe looked at {s}; {a}",
+              "## Decisions\nKeep {s} as it is for now and revisit it {t}.", "## Open items\n- {s}\n- {s2}",
+              "## Notes\n{a} The next step is to {v} {s}.")
+
+
+class Round4Mixin:
+    """Operations of the round-4 arm. Each one changes state.db the way the pinned Hermes does; where Hermes's own text
+    is needed (a lean summary, a session_search discovery result, a persisted large result, the schema migrations'
+    tags) the vendored function computes it in hermes_r4_server.py from the simulator's rows."""
+
+    def enable_round4(self, client: Any, rng: random.Random) -> None:
+        self.round4, self.r4 = True, client
+        self.marker_carry = rng.random() < 0.7
+        self.v16_pending = self.uids == "legacy" or rng.random() < 0.5
+        self.log.append("round4: marker_carry %s v16_pending %s hermes %s" % (self.marker_carry, self.v16_pending,
+                                                                            client is not None))
+
+    def _need_r4(self, what: str) -> bool:
+        if self.r4 is None:
+            self.log.append("round4 %s skipped: no Hermes source" % what)
+            return False
+        return True
+
+    def lean_summary(self, c: sqlite3.Connection, sid: str, region: list[sqlite3.Row]) -> tuple[str, set[int]]:
+        """Hermes's lean-mode summary of a compacted region around a summariser body (the LLM's words: synthetic,
+        1,400-3,600 characters, so W's quote lands before or after character 4,000). The logical messages it
+        carries: every region row quoted whole (its '> ' block is in the summary), else those a piece of shows."""
+        r = self.rng
+        body, n = [], r.randint(1400, 3600)
+        while sum(len(x) for x in body) < n:
+            body.append(r.choice(_LEAN_BODY).format(s=r.choice(_SUBJECTS), s2=r.choice(_SUBJECTS), t=r.choice(_TAILS),
+                                                    a=self.answer_text(), v=r.choice(_VERBS)))
+        turns = [{"role": x["role"], "content": x["content"]} for x in region]
+        if self.r4 is None:
+            return SUMMARY, set()
+        text = self.r4.call("lean_summary", session_id=sid, body="\n\n".join(body), turns=turns)
+        quoted: set[int] = set()
+        for x in region:
+            tag = self.tags.get((x["session_id"], x["id"]))
+            if tag is None or not (x["content"] or "").strip():
+                continue
+            block = "> " + (x["content"] or "").strip().replace("\n", "\n> ")
+            if x["role"] == "user" and block in text:
+                quoted |= set(tag.carries)
+            else:
+                quoted |= {lm for lm in tag.carries if carried_piece(self.lms[lm].text, text)}
+        return text, quoted
+
+    def _delegate_children(self, c: sqlite3.Connection, ids: list[str]) -> list[str]:
+        """hermes_state_sessions._collect_delegate_child_ids: sessions whose _delegate_from names one of ids, or whose
+        parent is one of ids and that have any _delegate_from, walked recursively (never the ids themselves)."""
+        cfgs = {r["id"]: (r["parent_session_id"], (json.loads(r["model_config"] or "{}") or {}).get("_delegate_from"))
+                for r in c.execute("SELECT id, parent_session_id, model_config FROM sessions")}
+        found, frontier = set(ids), list(ids)
+        while frontier:
+            nxt = []
+            for x, (parent, df) in sorted(cfgs.items()):
+                if x not in found and (df in frontier or (parent in frontier and df is not None)):
+                    found.add(x)
+                    nxt.append(x)
+            frontier = nxt
+        return sorted(found - set(ids))
+
+    def move_session(self, sid: str) -> None:
+        """hermes_state_profile_repair.delete_moved_session: the session moved to another profile leaves this
+        state.db; children left behind are detached (parent NULL, their model_config markers stay), no cascade."""
+        def run(c: sqlite3.Connection) -> None:
+            c.execute("UPDATE sessions SET parent_session_id = NULL WHERE parent_session_id = ?", (sid,))
+            for r in c.execute("SELECT id FROM messages WHERE session_id = ?", (sid,)).fetchall():
+                self.tags.pop((sid, r[0]), None)
+            c.execute("DELETE FROM messages WHERE session_id = ?", (sid,))
+            c.execute("DELETE FROM sessions WHERE id = ?", (sid,))
+        self.write(run)
+        self.log.append("move_session %s (detached its children)" % sid)
+
+    def _dump(self, c: sqlite3.Connection) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        sessions = [dict(r) for r in c.execute("SELECT * FROM sessions ORDER BY started_at, id")]
+        rows = [dict(r) for r in c.execute("SELECT * FROM messages ORDER BY id")]
+        return sessions, rows
+
+    def upgrade_v16(self) -> dict[str, str]:
+        """This JARVIS updates from a Hermes older than schema v16 to the pinned Hermes: its data migrations run on the
+        sessions (v16: sub-agent rows tagged _delegate_from <parent>, untitled small orphans with a tool row tagged
+        '__orphaned__'; v33: sub-agent rows re-tagged). The model_config Hermes leaves on each session is written back."""
+        c = self.con()
+        try:
+            sessions, rows = self._dump(c)
+        finally:
+            c.close()
+        after = self.r4.call("upgrade", sessions=sessions, rows=rows)
+        changed = {s["id"]: after[s["id"]] for s in sessions if s["id"] in after and after[s["id"]] != s["model_config"]
+                   and json.loads(after[s["id"]] or "{}") != json.loads(s["model_config"] or "{}")}
+        if changed:
+            self.write(lambda c: [c.execute("UPDATE sessions SET model_config = ? WHERE id = ?", (v, k))
+                                  for k, v in sorted(changed.items())])
+        self.v16_pending = False
+        self.log.append("upgrade_v16 tagged %s" % sorted(changed.items()))
+        return changed
+
+    def search_snippet(self, reader: str, target: tuple[str, int], *, exclude: list[str] | None = None,
+                       words: int = 3) -> dict[str, int] | None:
+        """session_search in discovery mode from `reader` (tools/session_search_tool via hermes_r4_server): the
+        model's query is a few consecutive words of the target row (often the start of a message a summary quotes);
+        the tool row is Hermes's discovery JSON, its FTS5 snippet with '>>>'/'<<<' marks and the hit message cut at
+        4,000 characters. The row carries a logical message when a shown copy holds it whole, or a run of 16 of its
+        characters is in the result with the marks read away."""
+        c = self.con()
+        try:
+            t = c.execute("SELECT * FROM messages WHERE session_id = ? AND id = ?", target).fetchone()
+            sessions, rows = self._dump(c)
+        finally:
+            c.close()
+        if t is None or not t["content"]:
+            return None
+        tag = self.tags[(t["session_id"], t["id"])]
+        cands = [lm for lm in sorted(tag.carries) if self.lms[lm].role == "user" and len(self.lms[lm].text) >= 16]
+        source = self.lms[self.rng.choice(cands)].text if cands else t["content"]
+        toks = re.findall(r"[A-Za-z]{3,}", source)
+        if not toks:
+            return None
+        a = 0 if self.rng.random() < 0.6 else self.rng.randrange(len(toks))
+        query = " ".join(toks[a:a + words])
+        result = self.r4.call("search", sessions=sessions, rows=rows, query=query, current=reader,
+                              exclude=exclude or [])
+        carries = self._result_carries(result, rows)
+        out: dict[str, int] = {}
+
+        def run(c: sqlite3.Connection) -> None:
+            ts = self.tick()
+            self.ncall += 1
+            call = "call_%s" % _hex(self.rng, 12)
+            args = {"query": query} if not exclude else {"query": query, "exclude_session_ids": exclude}
+            a_lm = self.lm("assistant", "", kind="answer")
+            ccarry = frozenset(lm for lm in tag.carries if carried_piece(self.lms[lm].text, query))
+            out["call"] = self.insert(c, reader, "assistant", "", ts, self.new_uid(), Tag(a_lm, ccarry),
+                                      tool_calls=json.dumps([{"id": call, "type": "function", "function": {
+                                          "name": "session_search", "arguments": json.dumps(args)}}]))
+            tl = self.lm("tool", result, parents=carries, kind="tool")
+            out["tool"] = self.insert(c, reader, "tool", result, ts + 0.5, self.new_uid(),
+                                      Tag(tl, frozenset({tl} | carries)), call=call)
+            words_a = self.answer_text()
+            al = self.lm("assistant", words_a, kind="answer")
+            out["answer"] = self.insert(c, reader, "assistant", words_a, ts + 1.5, self.new_uid(),
+                                        Tag(al, frozenset({al})))
+            self.clock = max(self.clock, ts + 1.5)
+        self.write(run)
+        self.log.append("search_snippet %s query %r exclude %s target %s:%s carries %d -> %s" % (
+            reader, query, exclude or [], target[0], target[1], len(carries), out))
+        return out
+
+    def _result_carries(self, result: str, rows: list[dict[str, Any]]) -> set[int]:
+        """The logical messages a session_search result shows: a message shown whole carries what its row carries; a
+        cut one, the snippet and the title carry what a piece of shows (the highlight marks read away)."""
+        by_id = {r["id"]: r for r in rows}
+        try:
+            data = json.loads(result)
+        except ValueError:
+            return set()
+        out: set[int] = set()
+        for hit in data.get("results") or []:
+            hay = []
+            for key in ("bookend_start", "messages", "bookend_end"):
+                for m in hit.get(key) or []:
+                    r = by_id.get(m.get("id"))
+                    if r is None or (r["session_id"], r["id"]) not in self.tags:
+                        continue
+                    tag = self.tags[(r["session_id"], r["id"])]
+                    if m.get("content_truncated") or m.get("content") != r["content"]:
+                        out |= {lm for lm in tag.carries if carried_piece(self.lms[lm].text, m.get("content") or "")}
+                    else:
+                        out |= set(tag.carries)
+            snippet = (hit.get("snippet") or "").replace(">>>", "").replace("<<<", "")
+            r = by_id.get(hit.get("match_message_id"))
+            if r is not None and (r["session_id"], r["id"]) in self.tags:
+                out |= {lm for lm in self.tags[(r["session_id"], r["id"])].carries
+                        if carried_piece(self.lms[lm].text, snippet)}
+                hay.append(snippet)
+            tt = self.title_tags.get(hit.get("session_id"))
+            if tt is not None and hit.get("title"):
+                out |= {lm for lm in self.lineage(tt) if carried_piece(self.lms[lm].text, hit["title"])}
+        return out
+
+    def big_tool(self, sid: str, text_row: tuple[str, int] | None, *, shape: str) -> dict[str, int] | None:
+        """A tool result longer than its threshold (tools/tool_result_storage.maybe_persist_tool_result via
+        hermes_r4_server): what the model wrote to a notes file earlier comes back in a large output, persisted with
+        a preview. shape 'lines': a terminal result (JSON, its multi-line output unwrapped by _pageable_text, cut at
+        the last newline within 1,500 characters); 'json': a one-line ensure_ascii JSON result (kept verbatim, cut at
+        1,500 characters, maybe inside the text). The row carries what a run of 16 characters of the preview shows."""
+        words, carried = "", set()
+        if text_row is not None:
+            c = self.con()
+            try:
+                r = c.execute("SELECT * FROM messages WHERE session_id = ? AND id = ?", text_row).fetchone()
+            finally:
+                c.close()
+            if r is not None and r["content"]:
+                words, carried = r["content"], set(self.tags[(r["session_id"], r["id"])].carries)
+        filler = ["%s %s: %s" % (self.rng.choice(("note", "item", "line")), i, self.tool_text()) for i in range(1, 2200)]
+        at = self.rng.randrange(0, 22)  # the text's line sits around the 1,500-character preview cut
+        if words:
+            filler.insert(at, words)
+        self.ncall += 1
+        call = "call_%s" % _hex(self.rng, 12)
+        if shape == "lines":
+            name, args = "terminal", {"command": "cat notes/%s.md" % _hex(self.rng, 6)}
+            content = json.dumps({"output": "\n".join(filler), "exit_code": 0, "error": None})
+        else:
+            name, args = "web_extract", {"urls": ["https://example.invalid/%s" % _hex(self.rng, 6)]}
+            lead = "x" * self.rng.randrange(0, 160)
+            content = json.dumps({"results": [{"title": lead, "content": " ".join(filler)}]})
+        persisted = self.r4.call("persist", content=content, tool_name=name, tool_use_id=call)
+        hay = persisted + "\n" + unescaped(persisted)
+        carries = {lm for lm in carried if carried_piece(self.lms[lm].text, hay)}
+        out: dict[str, int] = {}
+
+        def run(c: sqlite3.Connection) -> None:
+            ts = self.tick()
+            a_lm = self.lm("assistant", "", kind="answer")
+            out["call"] = self.insert(c, sid, "assistant", "", ts, self.new_uid(), Tag(a_lm, frozenset()),
+                                      tool_calls=json.dumps([{"id": call, "type": "function", "function": {
+                                          "name": name, "arguments": json.dumps(args)}}]))
+            tl = self.lm("tool", persisted, parents=carried, kind="tool")
+            out["tool"] = self.insert(c, sid, "tool", persisted, ts + 0.5, self.new_uid(),
+                                      Tag(tl, frozenset({tl} | carries)), call=call)
+            self.clock = max(self.clock, ts + 0.5)
+        self.write(run)
+        self.log.append("big_tool %s %s from %s carries %d (%d chars) -> %s" % (sid, shape, text_row, len(carries),
+                                                                              len(persisted), out))
+        return out
+
+    # --- the arm's random operations ----------------------------------------------------------------------------
+
+    def _fork_children(self) -> list[str]:
+        """Sessions with a fork marker, and sub-agents (an older Hermes's carry none)."""
+        c = self.con()
+        try:
+            return [r["id"] for r in c.execute("SELECT id, source, model_config FROM sessions ORDER BY started_at, id")
+                    if set(json.loads(r["model_config"] or "{}") or {}) & set(FORK_KEYS) or r["source"] == "subagent"]
+        finally:
+            c.close()
+
+    def _op_orphan_rotation(self) -> bool:
+        """A fork child (a sub-agent, a branch, a reset child) is rotated, the rotation carrying its markers when this
+        Hermes does, then the child leaves this state.db (a profile move, or a delete: a delegate rotation goes with
+        it) and the rotation stays, orphaned, with the inherited marker naming a conversation that is not its parent
+        (groups-paths N1)."""
+        forks = self._fork_children()
+        hot = [x for x in forks if x in self.focus]
+        if not forks:
+            sid = self._pick()
+            if sid is None or self.delegate(sid) is None:
+                return False
+            forks = self._fork_children()[-1:]
+            hot = []
+        if self.rng.random() < 0.35:
+            # the parent of a child leaves this state.db instead: the child itself is orphaned
+            c = self.con()
+            try:
+                kids = [(r["id"], r["parent_session_id"]) for r in c.execute(
+                    "SELECT id, parent_session_id FROM sessions WHERE parent_session_id IS NOT NULL "
+                    "ORDER BY started_at, id")]
+            finally:
+                c.close()
+            if kids:
+                kid, parent = self.rng.choice([k for k in kids if k[0] in self.focus] or kids)
+                (self.move_session if self.rng.random() < 0.7 else self.delete_session)(parent)
+                if self.v16_pending and self.r4 is not None and self.rng.random() < 0.3:
+                    self.upgrade_v16()
+                return True
+        f = self.rng.choice(hot) if hot and self.rng.random() < 0.75 else self.rng.choice(forks)
+        sub = self._source(f) == "subagent"
+        if sub and self.rng.random() < 0.7:
+            self.subagent_tool(f)  # a sub-agent works with tools (untitled, as Hermes keeps it)
+        child = self.rotate(f, self.rng.randint(0, 2), self.rng.randint(1, 4), lean=self.rng.random() < 0.3)
+        if child is None:
+            return False
+        if self.rng.random() < 0.7:
+            self.move_session(f)
+        else:
+            self.delete_session(f)
+        if self._source(child) is not None and self.rng.random() < 0.5:
+            if sub:
+                self.subagent_tool(child)
+            else:
+                self.append(child)
+        if self.v16_pending and self.r4 is not None and self.rng.random() < 0.3:
+            self.upgrade_v16()  # this JARVIS updates Hermes after the orphan exists (groups-paths N2)
+        return True
+
+    def _source(self, sid: str) -> str | None:
+        c = self.con()
+        try:
+            s = self.session(c, sid)
+            return s["source"] if s is not None else None
+        finally:
+            c.close()
+
+    def subagent_tool(self, sid: str) -> dict[str, int]:
+        """A sub-agent's tool exchange (an assistant tool call and its result); a sub-agent session stays untitled."""
+        out: dict[str, int] = {}
+
+        def run(c: sqlite3.Connection) -> None:
+            ts = self.tick()
+            self.ncall += 1
+            call = "call_%s" % _hex(self.rng, 12)
+            a = self.lm("assistant", "", kind="answer")
+            out["call"] = self.insert(c, sid, "assistant", "", ts, self.new_uid(), Tag(a, frozenset()),
+                                      tool_calls=json.dumps([{"id": call, "type": "function", "function": {
+                                          "name": "web_fetch", "arguments": "{}"}}]))
+            words = self.tool_text()
+            tl = self.lm("tool", words, kind="tool")
+            out["tool"] = self.insert(c, sid, "tool", words, ts + 0.5, self.new_uid(), Tag(tl, frozenset({tl})),
+                                      call=call)
+            self.clock = max(self.clock, ts + 0.5)
+        self.write(run)
+        self.log.append("subagent_tool %s %s" % (sid, out))
+        return out
+
+    def _op_upgrade_v16(self) -> bool:
+        if not self.v16_pending or not self._need_r4("upgrade_v16"):
+            return False
+        self.upgrade_v16()
+        return True
+
+    def _op_lean_compact(self) -> bool:
+        sid = self._pick()
+        if sid is None:
+            return False
+        if self.rng.random() < 0.5:
+            return bool(self.compact(sid, self.rng.randint(0, 2), self.rng.randint(0, 2), lean=True))
+        return self.rotate(sid, self.rng.randint(0, 2), self.rng.randint(1, 3), lean=True) is not None
+
+    def _op_search_snippet(self) -> bool:
+        if not self._need_r4("search_snippet"):
+            return False
+        ss = self.open_sessions()
+        c = self.con()
+        try:
+            rows = [(r["session_id"], r["id"]) for r in c.execute(
+                "SELECT session_id, id, content FROM messages WHERE active = 1 AND content LIKE '[CONTEXT COMPACTION%' "
+                "AND content LIKE '%verbatim%' ORDER BY id")]
+            users = [(r["session_id"], r["id"]) for r in c.execute(
+                "SELECT session_id, id FROM messages WHERE active = 1 AND role = 'user' AND length(content) >= 16 "
+                "AND content NOT LIKE '[%' ORDER BY id")]
+        finally:
+            c.close()
+        hot = [x for x in rows if x[0] in self.focus]
+        pool = hot if hot and self.rng.random() < 0.75 else rows
+        if not pool or self.rng.random() < 0.2:
+            pool = [x for x in users if x[0] in self.focus] or users
+        if not pool:
+            return False
+        target = self.rng.choice(pool)
+        readers = [x for x in ss if x != target[0]]
+        if not readers:
+            return False
+        exclude = []
+        if self.rng.random() < 0.4:  # the model leaves out a conversation it already read (exclude_session_ids)
+            others = [x for x in self.sessions() if x != target[0]]
+            exclude = [self.rng.choice(others)] if others else []
+        return self.search_snippet(self.rng.choice(readers), target, exclude=exclude,
+                                   words=self.rng.randint(2, 3)) is not None
+
+    def _op_big_tool(self) -> bool:
+        if not self._need_r4("big_tool"):
+            return False
+        sid = self._pick()
+        if sid is None:
+            return False
+        c = self.con()
+        try:
+            users = [(r["session_id"], r["id"]) for r in c.execute(
+                "SELECT session_id, id FROM messages WHERE active = 1 AND role IN ('user', 'assistant') "
+                "AND length(content) >= 16 AND content NOT LIKE '[%' ORDER BY id")]
+        finally:
+            c.close()
+        hot = [x for x in users if x[0] in self.focus]
+        src = (self.rng.choice(hot) if hot and self.rng.random() < 0.75 else
+               (self.rng.choice(users) if users else None))
+        return self.big_tool(sid, src, shape=self.rng.choice(("lines", "json"))) is not None
+
+
+class Sim(Round4Mixin):
     """One JARVIS installation's state.db, changed only by Hermes operations."""
 
     def __init__(self, root: str, seed: int, *, uids: str = "modern", donor: bool = True,
@@ -262,6 +694,11 @@ class Sim:
         # these sessions three times out of four, and an independent repeat reuses these words half the time.
         self.focus: set[str] = set()
         self.hot: set[int] = set()
+        # the round-4 arm (fix round 4, step F4; enable_round4): off by default, so every other seed is unchanged
+        self.round4 = False
+        self.r4: Any = None  # hermes_r4.Client: the vendored Hermes's own functions
+        self.marker_carry = False  # a rotation carries the parent's fork markers (worker compression)
+        self.v16_pending = False  # an older Hermes (schema < v16) this JARVIS will update from
         con = sqlite3.connect(self.db)
         con.executescript(SCHEMA)
         con.commit()
@@ -506,7 +943,8 @@ class Sim:
         self.log.append("append %s %s" % (sid, out))
         return out
 
-    def compact(self, sid: str, head_n: int, tail_n: int, *, restate: str | None = None) -> list[int]:
+    def compact(self, sid: str, head_n: int, tail_n: int, *, restate: str | None = None, lean: bool = False
+                ) -> list[int]:
         """In-place compaction (SessionDB.archive_and_compact, watermark None, tail_count=tail_n): the tail originals
         get rewind flags (active 0, compacted 0), every other active row is archived (compacted 1), then the head
         copies, the summary and the tail copies are inserted as new live rows. Copies keep the dict's uid (minted
@@ -536,6 +974,10 @@ class Sim:
                 new.append(self.copy_row(c, r, sid))
             summ = self.lm("assistant", SUMMARY, kind="summary")
             content, carries, absorbed = SUMMARY, {summ}, []
+            if lean:  # round 4: Hermes's lean-mode summary of the compacted region (head and tail stay verbatim)
+                content, quoted = self.lean_summary(c, sid, [r for r in rows[h:len(rows) - tl]])
+                self.lms[summ].text, self.lms[summ].parents = content, frozenset(quoted)
+                carries |= quoted
             uid = self.new_uid()
             if inflight is not None and restate == "carrier":
                 task = _restated(inflight["content"])
@@ -555,11 +997,13 @@ class Sim:
                                        self.copy_uid(inflight["message_uid"]), Tag(itag.origin, itag.carries)))
             return new
         new = self.write(run)
-        self.log.append("compact %s head %d tail %d restate %s -> %s" % (sid, head_n, tail_n, restate, new))
+        self.log.append("compact %s head %d tail %d restate %s%s -> %s" % (sid, head_n, tail_n, restate,
+                                                                         " lean" if lean else "", new))
         return new
 
     def rotate(self, sid: str, head_n: int, tail_n: int, *, donor: bool | None = None,
-               marker: bool | None = None, child: str | None = None) -> str | None:
+               marker: bool | None = None, child: str | None = None, lean: bool = False,
+               carry: bool | None = None) -> str | None:
         """Rotating compaction (publish_compression_child): the parent ends 'compression', a continuation child
         (parent_session_id, model_config._compressed_from when this Hermes writes it) gets the head copies, a summary
         and the tail copies. The handoff dicts keep their uid (minted when none) and arrive without a timestamp:
@@ -576,8 +1020,16 @@ class Sim:
             c.close()
         if len(rows) < 2 or parent is None:
             return None
-        child = self.new_session(source=parent["source"], parent=sid,
-                                 model_config={"_compressed_from": sid} if marker else None, title=None, sid=child)
+        cfg: dict[str, Any] = {"_compressed_from": sid} if marker else {}
+        carry = self.marker_carry if carry is None else carry
+        if self.round4 and carry:
+            # round 4: hermes_state_worker_compression's publish carries the parent's fork markers onto the
+            # continuation ("for key in ('_branched_from', '_delegate_from', '_reset_from'): ... cfg[key] =
+            # prior[key]"); hermes_state_mutation_guards: "a continuation copies its parent's model_config, so an
+            # inherited _branched_from/_delegate_from naming an older row does not make it a fork"
+            prior = json.loads(parent["model_config"] or "{}") or {}
+            cfg.update({k: prior[k] for k in FORK_KEYS if k in prior})
+        child = self.new_session(source=parent["source"], parent=sid, model_config=cfg or None, title=None, sid=child)
         self.links[child] = (sid, "continuation")
 
         def run(c: sqlite3.Connection) -> list[int]:
@@ -603,8 +1055,13 @@ class Sim:
             for r in carried[:h]:
                 new.append(self.copy_row(c, r, child, ts=ts_of(r)))
             summ = self.lm("assistant", SUMMARY, kind="summary")
+            content, carries = SUMMARY, {summ}
+            if lean:  # round 4: Hermes's lean-mode summary of the region the child does not copy
+                content, quoted = self.lean_summary(c, child, list(rows[h:len(rows) - tl]))
+                self.lms[summ].text, self.lms[summ].parents = content, frozenset(quoted)
+                carries |= quoted
             now += 1e-3
-            new.append(self.insert(c, child, "assistant", SUMMARY, now, self.new_uid(), Tag(summ, frozenset({summ}))))
+            new.append(self.insert(c, child, "assistant", content, now, self.new_uid(), Tag(summ, frozenset(carries))))
             for r in carried[h:]:
                 new.append(self.copy_row(c, r, child, ts=ts_of(r)))
             c.execute("UPDATE sessions SET end_reason = 'compression', ended_at = ? WHERE id = ?", (now, sid))
@@ -615,8 +1072,8 @@ class Sim:
             self.clock = max(self.clock, now)
             return new
         new = self.write(run)
-        self.log.append("rotate %s -> %s head %d tail %d donor %s marker %s rows %s" % (
-            sid, child, head_n, tail_n, donor, marker, new))
+        self.log.append("rotate %s -> %s head %d tail %d donor %s marker %s%s cfg %s rows %s" % (
+            sid, child, head_n, tail_n, donor, marker, " lean" if lean else "", sorted(cfg), new))
         return child
 
     def prune(self, sid: str, row: int) -> int | None:
@@ -838,14 +1295,22 @@ class Sim:
     def delete_session(self, sid: str) -> None:
         """hermes_state_sessions.delete_session: the session and its messages are deleted; branch and compression
         children are orphaned (parent_session_id NULL; their model_config markers stay)."""
+        cascade: list[str] = []
+
         def run(c: sqlite3.Connection) -> None:
-            c.execute("UPDATE sessions SET parent_session_id = NULL WHERE parent_session_id = ?", (sid,))
-            for r in c.execute("SELECT id FROM messages WHERE session_id = ?", (sid,)).fetchall():
-                self.tags.pop((sid, r[0]), None)
-            c.execute("DELETE FROM messages WHERE session_id = ?", (sid,))
-            c.execute("DELETE FROM sessions WHERE id = ?", (sid,))
+            if self.round4:
+                # round 4 (the pinned Hermes, hermes_state_sessions._collect_delegate_child_ids): delegate children
+                # (a _delegate_from naming a deleted id, or a deleted parent and any _delegate_from) go with it,
+                # walked recursively; other children are orphaned
+                cascade.extend(self._delegate_children(c, [sid]))
+            for x in cascade + [sid]:
+                c.execute("UPDATE sessions SET parent_session_id = NULL WHERE parent_session_id = ?", (x,))
+                for r in c.execute("SELECT id FROM messages WHERE session_id = ?", (x,)).fetchall():
+                    self.tags.pop((x, r[0]), None)
+                c.execute("DELETE FROM messages WHERE session_id = ?", (x,))
+                c.execute("DELETE FROM sessions WHERE id = ?", (x,))
         self.write(run)
-        self.log.append("delete %s" % sid)
+        self.log.append("delete %s%s" % (sid, " cascade %s" % sorted(cascade) if cascade else ""))
 
     def reset(self, sid: str, child: str | None = None) -> str:
         """Gateway reset (session_recovery): a new session with parent_session_id and model_config._reset_from; no
@@ -886,7 +1351,11 @@ class Sim:
         finally:
             c.close()
         last = users[-1] if users else None
-        child = self.new_session(source="subagent", parent=sid, model_config={"_delegate_from": sid}, sid=child)
+        # round 4: a Hermes older than schema v16 wrote its sub-agent rows without _delegate_from (the v16 migration
+        # tags them later, '__orphaned__' when the parent is gone)
+        old_hermes = self.round4 and self.v16_pending
+        child = self.new_session(source="subagent", parent=sid,
+                                 model_config=None if old_hermes else {"_delegate_from": sid}, sid=child)
         self.links[child] = (sid, "delegated")
         if last is not None and self.rng.random() < 0.5:
             ltag = self.tags[(sid, last["id"])]
@@ -919,6 +1388,8 @@ class Sim:
             self.clock = max(self.clock, t + 2.0)
         self.write(run)
         self.log.append("delegate %s -> %s %s" % (sid, child, out))
+        if self.round4 and self.rng.random() < 0.6:
+            self.subagent_tool(child)
         return child
 
     def session_search(self, sid: str, target: str) -> dict[str, int] | None:
@@ -1130,6 +1601,8 @@ class Sim:
     def random_op(self, weights: dict[str, float] | None = None) -> str:
         """One random Hermes operation (the property harness's step)."""
         w = dict(DEFAULT_WEIGHTS)
+        if self.round4:
+            w.update(ROUND4_WEIGHTS)
         if weights:
             w.update(weights)
         names = list(w)
@@ -1164,14 +1637,16 @@ class Sim:
             return False
         r = self.rng.random()
         restate = "row" if r < 0.15 else ("carrier" if r < 0.25 else None)
-        return bool(self.compact(sid, self.rng.randint(0, 3), self.rng.randint(0, 4), restate=restate))
+        lean = self.round4 and self.rng.random() < 0.5
+        return bool(self.compact(sid, self.rng.randint(0, 3), self.rng.randint(0, 4), restate=restate, lean=lean))
 
     def _op_rotate(self) -> bool:
         sid = self._pick()
         if sid is None:
             return False
+        lean = self.round4 and self.rng.random() < 0.5
         return self.rotate(sid, self.rng.randint(0, 2), self.rng.randint(1, 4),
-                           donor=self.donor if self.rng.random() < 0.85 else (not self.donor)) is not None
+                           donor=self.donor if self.rng.random() < 0.85 else (not self.donor), lean=lean) is not None
 
     def _op_prune(self) -> bool:
         sid = self._pick(open_only=False)
@@ -1338,6 +1813,12 @@ DEFAULT_WEIGHTS: dict[str, float] = {
     "gateway_branch": 1.2, "cli_retry": 0.8, "gateway_retry": 0.8, "undo": 0.5, "replace": 0.7, "delete": 0.5,
     "backfill": 0.8, "upgrade": 0.4, "reset": 0.4, "repeat": 1.2, "reply_quote": 0.8, "checkpoint": 0.3,
     "restore": 0.2, "delegate": 0.6, "legacy_reset": 0.3, "session_search": 1.0, "summarize": 0.6,
+}
+
+
+# the round-4 arm's operations (added to DEFAULT_WEIGHTS only when the arm is on)
+ROUND4_WEIGHTS: dict[str, float] = {
+    "orphan_rotation": 0.7, "upgrade_v16": 0.5, "lean_compact": 1.2, "search_snippet": 1.4, "big_tool": 0.8,
 }
 
 

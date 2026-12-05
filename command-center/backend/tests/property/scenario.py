@@ -8,6 +8,7 @@ import re
 from typing import Any
 
 from . import cc_adapter as cc
+from . import hermes_r4
 from . import hermes_sim as hs
 from . import oracle as o
 from .oracle import Run, Withhold, norm, state, versions_for
@@ -117,9 +118,11 @@ async def settle_decisions(run: Run, decision: hs.Snapshot) -> hs.Snapshot:
     return others[0]
 
 
-async def withhold_some(run: Run, snap: hs.Snapshot, *, short_ok: bool = False, once: bool = False) -> int:
+async def withhold_some(run: Run, snap: hs.Snapshot, *, short_ok: bool = False, once: bool = False,
+                        prefer: set[str] | None = None) -> int:
     """Withhold one or two readable rows the ground truth gives a single version. short_ok: a text of fewer than 16
-    characters may be chosen too (13546's shape; the second-withhold arm). once: exactly one. Returns how many."""
+    characters may be chosen too (13546's shape; the second-withhold arm). once: exactly one. prefer (the round-4
+    arm): the conversations to choose from most of the time, when one of them has a candidate. Returns how many."""
     st = await state()
     cands = []
     n_before = len(run.withholds)
@@ -144,6 +147,10 @@ async def withhold_some(run: Run, snap: hs.Snapshot, *, short_ok: bool = False, 
                                      or c[1].tag.origin in v.tag.carries) > 1]
     if copied and run.rng.random() < 0.7:
         pool = copied
+    if prefer is not None:
+        mine = [c for c in cands if c[0]["sid"] in prefer]
+        if mine and run.rng.random() < 0.85:
+            pool = mine
     for _ in range(1 if (once or run.rng.random() < 0.75) else 2):
         r, v, _ = run.rng.choice(pool)
         if any(w.cc_id == r["id"] for w in run.withholds):
@@ -178,7 +185,13 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
     arm_rng = random.Random(seed * 131 + 7)
     live_history = arm("ORACLE_LIVE_HISTORY", arm_rng, 0.5)
     second = arm("ORACLE_SECOND_WITHHOLD", arm_rng, 0.5)
-    run.notes.append("arms: live_history=%d second_withhold=%d" % (live_history, second))
+    # the round-4 arm (fix round 4, step F4): on only when ORACLE_ROUND4=1 (never drawn), so every other seed's
+    # scenario is unchanged: the simulator's round-4 operations, and with a second withhold two decisions files with
+    # W2's conversation deleted in between, and a restore with the removals-only file whose W2 row is not stored
+    round4 = os.environ.get("ORACLE_ROUND4") == "1"
+    if round4:
+        sim.enable_round4(hermes_r4.client(), random.Random(seed * 977 + 3))
+    run.notes.append("arms: live_history=%d second_withhold=%d round4=%d" % (live_history, second, round4))
 
     # --- Oracle A: the test copy ----------------------------------------------------------------------------------
     tc_seq: list[hs.Snapshot] = []
@@ -213,7 +226,12 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
     o.check_certain_derive(run, "A2", tc, {h.get("message") for h in await run.api.holds()}, fam_a,
                            "test copy after the review")
     group_a = await check_c(run, "test copy after the review", decision)
-    if second:
+    two = None
+    if second and round4:
+        two = await two_files(run, tmp, decision, tc_seq, tc)
+        group_a = two["group_a"] | group_a
+        fam_a, tc = two["fam_a"], two["tc"]
+    elif second:
         # the second-withhold arm: another message withheld on the test copy after the review (a text of fewer than
         # 16 characters may be chosen), Settle, checks, review and the next import again
         if await withhold_some(run, decision, short_ok=rng.random() < 0.3, once=True):
@@ -233,19 +251,23 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
             o.check_no_readable_leak(run, "A1", tc, fam_a, decision, "test copy after the second review")
             group_a = await check_c(run, "test copy after the second review", decision)
     out = str(tmp / "decisions.json")
-    try:
-        await cc.export_decisions(out)
-        exported = True
-    except Exception as exc:  # the export refuses while anything is unsettled (4.7): after the review it must not
-        run.bad("A5", "decisions export refused after Settle and a complete review: %s" % exc)
-        exported = False
+    if two is not None:
+        out, exported = two["f1"], two["f1_ok"]
+    else:
+        try:
+            await cc.export_decisions(out)
+            exported = True
+        except Exception as exc:  # the export refuses while anything is unsettled (4.7): after the review it must not
+            run.bad("A5", "decisions export refused after Settle and a complete review: %s" % exc)
+            exported = False
 
     # --- Oracle A: live ---------------------------------------------------------------------------------------------
     live_seq: list[hs.Snapshot] = []
     await cc.wipe()
     if live_history:
         # live already imported this JARVIS's earlier backups (plain, before any decision existed)
-        for snap in [x for x in tc_seq if x is not decision]:
+        early = tc_seq[:tc_seq.index(decision)] if two is not None else [x for x in tc_seq if x is not decision]
+        for snap in early:
             await cc.import_backup(snap.path, profile, content)
             live_seq.append(snap)
     live_seq.append(decision)
@@ -259,18 +281,32 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
         records = None
         await run.import_(decision)
     live = await state()
+    tc_c1, fam_c1 = (two["tc1"], two["fam_a1"]) if two is not None else (tc, fam_a)
     if records is not None:
         o.check_watch(run, "A5", records, "live import with the decisions file (C1, any moment)", live,
-                      o.family(run, decision, live["rows"], live["stones"]), tc, fam_a)
+                      o.family(run, decision, live["rows"], live["stones"]), tc_c1, fam_c1)
     # A5 (C1) is compared at the end, against the same imports with no decision (deviation 250)
     o.check_no_readable_leak(run, "A1", live, o.family(run, decision, live["rows"], live["stones"]), decision,
                              "live after the decisions import")
     await check_c(run, "live after the decisions import", decision)
 
+    point = None
+    if two is not None:
+        # live, file by file (round-3 releases N1 S1): the second file comes with a later backup that no longer holds
+        # W2's conversation; before it, a plain import of a backup with a new row of W1's group repeating W2's words
+        if restore is not None:
+            point = restore.take("seed%d" % seed)  # S2: restored later, with the removals-only file
+        for snap, dec in two["live"]:
+            await run.import_(snap, **({"decisions": dec} if dec else {}))
+            live_seq.append(snap)
+            post = await state()
+            await check_c(run, "live after %s%s" % (snap.n, " with the second decisions file" if dec else ""), snap)
+            o.check_no_readable_leak(run, "A1", post, o.family(run, snap, post["rows"], post["stones"]), snap,
+                                     "live after backup %s" % snap.n)
+
     # --- Oracle B: later backups on live -------------------------------------------------------------------------
     sim.focus |= o.family(run, decision, live["rows"], live["stones"])
-    point = None
-    if restore is not None and seed % RESTORE_EVERY == 0:
+    if restore is not None and seed % RESTORE_EVERY == 0 and two is None:
         point = restore.take("seed%d" % seed)
     for i in range(steps - a_steps):
         sim.random_op()
@@ -328,6 +364,9 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
         await cc.export_decisions(removals, removals_only=True)
         await restore.restore(point)
         await cc.apply_removals_only(removals)
+        if two is not None:
+            # S2: the removals-only file names W2, whose row the restored database never stored
+            await check_c(run, "live after the restore and the removals-only file", decision)
         # re-import every backup this installation imported since the restore point, in order (the point was taken
         # before the intermediate later backups; importing X alone cannot bring back rows only they held; 244)
         since = [snap for i, snap in enumerate(live_seq[live_seq.index(decision) + 1:])]
@@ -343,16 +382,100 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
         await cc.import_backup(snap.path, profile, content)
     plain_tc = await state()
     o.compare_outside(run, "A4", tc, plain_tc, fam_a | group_a, "test copy vs a no-withhold import", tc_seq[-1])
+    if two is not None:  # C1 of the first file: the test copy as it exported it, against its own backups then
+        await cc.wipe()
+        for snap in tc_seq[:two["n_tc1"]]:
+            await cc.import_backup(snap.path, profile, content)
+        plain_tc = await state()
     await cc.wipe()
     for snap in live_seq[:live_seq.index(decision) + 1]:
         await cc.import_backup(snap.path, profile, content)
-    o.compare_c1(run, "A5", tc, live, plain_tc, await state(), decision)
+    o.compare_c1(run, "A5", tc_c1, live, plain_tc, await state(), decision)
     await cc.wipe()
     for snap in live_seq:
         await cc.import_backup(snap.path, profile, content)
     o.compare_outside(run, "B4", s2, await state(), fam | grp, "live vs a plain import of the same backups",
                       live_seq[-1])
     return run
+
+
+async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.Snapshot], tc: dict[str, Any]
+                    ) -> dict[str, Any]:
+    """The round-4 arm's second withhold (round-3 releases N1, S1 and S2): the test copy exports the first decisions
+    file; JARVIS goes on (a new conversation among the operations), the test copy imports the next backup and
+    withholds W2 there (most of the time in a conversation the decision backup did not hold), Settle, review, the next
+    import, the second file. Then JARVIS deletes W2's conversation, and most of the time writes a new row in a W1
+    group conversation repeating W2's words (X: held on live with W1's group, compared with W1 only, before the second
+    file names W2); the backups live imports after the first file: the one with X (plain) and a later one with the
+    second file (or the same one). With no second withhold, live gets the first file only."""
+    sim = run.sim
+    n_tc1 = len(tc_seq)
+    f1 = str(tmp / "decisions-1.json")
+    tc1 = tc
+    fam_a1 = o.family(run, decision, tc["rows"], tc["stones"])
+    try:
+        await cc.export_decisions(f1)
+        f1_ok = True
+    except Exception as exc:
+        run.bad("A5", "decisions export refused after Settle and a complete review: %s" % exc)
+        f1_ok = False
+    for _ in range(run.rng.randint(1, 3)):
+        sim.random_op()
+    fresh = sim.new_session()
+    sim.append(fresh)
+    for _ in range(run.rng.randint(0, 2)):
+        sim.random_op()
+    d1b = sim.backup("decision1b")
+    await run.import_(d1b)
+    tc_seq.append(d1b)
+    new_sids = set(d1b.sessions) - set(decision.sessions)
+    n_w1 = len(run.withholds)
+    if not await withhold_some(run, d1b, short_ok=run.rng.random() < 0.3, once=True, prefer=new_sids):
+        run.notes.append("round4: no second withhold; one decisions file")
+        return {"f1": f1, "f1_ok": f1_ok, "tc1": tc1, "fam_a1": fam_a1, "fam_a": fam_a1, "tc": await state(),
+                "group_a": set(), "live": [], "n_tc1": n_tc1}
+    w2 = run.withholds[-1]
+    settled = await settle_decisions(run, d1b)
+    st = await state()
+    holds = await run.api.holds()
+    fam_a = o.family(run, d1b, st["rows"], st["stones"])
+    o.check_certain_derive(run, "A2", st, {h.get("message") for h in holds}, fam_a,
+                           "test copy after the second withhold")
+    o.check_evidence(run, "A3", holds, st, settled, "test copy after the second withhold")
+    await check_c(run, "test copy after the second withhold", settled, holds=holds)
+    await o.scripted_review(run, holds, st, "test copy, second withhold")
+    o.check_released_blank(run, "A1", await state(), "test copy after the second review")
+    await run.import_(d1b)
+    tc_seq.append(d1b)
+    tc = await state()
+    o.check_no_readable_leak(run, "A1", tc, fam_a, d1b, "test copy after the second review")
+    group_a = await check_c(run, "test copy after the second review", d1b)
+    f2 = str(tmp / "decisions-2.json")
+    try:
+        await cc.export_decisions(f2)
+    except Exception as exc:
+        run.bad("A5", "second decisions export refused after Settle and a complete review: %s" % exc)
+        f2 = ""
+    w1_sids = {w.sid for w in run.withholds[:n_w1]}
+    if w2.sid not in w1_sids:
+        sim.delete_session(w2.sid)
+        run.notes.append("round4: W2's conversation %s deleted before the second file reaches live" % w2.sid)
+    else:
+        run.notes.append("round4: W2 shares W1's conversation; not deleted")
+    live: list[tuple[hs.Snapshot, str]] = []
+    open_w1 = [x for x in sim.open_sessions() if x in o.truth_group(run, d1b, tc) and x != w2.sid]
+    if open_w1 and run.rng.random() < 0.8:
+        sim.append(run.rng.choice(open_w1), repeat_of=w2.origin)  # X: W2's words, independent of W2 (a repeat)
+        run.notes.append("round4: X repeats W2's words in W1's group")
+        if run.rng.random() < 0.5:
+            dx = sim.backup("x-before-file-2")
+            live.append((dx, ""))
+            for _ in range(run.rng.randint(0, 2)):
+                sim.random_op()
+    d2 = sim.backup("decision2")
+    live.append((d2, f2))
+    return {"f1": f1, "f1_ok": f1_ok, "tc1": tc1, "fam_a1": fam_a1, "fam_a": fam_a, "tc": tc, "group_a": group_a,
+            "live": live, "n_tc1": n_tc1}
 
 
 async def b6_release_unrelated(run: Run, post: dict[str, Any], holds: list[dict[str, Any]], fam: set[str],

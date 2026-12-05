@@ -1858,6 +1858,7 @@ def check_c(run: Run, where: str, st: dict[str, Any], gs: dict[str, Any], snap: 
                     break
     if holds is not None:
         check_one_click(run, where, holds, st, snap, gs)
+        check_none_needs_row(run, where, holds, st, snap)
     run.notes.append("check_c %s: group %d, recorded %d (uncertain %d), carrier holds %d" % (
         where, len(group), len(gs["members"]), len(gs["uncertain"]),
         sum(1 for x in st["stones"] if x.get("via") == CARRIER_VIA)))
@@ -1924,6 +1925,51 @@ def check_one_click(run: Run, where: str, holds: list[dict[str, Any]], st: dict[
             why.append("a later withhold")
         if why:
             run.bad("O6", "%s: hold %s is offered for one click: %s" % (where, h.get("message"), "; ".join(why)))
+
+
+# F4 (D-61): N-A for a withhold that came in with no row here. 'none' needs every withheld text in hand (D3 / B6); a
+# withhold this installation knows (an admin's own withhold stone: a decisions file, the removals-only file, the
+# withhold dialog) whose own row and uid copies are absent from the backup a hold was decided on was compared nowhere
+# there, so that hold must not show 'none' (round-3 releases N1, S1 and S2). RECON-47's finder gap is not reopened: a
+# withheld text the oracle merely fails to find (its row there, changed) or finds through a certain member's row is
+# not judged here.
+NONE_NEEDS_ROW = True
+
+
+def known_withholds(run: Run, st: dict[str, Any]) -> list[Withhold]:
+    """The withholds this installation knows: an admin's own withhold stone (no anchor, not pending)."""
+    keys = {s.get("source_key") for s in st["stones"] if not s.get("anchor_key") and s.get("review") != "pending"}
+    return [w for w in run.withholds if w.key in keys]
+
+
+def w_row_absent(w: Withhold, snap: hs.Snapshot) -> bool:
+    """Neither the withheld JARVIS row (its session and row id) nor a row with its uid is in the backup."""
+    if (w.sid, int(w.row)) in snap.rows:
+        return False
+    return not (w.uid and any(v.uid == w.uid for v in snap.rows.values()))
+
+
+def check_none_needs_row(run: Run, where: str, holds: list[dict[str, Any]], st: dict[str, Any],
+                         snap: hs.Snapshot) -> None:
+    if not NONE_NEEDS_ROW:
+        return
+    rows = {r["id"]: r for r in st["rows"]}
+    known = known_withholds(run, st)
+    by_sha = {x.sha256: x for x in run.imported + [snap]}
+    for h in holds:
+        rel = h.get("relations") if isinstance(h.get("relations"), list) else []
+        r = rows.get(h.get("message"))
+        if "none" not in rel or r is None:
+            continue
+        stone = st["stone_by_key"].get(r["source_key"]) or {}
+        decided = by_sha.get(stone.get("decided_on") or "", snap)
+        for w in known:
+            if w.key != r["source_key"] and w_row_absent(w, decided) and w_text_in(run, w, decided, st) is None:
+                run.bad("O5", "%s: hold %s (%s:%s %s) shows 'none' (one click %s) although the withheld %s:%s was not "
+                              "in the backup it was decided on (%s): compared nowhere (N-A)" % (
+                                  where, r["id"], r["sid"], r.get("source_message_id"), r.get("role"),
+                                  h.get("one_click"), w.sid, w.row, decided.n))
+                break
 
 
 def is_carrier_hold(row: dict[str, Any], st: dict[str, Any], run: Run) -> bool:
