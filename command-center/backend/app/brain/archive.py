@@ -413,6 +413,9 @@ def _withheld_keys() -> list[Any]:
     group = func.coalesce(func.nullif(BrainTombstone.anchor_key, ""), BrainTombstone.source_key)
     released = exists().where(
         BrainWithholdExemption.anchor_key == group,
+        # F2 (entry 446, RECON-73): only a trusted release (typed, checked or left readable); an untrusted one keeps
+        # nothing readable, nor W's text at rest in a rollback copy
+        BrainWithholdExemption.trusted.is_(True),
         BrainWithholdExemption.source_row_id == row["source_message_id"].astext,
         BrainWithholdExemption.source_session_id.in_(select(ArchiveSession.source_session_id).where(
             ArchiveSession.id == row["session_id"].astext.cast(BigInteger))),

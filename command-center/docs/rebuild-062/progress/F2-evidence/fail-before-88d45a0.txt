@@ -1,31 +1,30 @@
-.....FFF                                                                 [100%]
+.....FFFFFF.F.............................F                              [100%]
 =================================== FAILURES ===================================
 _ test_f2_s1_a_file_withhold_of_a_key_held_here_for_another_withhold_makes_none_stale _
 
-client = <httpx.AsyncClient object at 0x7f4925ceec30>
-fx = {'root': '/tmp/pytest-of-root/pytest-2691/test_f2_s1_a_file_withhold_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2691/...ile_withhold_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2691/test_f2_s1_a_file_withhold_of_0/fx/content'}
-tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2691/test_f2_s1_a_file_withhold_of_0')
+client = <httpx.AsyncClient object at 0x7fdd2cb5b1d0>
+fx = {'root': '/tmp/pytest-of-root/pytest-2702/test_f2_s1_a_file_withhold_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2702/...ile_withhold_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2702/test_f2_s1_a_file_withhold_of_0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2702/test_f2_s1_a_file_withhold_of_0')
 
     async def test_f2_s1_a_file_withhold_of_a_key_held_here_for_another_withhold_makes_none_stale(client, fx, tmp_path):
         """Live, file by file: f1 brought W2's row as a hold of W1's conversation ('none'); f2 makes that very key an admin's
         own withhold (the stone is here: the file's 'withholds already here' branch). X (held 'none' for W1, repeating
-        W2) must say 'later_withhold' at once, and the earlier decision is finished again."""
+        W2) must say 'later_withhold' at once: never one click, an untyped release refused."""
         mark2 = "zqf2g1s1"
         pa, ca, b1, f1, f2 = await _held_then_withheld_on_the_test_copy(client, fx, tmp_path, mark2)
         await _fresh_production()
         await imp.run(bj.paths(b1), ALL, actor=ADMIN[0], decisions=str(f1))
         x = await row_id("f2_p", pa[2])
         assert (await holds(client))[x]["relations"] == [identity.NO_RELATION]
-        first = (await stone_of("f2_p", pa[2])).decided_on
         await imp.run(bj.paths(fx), ALL, actor=ADMIN[0], decisions=str(f2))
         w2 = await stone_of("f2_c", ca[1])
         assert w2.anchor_key == "" and w2.review != identity.PENDING  # W2 is an admin's own withhold here now
 >       await assert_x_stale(client, x)
 
-tests/integration/test_brain_releases_f2_062.py:242: 
+tests/integration/test_brain_releases_f2_062.py:254: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-client = <httpx.AsyncClient object at 0x7f4925ceec30>, x = 3
+client = <httpx.AsyncClient object at 0x7fdd2cb5b1d0>, x = 3
 
     async def assert_x_stale(client, x: int) -> None:
         h = (await holds(client))[x]
@@ -34,12 +33,12 @@ E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 
 E       assert 'none' not in ['none']
 E        +  where 'none' = identity.NO_RELATION
 
-tests/integration/test_brain_releases_f2_062.py:64: AssertionError
+tests/integration/test_brain_releases_f2_062.py:69: AssertionError
 _ test_f2_s2_decisions_apply_of_a_key_held_here_for_another_withhold_makes_none_stale _
 
-client = <httpx.AsyncClient object at 0x7f49260bf240>
-fx = {'root': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_decisions_apply_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2691/...isions_apply_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_decisions_apply_of_0/fx/content'}
-tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2691/test_f2_s2_decisions_apply_of_0')
+client = <httpx.AsyncClient object at 0x7fdd2c97b9b0>
+fx = {'root': '/tmp/pytest-of-root/pytest-2702/test_f2_s2_decisions_apply_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2702/...isions_apply_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2702/test_f2_s2_decisions_apply_of_0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2702/test_f2_s2_decisions_apply_of_0')
 
     async def test_f2_s2_decisions_apply_of_a_key_held_here_for_another_withhold_makes_none_stale(client, fx, tmp_path):
         """decisions-apply (_apply_removal) when the stone is already here as another withhold's hold: live imported the
@@ -56,10 +55,10 @@ tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2691/test_f2_s2_decisions_apply
         assert w2.anchor_key == "" and w2.review != identity.PENDING
 >       await assert_x_stale(client, x)
 
-tests/integration/test_brain_releases_f2_062.py:263: 
+tests/integration/test_brain_releases_f2_062.py:275: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-client = <httpx.AsyncClient object at 0x7f49260bf240>, x = 3
+client = <httpx.AsyncClient object at 0x7fdd2c97b9b0>, x = 3
 
     async def assert_x_stale(client, x: int) -> None:
         h = (await holds(client))[x]
@@ -68,13 +67,13 @@ E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 
 E       assert 'none' not in ['none']
 E        +  where 'none' = identity.NO_RELATION
 
-tests/integration/test_brain_releases_f2_062.py:64: AssertionError
+tests/integration/test_brain_releases_f2_062.py:69: AssertionError
 _ test_f2_s2_restore_removal_of_a_key_held_here_for_another_withhold_makes_none_stale _
 
-client = <httpx.AsyncClient object at 0x7f49260be690>
-fx = {'root': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_restore_removal_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2691/...tore_removal_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2691/test_f2_s2_restore_removal_of_0/fx/content'}
-tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2691/test_f2_s2_restore_removal_of_0')
-restore_point = <tests.integration.test_brain_contract_062.restore_point.<locals>.Point object at 0x7f492743a7b0>
+client = <httpx.AsyncClient object at 0x7fdd2c97a580>
+fx = {'root': '/tmp/pytest-of-root/pytest-2702/test_f2_s2_restore_removal_of_0/fx', 'db': '/tmp/pytest-of-root/pytest-2702/...tore_removal_of_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2702/test_f2_s2_restore_removal_of_0/fx/content'}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-2702/test_f2_s2_restore_removal_of_0')
+restore_point = <tests.integration.test_brain_contract_062.restore_point.<locals>.Point object at 0x7fdd2e16dfd0>
 
     async def test_f2_s2_restore_removal_of_a_key_held_here_for_another_withhold_makes_none_stale(client, fx, tmp_path,
                                                                                                restore_point):
@@ -110,10 +109,10 @@ restore_point = <tests.integration.test_brain_contract_062.restore_point.<locals
         assert w2.anchor_key == "" and w2.review != identity.PENDING
 >       await assert_x_stale(client, x)
 
-tests/integration/test_brain_releases_f2_062.py:301: 
+tests/integration/test_brain_releases_f2_062.py:313: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-client = <httpx.AsyncClient object at 0x7f49260be690>, x = 3
+client = <httpx.AsyncClient object at 0x7fdd2c97a580>, x = 3
 
     async def assert_x_stale(client, x: int) -> None:
         h = (await holds(client))[x]
@@ -122,7 +121,150 @@ E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 
 E       assert 'none' not in ['none']
 E        +  where 'none' = identity.NO_RELATION
 
-tests/integration/test_brain_releases_f2_062.py:64: AssertionError
+tests/integration/test_brain_releases_f2_062.py:69: AssertionError
+___ test_f2_a_kept_hold_of_no_group_becomes_a_withhold_and_makes_none_stale ____
+
+client = <httpx.AsyncClient object at 0x7fdd2ed2ef50>
+fx = {'root': '/tmp/pytest-of-root/pytest-2702/test_f2_a_kept_hold_of_no_grou0/fx', 'db': '/tmp/pytest-of-root/pytest-2702/..._hold_of_no_grou0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2702/test_f2_a_kept_hold_of_no_grou0/fx/content'}
+
+    async def test_f2_a_kept_hold_of_no_group_becomes_a_withhold_and_makes_none_stale(client, fx):
+        """Crafted state (fail-closed guard): a pending hold that names no group (anchor '': no current path writes one on
+        purpose) is kept by the admin; it then counts as an admin's own withhold (admin_anchor_keys), so the 'none' holds
+        of the other withholds were never compared with it: X says 'later_withhold' at once and is never one click."""
+        pa, x = await _x_none_for_w1(client, fx, "zqf2kp")
+        o = (await message_of_row("f2_o", 2))
+        async with session_scope() as s:
+            await identity.put_stone(s, identity.Stone(
+                key=o.source_key, anchor="", session="f2_o", row=o.source_message_id, role=o.role, tool_call_id="",
+                uid="", uid_known=False, via=identity.CARRIER_HOLD, review=identity.PENDING, bound=True, after_run=0,
+                relations=(identity.CONTAINS,)), actor=ADMIN[0])
+            await s.execute(sa_update(ArchiveMessage).where(ArchiveMessage.id == o.id).values(
+                withheld=True, content="", flags={"withheld_by_admin": {"review": identity.PENDING}}))
+            await s.commit()
+        assert (await holds(client))[x]["relations"] == [identity.NO_RELATION]
+        await as_(client, "admin")
+        assert (await client.post("/api/brain/holds/%d/keep" % o.id)).status_code == 200
+>       await assert_x_stale(client, x)
+
+tests/integration/test_brain_releases_f2_062.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <httpx.AsyncClient object at 0x7fdd2ed2ef50>, x = 3
+
+    async def assert_x_stale(client, x: int) -> None:
+        h = (await holds(client))[x]
+>       assert identity.NO_RELATION not in h["relations"], h
+E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 2, ...}
+E       assert 'none' not in ['none']
+E        +  where 'none' = identity.NO_RELATION
+
+tests/integration/test_brain_releases_f2_062.py:69: AssertionError
+_____ test_f2_a_withhold_written_by_no_known_path_never_leaves_none_shown ______
+
+client = <httpx.AsyncClient object at 0x7fdd2e746750>
+fx = {'root': '/tmp/pytest-of-root/pytest-2702/test_f2_a_withhold_written_by_0/fx', 'db': '/tmp/pytest-of-root/pytest-2702/...hold_written_by_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2702/test_f2_a_withhold_written_by_0/fx/content'}
+
+    async def test_f2_a_withhold_written_by_no_known_path_never_leaves_none_shown(client, fx):
+        """Crafted state (read side): an admin's own withhold written directly in the database (no path that marks the
+        stale holds ran). The holds list never shows X's 'none' compared without it, and X is never one click."""
+        pa, x = await _x_none_for_w1(client, fx, "zqf2rd")
+        o = (await message_of_row("f2_o", 2))
+        async with session_scope() as s:
+            await s.execute(sa_insert(BrainTombstone).values(
+                source_key=o.source_key, purged_by=ADMIN[0], reason=identity.WITHHELD_BY_ADMIN, anchor_key="", via="admin",
+                review="", source_session_id="f2_o", source_row_id=o.source_message_id, role=o.role, bound=True))
+            await s.commit()
+        assert (await stone_of("f2_p", pa[2])).relations == [identity.NO_RELATION]  # stored: no path marked it
+>       await assert_x_stale(client, x)
+
+tests/integration/test_brain_releases_f2_062.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <httpx.AsyncClient object at 0x7fdd2e746750>, x = 3
+
+    async def assert_x_stale(client, x: int) -> None:
+        h = (await holds(client))[x]
+>       assert identity.NO_RELATION not in h["relations"], h
+E       AssertionError: {'message': 3, 'session': 1, 'title': None, 'position': 2, ...}
+E       assert 'none' not in ['none']
+E        +  where 'none' = identity.NO_RELATION
+
+tests/integration/test_brain_releases_f2_062.py:69: AssertionError
+_ test_f2_446_withheld_keys_an_untrusted_release_never_keeps_w_text_in_a_rollback_copy[False] _
+
+client = <httpx.AsyncClient object at 0x7fdd2e54f110>
+fx = {'root': '/tmp/pytest-of-root/pytest-2702/test_f2_446_withheld_keys_an_u0/fx', 'db': '/tmp/pytest-of-root/pytest-2702/...thheld_keys_an_u0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2702/test_f2_446_withheld_keys_an_u0/fx/content'}
+trusted = False
+
+    @pytest.mark.parametrize("trusted", [False, True])
+    async def test_f2_446_withheld_keys_an_untrusted_release_never_keeps_w_text_in_a_rollback_copy(client, fx, trusted):
+        """A rollback copy carrying a certain withhold's uid, role and text, of a JARVIS row an admin released for the
+        group. An untrusted release (never typed, never checked: it keeps nothing readable, RECON-33) must not keep W's
+        text at rest in the copy: the copy is counted and blanked. A trusted release keeps i22's reading (unchanged)."""
+        mark = "zqf2wk%d" % trusted
+        r, anchor, uid = await _copy_with_w_uid(client, fx, mark)
+        async with session_scope() as s:
+            o = await s.get(ArchiveMessage, r.id)
+            o.source_uid = uid  # the released JARVIS row carries U (exact: the release names it with its uid)
+            await s.commit()
+            r = o
+        await exempt(anchor, "f2t_o", r, trusted=trusted)
+        async with session_scope() as s:
+            counted = await archive.withheld_rollback_copies(s)
+            blanked = await archive.sweep_withheld_records(s)
+            await s.commit()
+        if trusted:
+            assert (counted, blanked) == (0, 0)  # unchanged: a trusted release of that JARVIS row
+        else:
+>           assert (counted, blanked) == (1, 1)
+E           assert (0, 0) == (1, 1)
+E             
+E             At index 0 diff: 0 != 1
+E             Use -v to get more diff
+
+tests/integration/test_brain_release_trust_f2_062.py:103: AssertionError
+_ test_f2_446_load_family_readable_counts_only_a_trusted_release_covering_the_stored_content _
+
+client = <httpx.AsyncClient object at 0x7fdd2e577850>
+fx = {'root': '/tmp/pytest-of-root/pytest-2702/test_f2_446_load_family_readab0/fx', 'db': '/tmp/pytest-of-root/pytest-2702/...ad_family_readab0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-2702/test_f2_446_load_family_readab0/fx/content'}
+
+    async def test_f2_446_load_family_readable_counts_only_a_trusted_release_covering_the_stored_content(client, fx):
+        """The safe copy's 'admin decided' (a readable family row an admin released or left readable: the tripwire does
+        not hold a later copy of it that carries a withheld text) comes only from a trusted release covering the stored
+        content, never from an untrusted one, another backup's, or a release of another group's row naming the same
+        JARVIS row."""
+        db = fx["db"]
+        pa = conversation(db, "f2t_p", T, [("user", "What is the deal worth?"), ("assistant", secret("zqf2lf")),
+                                           ("user", "Also book the train.")])
+        await run(fx)
+        x = (await message_of("f2t_p", pa[2]))[-1]
+        sha = await _stored_sha(x)
+        assert sha
+        cases = [(False, sha, False), (True, "f" * 64, False), (True, sha, True)]
+        for trusted, decided_on, expect in cases:
+            async with session_scope() as s:
+                await s.execute(BrainWithholdExemption.__table__.delete())
+                await s.commit()
+            await exempt("jarvis:message:some-anchor", "f2t_p", x, trusted=trusted, decided_on=decided_on)
+            async with session_scope() as s:
+                found = await later.load_family_readable(s, ["f2t_p"])
+            [r] = [r for rs in found.values() for r in rs if r.row_id == x.id]
+>           assert r.admin_decided is expect, (trusted, decided_on)
+E           AssertionError: (False, '7b5f6f881afc6377a6f185b6e451172b98dfde0e0e95eb5ccc7462f2987c41bf')
+E           assert True is False
+E            +  where True = Readable(row_id=3, session_id=1, text=('user', '', 'Also book the train.', '[]'), agent='supervisor', staff='jarvis', sensitivity='general', session_sensitivity='general', admin_decided=True).admin_decided
+
+tests/integration/test_brain_release_trust_f2_062.py:130: AssertionError
+_____ test_f2_stale_none_never_reads_none_when_a_withhold_was_not_compared _____
+
+    def test_f2_stale_none_never_reads_none_when_a_withhold_was_not_compared():
+        """F2 (RECON-72, read side): 'none' compared with fewer withheld texts than there are now reads 'later_withhold';
+        'none' compared with every one stays 'none'; other evidence is never changed."""
+>       assert identity.stale_none([NONE], ["w1", "w2"], ["w1", "w2"]) == [NONE]
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'app.brain.identity' has no attribute 'stale_none'
+
+tests/unit/test_brain_releases_r2_062.py:113: AttributeError
 ==================================== PASSES ====================================
 =========================== short test summary info ============================
 PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_live_second_file_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
@@ -130,7 +272,42 @@ PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s1_l
 PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[one_click]
 PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s2_restore_removals_only_brings_a_withhold_with_no_row_here_and_a_stale_none_never_stays[per_row_untyped]
 PASSED tests/integration/test_brain_releases_f2_062.py::test_f2_releases_n1_s3_with_w2_in_hand_the_stale_none_is_never_shown
+PASSED tests/integration/test_brain_release_trust_f2_062.py::test_f2_446_withheld_keys_an_untrusted_release_never_keeps_w_text_in_a_rollback_copy[True]
+PASSED tests/integration/test_brain_release_trust_f2_062.py::test_f2_446_a_later_copy_of_a_row_released_without_trust_that_carries_w_is_never_readable
+PASSED tests/integration/test_brain_release_trust_f2_062.py::test_f2_446_readable_uids_an_untrusted_release_of_a_same_uid_row_never_makes_a_copy_of_w_readable
+PASSED tests/integration/test_brain_release_trust_f2_062.py::test_f2_446_preview_lists_an_untrusted_release_never_drops_a_carrier
+PASSED tests/unit/test_brain_releases_r2_062.py::test_none_every_none_needs_every_withheld_text_in_hand
+PASSED tests/unit/test_brain_releases_r2_062.py::test_keep_later_keeps_the_mark_until_every_text_was_in_hand
+PASSED tests/unit/test_brain_releases_r2_062.py::test_eligible_now_compares_every_withheld_text_in_hand
+PASSED tests/unit/test_brain_releases_r2_062.py::test_uncertain_is_never_one_click_eligible_and_never_eligible_now
+PASSED tests/unit/test_brain_releases_r2_062.py::test_d3_states_that_were_not_compared_are_never_one_click[relations0]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_d3_states_that_were_not_compared_are_never_one_click[relations1]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_d3_states_that_were_not_compared_are_never_one_click[relations2]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_d3_states_that_were_not_compared_are_never_one_click[relations3]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_d3_states_that_were_not_compared_are_never_one_click[relations4]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_d3_states_that_were_not_compared_are_never_one_click[relations5]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[What is the deal worth?-None-plain]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[Thanks, that is all.-None-plain]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[-None-]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[[Old tool output cleared to save context space]-None-]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[Looking it up.-calls4-tool]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[[CONTEXT COMPACTION] Summary of the earlier turns: the user asked about deals.-None-summary]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[[web_search] query='vendor deals' (1,204 chars result)-None-summary]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[[Replying to: "the deal is done"]\n\nGood to hear.-None-wrapped]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[> the deal is done\n\nGood to hear.-None-wrapped]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[{"note": {"inner": "the deal is done"}}-None-encoded]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_text_form_reads_the_form_a_hold_was_compared_in[line one\\nline two \\"quoted\\"-None-encoded]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_identities_released_takes_trust_from_the_covering_release_only
+PASSED tests/unit/test_brain_releases_r2_062.py::test_carried_via_a_kept_hold_keeps_the_rule_that_held_it[held with its conversation: a withheld conversation group]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_carried_via_a_kept_hold_keeps_the_rule_that_held_it[found when finishing decisions]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_carried_via_a_kept_hold_keeps_the_rule_that_held_it[carries the withheld text]
+PASSED tests/unit/test_brain_releases_r2_062.py::test_a_file_s_hold_carries_what_its_none_was_compared_with_and_its_form
 FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_s1_a_file_withhold_of_a_key_held_here_for_another_withhold_makes_none_stale
 FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_s2_decisions_apply_of_a_key_held_here_for_another_withhold_makes_none_stale
 FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_s2_restore_removal_of_a_key_held_here_for_another_withhold_makes_none_stale
-3 failed, 5 passed in 22.47s
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_a_kept_hold_of_no_group_becomes_a_withhold_and_makes_none_stale
+FAILED tests/integration/test_brain_releases_f2_062.py::test_f2_a_withhold_written_by_no_known_path_never_leaves_none_shown
+FAILED tests/integration/test_brain_release_trust_f2_062.py::test_f2_446_withheld_keys_an_untrusted_release_never_keeps_w_text_in_a_rollback_copy[False]
+FAILED tests/integration/test_brain_release_trust_f2_062.py::test_f2_446_load_family_readable_counts_only_a_trusted_release_covering_the_stored_content
+FAILED tests/unit/test_brain_releases_r2_062.py::test_f2_stale_none_never_reads_none_when_a_withhold_was_not_compared
+8 failed, 35 passed in 37.75s

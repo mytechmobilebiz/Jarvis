@@ -418,15 +418,20 @@ async def load_family_readable(s: AsyncSession, sids: Iterable[str]
     if not found:
         return out
     decided: dict[tuple[str, str], list[identity.Binding]] = {}
-    for sid, rid, role, call, at, uid in (await s.execute(select(
+    for sid, rid, role, call, at, uid, on, trusted, kind in (await s.execute(select(
             BrainWithholdExemption.source_session_id, BrainWithholdExemption.source_row_id,
             BrainWithholdExemption.role, BrainWithholdExemption.tool_call_id, BrainWithholdExemption.source_at,
-            BrainWithholdExemption.source_uid).where(
+            BrainWithholdExemption.source_uid, BrainWithholdExemption.decided_on, BrainWithholdExemption.trusted,
+            BrainWithholdExemption.kind).where(
             BrainWithholdExemption.source_session_id.in_(sorted({r[2] for r in found}))))).all():
-        decided.setdefault((sid, rid), []).append(identity.Binding(role or "", call or "", at, uid or ""))
+        decided.setdefault((sid, rid), []).append(identity.Binding(role or "", call or "", at, uid or "", on or "",
+                                                                   bool(trusted), kind or "release"))
     for row, sess_id, sid, agent, staff, sess_sens in found:
         here = identity.exact_of_row(row, sid)
-        admin = any(b.covers(here) for b in decided.get((here.session, here.row), ()))
+        covering = [b for b in decided.get((here.session, here.row), ()) if b.covers(here)]
+        # F2 (entry 446, RECON-73): an admin decided it only by a trusted release covering the stored content (6725 /
+        # F1: the trust read from the covering release only), never an untrusted one or another backup's
+        admin = bool(covering) and any(b.trusted for b in await identity.releases_covering_stored(s, covering, row))
         out.setdefault((row.role or "", row.tool_call_id or "", row.at), []).append(Readable(
             int(row.id), int(sess_id), identity.message_text(row), agent or "", staff or "", row.sensitivity or "",
             sess_sens or "", admin))
