@@ -1,11 +1,11 @@
 """The scenario's review of what the next import listed (fix round 4, step F4, D-63; round-4 arm, 13481 / 13487): an
 admin's keep makes a carrier's conversation a group conversation, the documented next import then holds an orphaned
 conversation whose inherited fork marker names it (an uncertain link, O-D1), and the export waits for those rows. The
-admin reviews what the next import listed and has not seen; A3 checks its evidence first. Self-tests on crafted
-states (no database): unseen holds are reviewed (released only when the ground truth calls them independent), holds
-reviewed before are not, a hold whose evidence is wrong is still reported (A3), and the rounds are bounded (what is
-still listed stays for A5). Each guard has a mutant in docs/rebuild-062/progress/F4-mutation/f4mut.py that these tests
-kill. Synthetic text only."""
+admin reviews every hold the next import listed; A3 checks its evidence first. Self-tests on crafted states (no
+database): listed holds are reviewed (released only when the ground truth calls them independent), also a row held
+again for the same group or for another one (13514, 13049), a hold whose evidence is wrong is still reported (A3),
+and the rounds are bounded (what is still listed stays for A5). Each guard has a mutant in
+docs/rebuild-062/progress/F4-mutation/f4mut.py that these tests kill. Synthetic text only."""
 
 from __future__ import annotations
 
@@ -90,13 +90,28 @@ async def test_f4_d63_what_the_next_import_listed_is_reviewed(tmp_path, monkeypa
     assert imports == [snap]
 
 
-async def test_f4_d63_holds_reviewed_before_are_not_reviewed_again(tmp_path, monkeypatch):
-    """F4:scenario_next_review_all: a hold the review saw (a released row re-listed while its text waits) is left."""
+async def test_f4_d63_a_hold_listed_again_for_the_same_group_is_reviewed_again(tmp_path, monkeypatch):
+    """F4:scenario_next_review_skip_seen (13514, RECON-83): a row whose hold the admin reviewed for this group is held
+    for it again (another group's hold of the row was released in between): Held for review lists it, the export
+    waits on it, the admin reviews it again."""
     run, snap, ind, der, imports = _world(tmp_path, monkeypatch)
-    api = _Api([[k.hold(ind, ["not_in_backup"])]])
+    again = k.hold(der, ["uncertain"], uncertain=True, withheld_message={"id": 1})
+    api = _Api([[again], []])
     run.api = api  # type: ignore[assignment]
-    left = await scenario.review_next_listed(run, {ind["id"]}, snap, [], "self-test")
-    assert left == 0 and api.calls == [] and imports == []
+    left = await scenario.review_next_listed(run, {scenario.seen_key(again)}, snap, [], "self-test")
+    assert left == 0 and api.calls == [("keep", der["id"])] and imports == [snap], api.calls
+    assert any("1 of them reviewed before" in n for n in run.notes), run.notes
+
+
+async def test_f4_d63_a_row_held_again_for_another_group_is_reviewed(tmp_path, monkeypatch):
+    """(13049) an uncertain conversation in two groups; the admin released a row for one group, the next import holds
+    it for the other (RECON-60's S3): a new hold, reviewed (the export waits on it)."""
+    run, snap, ind, der, imports = _world(tmp_path, monkeypatch)
+    api = _Api([[k.hold(ind, ["uncertain"], uncertain=True, withheld_message={"id": 2})], []])
+    run.api = api  # type: ignore[assignment]
+    seen = {scenario.seen_key(k.hold(ind, ["uncertain"], uncertain=True, withheld_message={"id": 1}))}
+    left = await scenario.review_next_listed(run, seen, snap, [], "self-test")
+    assert left == 0 and api.calls == [("release", ind["id"])] and imports == [snap], api.calls
 
 
 async def test_f4_d63_wrong_evidence_on_a_listed_hold_is_reported(tmp_path, monkeypatch):
@@ -119,7 +134,7 @@ async def test_f4_d63_rounds_are_bounded_and_what_stays_is_left_for_a5(tmp_path,
     run.api = api  # type: ignore[assignment]
     left = await scenario.review_next_listed(run, set(), snap, [], "self-test")
     assert left == 1 and len(imports) == rounds
-    assert any("still listed and unseen" in n for n in run.notes), run.notes
+    assert any("still listed after 2 review rounds" in n for n in run.notes), run.notes
 
 
 async def test_f4_d63_start_up_sweep_label_with_w_in_the_backup_is_reported(tmp_path, monkeypatch):

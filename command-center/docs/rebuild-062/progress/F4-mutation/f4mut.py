@@ -1,7 +1,8 @@
 """F4 mutation check: each F4 guard (the oracle's O5 'none needs the withheld row', D-61, and the round-4 simulator's
 mirrors of the pinned Hermes) switched off on its own copy of the worktree's backend; its killing tests run without
 -x (every failing test is recorded). Usage: f4mut.py [mutant ...]. No database is needed (self-tests on crafted
-states, and the simulator's conformance tests against the vendored Hermes)."""
+states, and the simulator's conformance tests against the vendored Hermes), except for the product guard's mutants
+(F4:release_later_*: TEST_DATABASE_URL / TEST_CREDIT_REPAIR_DATABASE_URL of an own database)."""
 import os, shutil, subprocess, sys
 WT = os.environ.get("F4_SRCROOT", "/home/user/Jarvis/.worktrees/brain-062C/command-center")
 S = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +14,8 @@ SELF = "tests/property/test_oracle_none_needs_row_f4.py"
 CONF = "tests/property/test_hermes_round4_f4.py"
 SCEN = "tests/property/scenario.py"
 NEXT = "tests/property/test_scenario_next_review_f4.py"
+REV = "app/brain/review.py"
+REL = "tests/integration/test_brain_later_release_f4_062.py"  # needs TEST_DATABASE_URL (own database)
 
 M = {
  "baseline": ([], [SELF, CONF, NEXT]),
@@ -35,14 +38,20 @@ M = {
  "F4:sim_result_is_copy": ([(SIM, '            tl = self.lm("tool", result, kind="tool")',
                               '            tl = self.lm("tool", result, parents=carries, kind="tool")')], [CONF]),
  # D-63: the scenario reviews what the next import listed and the review had not seen (round-4 arm)
- "F4:scenario_next_review_off": ([(SCEN, 'new = [h for h in await run.api.holds() if h.get("message") not in reviewed]',
-                                   'new = []')], [NEXT]),
- "F4:scenario_next_review_all": ([(SCEN, 'new = [h for h in await run.api.holds() if h.get("message") not in reviewed]',
-                                   'new = [h for h in await run.api.holds()]')], [NEXT]),
+ "F4:scenario_next_review_off": ([(SCEN, '        new = await run.api.holds()\n', '        new = []\n')], [NEXT]),
+ "F4:scenario_next_review_skip_seen": ([(SCEN, '        new = await run.api.holds()\n',
+                                         '        new = [h for h in await run.api.holds() if seen_key(h) not in reviewed]\n')],
+                                       [NEXT]),
  "F4:scenario_next_review_no_a3": ([(SCEN, '        o.check_evidence(run, "A3", new, st, snap, "%s, listed by the next import" % where)\n',
                                      '')], [NEXT]),
  "F4:scenario_next_review_unbounded": ([(SCEN, "        if not new or n == NEXT_REVIEW_ROUNDS:",
                                          "        if not new:")], [NEXT]),
+ # RECON-84 (13503): a release of a hold 'new in a later backup' covers the content it was compared on (product)
+ "F4:release_later_on_evidence_off": ([(REV, "RELEASE_ON_EVIDENCE = brain_groups.RELEASE_ON_EVIDENCE | {identity.LATER_HOLD}",
+                                        "RELEASE_ON_EVIDENCE = brain_groups.RELEASE_ON_EVIDENCE")], [REL]),
+ "F4:release_later_on_evidence_unwired": ([(REV, "    if decided_by is None and stone.via in RELEASE_ON_EVIDENCE and stone.decided_on:",
+                                            "    if decided_by is None and stone.via in brain_groups.RELEASE_ON_EVIDENCE and stone.decided_on:")],
+                                          [REL]),
 }
 
 only = sys.argv[1:]
@@ -57,6 +66,7 @@ for name, (edits, tests) in M.items():
     os.makedirs(root)
     shutil.copytree(os.path.join(WT, "backend"), os.path.join(root, "backend"),
                     ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+    os.symlink(os.path.join(WT, "migration"), os.path.join(root, "migration"))  # tests/brain_jarvis.py's kit fixture
     bad = ""
     for f, old, new in edits:
         path = os.path.join(root, "backend", f)
@@ -78,7 +88,8 @@ for name, (edits, tests) in M.items():
     if name == "baseline":
         BASE = set(failed)
     new = sorted(set(failed) - BASE)
-    verdict = "BASELINE" if name == "baseline" else ("CAUGHT" if new or (r.returncode != 0 and not failed) else "SURVIVED")
+    verdict = "BASELINE" if name == "baseline" else ("CAUGHT" if new else "ERROR" if r.returncode != 0 and not failed
+                                                      else "SURVIVED")
     print(name, verdict, last[0], flush=True)
     out.write("%s\t%s\t%s\t%s\t%s\n" % (name, files, verdict, last[0], " ".join(new if name != "baseline" else failed) or "-"))
     out.flush()

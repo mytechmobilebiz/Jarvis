@@ -1228,10 +1228,12 @@ async def release_hold(session: AsyncSession, message: ArchiveMessage, sess: Arc
     # now, or (decisions-apply after a restore) the admin and time the restore file names (review 2, S23).
     by, when = (decided_by or actor)[:200], decided_at or now()
     newest = await identity.decision_backup(session, [sess.source_session_id]) if decided_by is None else ""
-    if decided_by is None and stone.via in brain_groups.RELEASE_ON_EVIDENCE and stone.decided_on:
+    if decided_by is None and stone.via in RELEASE_ON_EVIDENCE and stone.decided_on:
         # option C (rebuild R2, RECON-20): a row held with its conversation was compared on the content of the
         # backup its hold names; the release covers that content only (a later backup's other text for this row,
-        # e.g. a fold JARVIS made in place, is held again with its own evidence)
+        # e.g. a fold JARVIS made in place, is held again with its own evidence). F4 (RECON-84, 13503): a hold 'new in
+        # a later backup' too (its evidence was computed on the backup it was found in; a newer backup's rewrite of
+        # the row in place, e.g. a summary quoting the withheld words, was never compared)
         newest = stone.decided_on
     # rebuild R4 (B6, 6725): its trust is the server's own: the typed word, or a check ('none' against every withheld
     # text there is); decisions-apply passes the file's (confirmed)
@@ -1246,6 +1248,11 @@ async def release_hold(session: AsyncSession, message: ArchiveMessage, sess: Arc
     message.source_fp = ""  # its release marker: the next import restores it from the source
     await session.flush()
     return stone
+
+
+# the holds whose release covers the content their evidence was computed on (the backup the hold names): the group
+# holds (RECON-20) and the holds 'new in a later backup' (F4, RECON-84)
+RELEASE_ON_EVIDENCE = brain_groups.RELEASE_ON_EVIDENCE | {identity.LATER_HOLD}
 
 
 UNCERTAIN_ONE_CLICK = ("this conversation's link to a withheld conversation is uncertain (its parent was not found, or "

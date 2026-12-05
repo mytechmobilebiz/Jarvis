@@ -221,7 +221,7 @@ async def run_seed(seed: int, tmp: Any, client: Any, restore: Any = None) -> Run
     # next import of a backup holding it; owner Q6): the test copy imports the decision backup again (deviation 240)
     await run.import_(decision)
     tc_seq.append(decision)
-    reviewed = {h.get("message") for h in holds}
+    reviewed = {seen_key(h) for h in holds}
     if round4:  # D-63: what the next import listed and the review had not seen
         await review_next_listed(run, reviewed, decision, tc_seq, "test copy")
     tc = await state()
@@ -436,29 +436,38 @@ class first_file_withholds:
 NEXT_REVIEW_ROUNDS = 2
 
 
+def seen_key(h: dict[str, Any]) -> tuple[Any, Any]:
+    """A hold as the admin saw it: its row and the withheld message of its group (a row of two groups is listed once
+    per group: RECON-60's S3)."""
+    return h.get("message"), (h.get("withheld_message") or {}).get("id")
+
+
 async def review_next_listed(run: Run, reviewed: set[Any], snap: hs.Snapshot, tc_seq: list[hs.Snapshot],
                              where: str) -> int:
-    """D-63 (fix round 4, step F4; round-4 arm): the review is complete when Held for review lists nothing the admin
-    has not looked at. An admin's keep can make a hold's conversation a group conversation (withheld_here), and the
-    documented next import then holds what links to it, an orphaned conversation whose inherited fork marker names it
-    by an uncertain link (O-D1; 13481, 13487): the export waits for those. The admin reviews what the next import listed
-    and has not seen (A3 checks its evidence first, as after Settle; the same scripted review: released only when the
-    ground truth calls it independent), then the next import again; at most NEXT_REVIEW_ROUNDS times. Holds reviewed
-    before are never reviewed again (a released row re-listed while its text waits, RECON-52/55, stays as it is).
-    Returns how many listed holds are still unseen (A5 then reports the export's refusal as before)."""
+    """D-63 (fix round 4, step F4; round-4 arm): the review is complete when Held for review lists nothing waiting.
+    An admin's keep can make a hold's conversation a group conversation (withheld_here), and the documented next
+    import then holds what links to it, an orphaned conversation whose inherited fork marker names it by an uncertain
+    link (O-D1; 13481, 13487): the export waits for those. A row of an uncertain conversation in two groups, released
+    for one, is held again for the other (RECON-60's S3; 13049), and a row whose hold the admin reviewed for one group
+    can come back pending for it after another group's hold of the same row was released (RECON-83; 13514): Held for
+    review lists it again and the export waits. The admin reviews every hold the next import lists (A3 checks its
+    evidence first, as after Settle; the same scripted review: released only when the ground truth calls it
+    independent), then the next import again; at most NEXT_REVIEW_ROUNDS times. `reviewed` (row, group) is what the
+    admin has seen (noted, never skipped). Returns how many holds are still listed (A5 then reports the export's
+    refusal as before)."""
     for n in range(NEXT_REVIEW_ROUNDS + 1):
-        new = [h for h in await run.api.holds() if h.get("message") not in reviewed]
+        new = await run.api.holds()
         if not new or n == NEXT_REVIEW_ROUNDS:
             if new:
-                run.notes.append("D-63: %s: %d hold(s) still listed and unseen after %d review rounds" % (
-                    where, len(new), n))
+                run.notes.append("D-63: %s: %d hold(s) still listed after %d review rounds" % (where, len(new), n))
             return len(new)
         st = await state()
-        run.notes.append("D-63: %s: the next import listed %d hold(s) the review had not seen (%s); reviewed" % (
-            where, len(new), ", ".join(sorted({",".join(h.get("relations") or []) for h in new}))))
+        again = sum(1 for h in new if seen_key(h) in reviewed)
+        run.notes.append("D-63: %s: the next import listed %d hold(s), %d of them reviewed before (%s); reviewed" % (
+            where, len(new), again, ", ".join(sorted({",".join(h.get("relations") or []) for h in new}))))
         o.check_evidence(run, "A3", new, st, snap, "%s, listed by the next import" % where)
         await o.scripted_review(run, new, st, "%s, listed by the next import" % where)
-        reviewed |= {h.get("message") for h in new}
+        reviewed |= {seen_key(h) for h in new}
         o.check_released_blank(run, "A1", await state(), "%s, after reviewing what the next import listed" % where)
         await run.import_(snap)
         tc_seq.append(snap)
@@ -515,7 +524,7 @@ async def two_files(run: Run, tmp: Any, decision: hs.Snapshot, tc_seq: list[hs.S
     o.check_released_blank(run, "A1", await state(), "test copy after the second review")
     await run.import_(d1b)
     tc_seq.append(d1b)
-    reviewed = set(reviewed or ()) | {h.get("message") for h in holds}
+    reviewed = set(reviewed or ()) | {seen_key(h) for h in holds}
     await review_next_listed(run, reviewed, d1b, tc_seq,
                              "test copy, second withhold")  # D-63
     tc = await state()
