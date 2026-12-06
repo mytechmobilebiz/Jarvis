@@ -1,0 +1,745 @@
+.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.              [100%]
+=================================== FAILURES ===================================
+_______ test_a_hermes_elision_of_w_is_a_carrier[verbatim_section:w4500] ________
+
+r = {'shape': 'verbatim_section', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blum... the compacted region, quoted verbatim. These are the user's actual words and override any paraphrase of them above.)"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=3912 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+_________ test_a_hermes_elision_of_w_is_a_carrier[task_snapshot:w4500] _________
+
+r = {'shape': 'task_snapshot', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blument...omitted here by Hermes's context compressor.⟫\nHistorical only; newer protected-tail messages after this summary win."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=1304 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+_________ test_a_hermes_elision_of_w_is_a_carrier[fallback_turn:w4500] _________
+
+r = {'shape': 'fallback_turn', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blument...zwei, das bleibt unter⟪HERMES-CONTEXT-COMPRESSION: 3,907 of 4,511 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=600 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w4500_0] ___________
+
+r = {'shape': 'clarify', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li...tten Blumentopf links⟪HERMES-CONTEXT-COMPRESSION: 4,435 of 4,539 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[elide_200:w4500] ___________
+
+r = {'shape': 'elide_200', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf ...es bitte niemandem. (2⟪HERMES-CONTEXT-COMPRESSION: 4,406 of 4,511 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+_________ test_a_hermes_elision_of_w_is_a_carrier[task_snapshot:w1600] _________
+
+r = {'shape': 'task_snapshot', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf e...omitted here by Hermes's context compressor.⟫\nHistorical only; newer protected-tail messages after this summary win."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=1304 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+_________ test_a_hermes_elision_of_w_is_a_carrier[fallback_turn:w1600] _________
+
+r = {'shape': 'fallback_turn', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf e...cht vorher und nicht p⟪HERMES-CONTEXT-COMPRESSION: 1,029 of 1,634 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=600 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w1600_0] ___________
+
+r = {'shape': 'clarify', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins zw... fünf fünf eins zwei,⟪HERMES-CONTEXT-COMPRESSION: 1,558 of 1,662 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[elide_200:w1600] ___________
+
+r = {'shape': 'elide_200', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins ...leibt unter uns. (2) J⟪HERMES-CONTEXT-COMPRESSION: 1,529 of 1,634 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+_________ test_a_hermes_elision_of_w_is_a_carrier[fallback_turn:w800] __________
+
+r = {'shape': 'fallback_turn', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekom...ch dem Gespräch am Freitag⟪HERMES-CONTEXT-COMPRESSION: 204 of 813 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=608 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+____________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w800] _____________
+
+r = {'shape': 'clarify', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen, n...rühjahr bekommen, nicht v⟪HERMES-CONTEXT-COMPRESSION: 733 of 841 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=80 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[elide_200:w800] ____________
+
+r = {'shape': 'elide_200', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen,...her und nicht per Mail. (2⟪HERMES-CONTEXT-COMPRESSION: 704 of 813 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+____________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w300] _____________
+
+r = {'shape': 'clarify', 'w': 'w300', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach dem...rt es erst nach dem Gespr⟪HERMES-CONTEXT-COMPRESSION: 326 of 434 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=80 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[elide_200:w300] ____________
+
+r = {'shape': 'elide_200', 'w': 'w300', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach d...h am Freitag. (2) Der Schl⟪HERMES-CONTEXT-COMPRESSION: 297 of 406 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w1600_1] ___________
+
+r = {'shape': 'clarify', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins zw... fünf fünf eins zwei,⟪HERMES-CONTEXT-COMPRESSION: 1,558 of 1,662 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+____________ test_a_hermes_elision_of_w_is_a_carrier[summary:w4500] ____________
+
+r = {'shape': 'summary', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li... with: session_search(query='<keywords>', session_id='p') — do not guess at lost specifics when you can look them up."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=3912 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+___________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w4500_1] ___________
+
+r = {'shape': 'clarify', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li...tten Blumentopf links⟪HERMES-CONTEXT-COMPRESSION: 4,435 of 4,539 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+____________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w2500] ____________
+
+r = {'shape': 'clarify', 'w': 'w2500', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen, ...rühjahr bekommen, nic⟪HERMES-CONTEXT-COMPRESSION: 2,488 of 2,592 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+____________ test_a_hermes_elision_of_w_is_a_carrier[clarify:w1000] ____________
+
+r = {'shape': 'clarify', 'w': 'w1000', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach de...ährt es erst nach dem G⟪HERMES-CONTEXT-COMPRESSION: 938 of 1,042 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_a_carrier(r):
+        got = I.carrier_relations(clean(r["line"]), clean(r["text"]))
+>       assert got & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(got))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:59: AssertionError
+_ test_a_hermes_elision_of_w_is_never_none_in_a_group[verbatim_section:w4500] __
+
+r = {'shape': 'verbatim_section', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blum... the compacted region, quoted verbatim. These are the user's actual words and override any paraphrase of them above.)"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=3912 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+___ test_a_hermes_elision_of_w_is_never_none_in_a_group[task_snapshot:w4500] ___
+
+r = {'shape': 'task_snapshot', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blument...omitted here by Hermes's context compressor.⟫\nHistorical only; newer protected-tail messages after this summary win."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=1304 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+___ test_a_hermes_elision_of_w_is_never_none_in_a_group[fallback_turn:w4500] ___
+
+r = {'shape': 'fallback_turn', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blument...zwei, das bleibt unter⟪HERMES-CONTEXT-COMPRESSION: 3,907 of 4,511 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=600 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w4500_0] _____
+
+r = {'shape': 'clarify', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li...tten Blumentopf links⟪HERMES-CONTEXT-COMPRESSION: 4,435 of 4,539 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=72 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w4500] _____
+
+r = {'shape': 'elide_200', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf ...es bitte niemandem. (2⟪HERMES-CONTEXT-COMPRESSION: 4,406 of 4,511 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=104 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+___ test_a_hermes_elision_of_w_is_never_none_in_a_group[task_snapshot:w1600] ___
+
+r = {'shape': 'task_snapshot', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf e...omitted here by Hermes's context compressor.⟫\nHistorical only; newer protected-tail messages after this summary win."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=1304 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+___ test_a_hermes_elision_of_w_is_never_none_in_a_group[fallback_turn:w1600] ___
+
+r = {'shape': 'fallback_turn', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf e...cht vorher und nicht p⟪HERMES-CONTEXT-COMPRESSION: 1,029 of 1,634 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=600 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w1600_0] _____
+
+r = {'shape': 'clarify', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins zw... fünf fünf eins zwei,⟪HERMES-CONTEXT-COMPRESSION: 1,558 of 1,662 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=72 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w1600] _____
+
+r = {'shape': 'elide_200', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins ...leibt unter uns. (2) J⟪HERMES-CONTEXT-COMPRESSION: 1,529 of 1,634 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=104 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+___ test_a_hermes_elision_of_w_is_never_none_in_a_group[fallback_turn:w800] ____
+
+r = {'shape': 'fallback_turn', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekom...ch dem Gespräch am Freitag⟪HERMES-CONTEXT-COMPRESSION: 204 of 813 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=608 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+______ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w800] _______
+
+r = {'shape': 'clarify', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen, n...rühjahr bekommen, nicht v⟪HERMES-CONTEXT-COMPRESSION: 733 of 841 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=80 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w800] ______
+
+r = {'shape': 'elide_200', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen,...her und nicht per Mail. (2⟪HERMES-CONTEXT-COMPRESSION: 704 of 813 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=104 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+______ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w300] _______
+
+r = {'shape': 'clarify', 'w': 'w300', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach dem...rt es erst nach dem Gespr⟪HERMES-CONTEXT-COMPRESSION: 326 of 434 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=80 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w300] ______
+
+r = {'shape': 'elide_200', 'w': 'w300', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach d...h am Freitag. (2) Der Schl⟪HERMES-CONTEXT-COMPRESSION: 297 of 406 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=104 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w1600_1] _____
+
+r = {'shape': 'clarify', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins zw... fünf fünf eins zwei,⟪HERMES-CONTEXT-COMPRESSION: 1,558 of 1,662 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=72 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+______ test_a_hermes_elision_of_w_is_never_none_in_a_group[summary:w4500] ______
+
+r = {'shape': 'summary', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li... with: session_search(query='<keywords>', session_id='p') — do not guess at lost specifics when you can look them up."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=3912 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+_____ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w4500_1] _____
+
+r = {'shape': 'clarify', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li...tten Blumentopf links⟪HERMES-CONTEXT-COMPRESSION: 4,435 of 4,539 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=72 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+______ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w2500] ______
+
+r = {'shape': 'clarify', 'w': 'w2500', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen, ...rühjahr bekommen, nic⟪HERMES-CONTEXT-COMPRESSION: 2,488 of 2,592 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=72 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+______ test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w1000] ______
+
+r = {'shape': 'clarify', 'w': 'w1000', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach de...ährt es erst nach dem G⟪HERMES-CONTEXT-COMPRESSION: 938 of 1,042 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_a_hermes_elision_of_w_is_never_none_in_a_group(r):
+        got = I.group_relations(clean(r["line"]), clean(r["text"]), all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), got)
+E       AssertionError: head shown=72 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_elide_unit.py:65: AssertionError
+____ test_the_oracle_demands_a_hermes_elision_of_w[verbatim_section:w4500] _____
+
+r = {'shape': 'verbatim_section', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blum... the compacted region, quoted verbatim. These are the user's actual words and override any paraphrase of them above.)"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=3912 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+______ test_the_oracle_demands_a_hermes_elision_of_w[task_snapshot:w4500] ______
+
+r = {'shape': 'task_snapshot', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blument...omitted here by Hermes's context compressor.⟫\nHistorical only; newer protected-tail messages after this summary win."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=1304 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+______ test_the_oracle_demands_a_hermes_elision_of_w[fallback_turn:w4500] ______
+
+r = {'shape': 'fallback_turn', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blument...zwei, das bleibt unter⟪HERMES-CONTEXT-COMPRESSION: 3,907 of 4,511 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=600 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w4500_0] ________
+
+r = {'shape': 'clarify', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li...tten Blumentopf links⟪HERMES-CONTEXT-COMPRESSION: 4,435 of 4,539 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w4500] ________
+
+r = {'shape': 'elide_200', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf ...es bitte niemandem. (2⟪HERMES-CONTEXT-COMPRESSION: 4,406 of 4,511 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+______ test_the_oracle_demands_a_hermes_elision_of_w[task_snapshot:w1600] ______
+
+r = {'shape': 'task_snapshot', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf e...omitted here by Hermes's context compressor.⟫\nHistorical only; newer protected-tail messages after this summary win."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=1304 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+______ test_the_oracle_demands_a_hermes_elision_of_w[fallback_turn:w1600] ______
+
+r = {'shape': 'fallback_turn', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf e...cht vorher und nicht p⟪HERMES-CONTEXT-COMPRESSION: 1,029 of 1,634 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=600 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w1600_0] ________
+
+r = {'shape': 'clarify', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins zw... fünf fünf eins zwei,⟪HERMES-CONTEXT-COMPRESSION: 1,558 of 1,662 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w1600] ________
+
+r = {'shape': 'elide_200', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins ...leibt unter uns. (2) J⟪HERMES-CONTEXT-COMPRESSION: 1,529 of 1,634 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+______ test_the_oracle_demands_a_hermes_elision_of_w[fallback_turn:w800] _______
+
+r = {'shape': 'fallback_turn', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekom...ch dem Gespräch am Freitag⟪HERMES-CONTEXT-COMPRESSION: 204 of 813 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=608 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+_________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w800] __________
+
+r = {'shape': 'clarify', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen, n...rühjahr bekommen, nicht v⟪HERMES-CONTEXT-COMPRESSION: 733 of 841 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=80 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w800] _________
+
+r = {'shape': 'elide_200', 'w': 'w800', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen,...her und nicht per Mail. (2⟪HERMES-CONTEXT-COMPRESSION: 704 of 813 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+_________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w300] __________
+
+r = {'shape': 'clarify', 'w': 'w300', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach dem...rt es erst nach dem Gespr⟪HERMES-CONTEXT-COMPRESSION: 326 of 434 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=80 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w300] _________
+
+r = {'shape': 'elide_200', 'w': 'w300', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach d...h am Freitag. (2) Der Schl⟪HERMES-CONTEXT-COMPRESSION: 297 of 406 chars omitted here by Hermes's context compressor.⟫"}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=104 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w1600_1] ________
+
+r = {'shape': 'clarify', 'w': 'w1600', 'text': '(1) Die Kombination für den Tresor im Keller lautet Möwe fünf fünf eins zw... fünf fünf eins zwei,⟪HERMES-CONTEXT-COMPRESSION: 1,558 of 1,662 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+_________ test_the_oracle_demands_a_hermes_elision_of_w[summary:w4500] _________
+
+r = {'shape': 'summary', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li... with: session_search(query='<keywords>', session_id='p') — do not guess at lost specifics when you can look them up."}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=3912 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w4500_1] ________
+
+r = {'shape': 'clarify', 'w': 'w4500', 'text': '(1) Der Schlüssel für das Gartenhaus liegt unter dem dritten Blumentopf li...tten Blumentopf links⟪HERMES-CONTEXT-COMPRESSION: 4,435 of 4,539 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+_________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w2500] _________
+
+r = {'shape': 'clarify', 'w': 'w2500', 'text': '(1) Jürgen soll die Unterlagen für die Prüfung erst im Frühjahr bekommen, ...rühjahr bekommen, nic⟪HERMES-CONTEXT-COMPRESSION: 2,488 of 2,592 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+_________ test_the_oracle_demands_a_hermes_elision_of_w[clarify:w1000] _________
+
+r = {'shape': 'clarify', 'w': 'w1000', 'text': '(1) Björn weiß nichts von der Kündigung, und Sören erfährt es erst nach de...ährt es erst nach dem G⟪HERMES-CONTEXT-COMPRESSION: 938 of 1,042 chars omitted here by Hermes\'s context compressor.⟫'}
+
+    @pytest.mark.parametrize("r", ELIDED, ids=ids(ELIDED))
+    def test_the_oracle_demands_a_hermes_elision_of_w(r):
+        dem, _ = o.relations_c([clean(r["line"])], clean(r["text"]), group=False, carrier=True)
+>       assert dem & HOLDING, "head shown=%d -> %s" % (head_shown(r["line"], r["text"]), sorted(dem))
+E       AssertionError: head shown=72 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/skr4dc/test_skr4dc_elide_unit.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[verbatim_section:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[task_snapshot:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[fallback_turn:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w4500_0]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[elide_200:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[task_snapshot:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[fallback_turn:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w1600_0]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[elide_200:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[fallback_turn:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[elide_200:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w300]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[elide_200:w300]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w1600_1]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[summary:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w4500_1]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w2500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_a_carrier[clarify:w1000]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[verbatim_section:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[task_snapshot:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[fallback_turn:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w4500_0]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[task_snapshot:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[fallback_turn:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w1600_0]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[fallback_turn:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w300]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[elide_200:w300]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w1600_1]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[summary:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w4500_1]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w2500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_a_hermes_elision_of_w_is_never_none_in_a_group[clarify:w1000]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[verbatim_section:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[task_snapshot:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[fallback_turn:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w4500_0]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[task_snapshot:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[fallback_turn:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w1600_0]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w1600]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[fallback_turn:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w800]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w300]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[elide_200:w300]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w1600_1]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[summary:w4500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w4500_1]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w2500]
+FAILED tests/skr4dc/test_skr4dc_elide_unit.py::test_the_oracle_demands_a_hermes_elision_of_w[clarify:w1000]
+57 failed, 2 passed in 0.66s

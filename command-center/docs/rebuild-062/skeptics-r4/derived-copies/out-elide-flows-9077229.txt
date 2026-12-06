@@ -1,0 +1,83 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_skr4dc_a_groups_handoff_showing_ws_beginning_through_hermes_elision_never_says_none _
+
+client = <httpx.AsyncClient object at 0x7fdca3e56ba0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3598/test_skr4dc_a_groups_handoff_s0')
+
+    async def test_skr4dc_a_groups_handoff_showing_ws_beginning_through_hermes_elision_never_says_none(client, tmp_path):
+        fx = bj.mini(tmp_path / "fx")
+        p, p2, o, o2 = build(fx["db"])
+        await run(fx)
+        await withhold(client, (await message_of("ep", p[0]))[0].id)
+        m = (await message_of("ep2", p2[0]))[-1]
+        h = (await holds(client))[m.id]
+        assert h["rule"] == identity.GROUP_HOLD
+>       assert h["relations"] != [identity.NO_RELATION], (h["relations"], "W's folded characters in the row:", 3912)
+E       AssertionError: (['none'], "W's folded characters in the row:", 3912)
+E       assert ['none'] != ['none']
+
+tests/integration/test_skr4dc_elide_flows.py:62: AssertionError
+_ test_skr4dc_a_handoff_outside_every_group_showing_ws_beginning_through_hermes_elision_is_held _
+
+client = <httpx.AsyncClient object at 0x7fdca3b98410>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3598/test_skr4dc_a_handoff_outside_0')
+
+    async def test_skr4dc_a_handoff_outside_every_group_showing_ws_beginning_through_hermes_elision_is_held(
+            client, tmp_path):
+        fx = bj.mini(tmp_path / "fx")
+        p, p2, o, o2 = build(fx["db"])
+        seen = {}
+        await run(fx)
+        assert await state("eo2", o2[0]) == "readable"
+        await withhold(client, (await message_of("ep", p[0]))[0].id)
+        assert await state("eo", o[0]) == "held"  # O's pasted copy: a carrier (identical)
+        seen["withhold"] = "%s:%d" % (await state("eo2", o2[0]), await shown("eo2", o2[0]))
+        await bj.settle(fx)
+        seen["settle"] = "%s:%d" % (await state("eo2", o2[0]), await shown("eo2", o2[0]))
+        await run(fx)
+        seen["later import"] = "%s:%d" % (await state("eo2", o2[0]), await shown("eo2", o2[0]))
+        out = tmp_path / "decisions.json"
+        try:
+            await imp.decisions_export(str(out))
+        except Exception as exc:  # noqa: BLE001
+            seen["export"] = "waits: %s" % str(exc)[:80]
+        else:
+            await _fresh_production()
+            live = await run(fx)
+            await imp.decisions_apply(str(out), live["run_id"], actor=ADMIN[0], apply=True)
+            seen["live applied"] = "%s:%d" % (await state("eo2", o2[0]), await shown("eo2", o2[0]))
+            await run(fx)
+            seen["live"] = "%s:%d" % (await state("eo2", o2[0]), await shown("eo2", o2[0]))
+>       assert not [k for k, v in seen.items() if v.startswith("readable")], seen
+E       AssertionError: {'withhold': 'readable:3912', 'settle': 'readable:3912', 'later import': 'held:0', 'live applied': 'held:0', ...}
+E       assert not ['withhold', 'settle']
+
+tests/integration/test_skr4dc_elide_flows.py:91: AssertionError
+_ test_skr4dc_the_same_handoff_outside_every_group_stays_readable_while_the_carrier_hold_waits_for_review _
+
+client = <httpx.AsyncClient object at 0x7fdca2a6b110>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3598/test_skr4dc_the_same_handoff_o0')
+
+    async def test_skr4dc_the_same_handoff_outside_every_group_stays_readable_while_the_carrier_hold_waits_for_review(
+            client, tmp_path):
+        """The same shape without Settle's keep: the admin has not yet reviewed O's carrier hold; later imports come in."""
+        fx = bj.mini(tmp_path / "fx")
+        p, p2, o, o2 = build(fx["db"])
+        await run(fx)
+        await withhold(client, (await message_of("ep", p[0]))[0].id)
+        seen = {}
+        for k in ("withhold", "later import 1", "later import 2"):
+            if k != "withhold":
+                await run(fx)
+            seen[k] = "%s:%d" % (await state("eo2", o2[0]), await shown("eo2", o2[0]))
+>       assert not [k for k, v in seen.items() if v.startswith("readable")], seen
+E       AssertionError: {'withhold': 'readable:3912', 'later import 1': 'readable:3912', 'later import 2': 'readable:3912'}
+E       assert not ['withhold', 'later import 1', 'later import 2']
+
+tests/integration/test_skr4dc_elide_flows.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4dc_elide_flows.py::test_skr4dc_a_groups_handoff_showing_ws_beginning_through_hermes_elision_never_says_none
+FAILED tests/integration/test_skr4dc_elide_flows.py::test_skr4dc_a_handoff_outside_every_group_showing_ws_beginning_through_hermes_elision_is_held
+FAILED tests/integration/test_skr4dc_elide_flows.py::test_skr4dc_the_same_handoff_outside_every_group_stays_readable_while_the_carrier_hold_waits_for_review
+3 failed in 6.32s

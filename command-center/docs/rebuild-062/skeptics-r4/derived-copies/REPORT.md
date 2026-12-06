@@ -29,3 +29,27 @@ Own databases: skr4dc, skr4dc_cr, skr4dc2, skr4dc2_cr (dropped at the end).
   36 (vision50 vi) folded characters at the withhold, after Settle, after a later import and on live. Controls (a cut
   between two characters; NFC W) are held as carriers with 'cut'. F-R2: identical (out-flows-9077229.txt,
   "6 failed, 3 passed in 15.79s", same readable counts).
+
+## F-B (HIGH outside groups; MEDIUM in a group; new): Hermes's elision marker hides W's head
+- Hermes cuts every model-visible text through agent/compression_marker.elide(): head +
+  '⟪HERMES-CONTEXT-COMPRESSION: N of M chars omitted here by Hermes's context compressor.⟫'. Not a cut mark for the
+  product (identity._CUT_MARK) nor the oracle (oracle._CUT_MARK); no handling of '⟪' anywhere in app/brain or
+  tests/property. Callers: the compaction handoff's verbatim user section (4,000 per message), the historical task
+  snapshot (repr elided at 1,400), the static fallback turns (700), the clarify summary (199).
+- Unit: test_skr4dc_elide_unit.py: a88ade7 "57 failed, 2 passed in 0.68s" (19 elided copies showing 72 to 3,912
+  folded characters of W: product carrier {}, product group ('none',), oracle {}); F-R2 identical (57 failed).
+- Flows: test_skr4dc_elide_flows.py: a88ade7 "3 failed in 6.84s":
+  (1) group: P2's handoff (3,912 characters of W) held with evidence ['none'] (summary form: typed word needed);
+  (2) outside: the same note pasted into O (held, identical) and O compacted: O2's handoff READABLE with 3,912
+  characters of W at the withhold and after Settle; held after the next import once Settle kept O's carrier;
+  (3) without Settle's keep: readable at the withhold and after two later imports.
+  F-R2 identical ("3 failed in 6.32s", same dicts).
+
+## F-C (HIGH outside groups; MEDIUM in a group; new): Hermes's own redaction inside a copy of W
+- The Command Center compares cleaned texts ('[REDACTED:<kind>]'); Hermes masks credential spans its own way before
+  it writes a copy ('ghp_ab...6789' in terminal output, 'OPENAI_API_KEY=***' / 'PASSWORD=***' in the compaction
+  handoff). The copy differs from cleaned W in that span: nothing relates; every other word of W is readable.
+- Flows: test_skr4dc_redact_flows.py: a88ade7 "4 failed in 5.59s": an unrelated conversation's `cat notes.txt`
+  terminal row (Hermes's redact_terminal_output of W) READABLE at the withhold and after a later import, showing
+  every word of W but the token; the group handoff of W (env_key, pw_assign, gh_token) held with evidence ['none'].
+  F-R2 identical ("4 failed in 5.96s").

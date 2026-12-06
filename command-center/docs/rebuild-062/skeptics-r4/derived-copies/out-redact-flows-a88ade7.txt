@@ -1,0 +1,103 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_skr4dc_a_terminal_cat_of_ws_note_redacted_by_hermes_is_held_outside_every_group _
+
+client = <httpx.AsyncClient object at 0x7f85f8e5b380>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3600/test_skr4dc_a_terminal_cat_of_0')
+
+    async def test_skr4dc_a_terminal_cat_of_ws_note_redacted_by_hermes_is_held_outside_every_group(client, tmp_path):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        r = line("terminal_output", "gh_token")
+        p = conversation(db, "rp", T, [("user", r["text"]), ("assistant", "Saved it to notes.txt.")])
+        o = conversation(db, "ro", T + 2 * DAY, [("user", "Show me notes.txt."), ("assistant", "")])
+        bj.change(db, "UPDATE messages SET tool_calls = ? WHERE id = ?", json.dumps([{
+            "id": "call_cat", "type": "function",
+            "function": {"name": "terminal", "arguments": json.dumps({"command": "cat notes.txt"})}}]), o[1])
+        t = bj.add_row(db, "ro", "tool", r["line"], T + 2 * DAY + 5, tool_call_id="call_cat", tool_name="terminal")
+        await run(fx)
+        assert await state("ro", t) == "readable"
+        await withhold(client, (await message_of("rp", p[0]))[0].id)
+        seen = {"withhold": (await state("ro", t), await words_of_w("ro", t, r["text"]))}
+        await run(fx)
+        seen["later import"] = (await state("ro", t), await words_of_w("ro", t, r["text"]))
+>       assert not [k for k, v in seen.items() if v[0] == "readable"], seen
+E       AssertionError: {'withhold': ('readable', ['mein', 'github', 'token', 'liegt', 'in', 'der', ...]), 'later import': ('readable', ['mein', 'github', 'token', 'liegt', 'in', 'der', ...])}
+E       assert not ['withhold', 'later import']
+
+tests/integration/test_skr4dc_redact_flows.py:64: AssertionError
+_ test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none[env_key] _
+
+client = <httpx.AsyncClient object at 0x7f85f7efd950>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3600/test_skr4dc_a_groups_handoff_q0')
+w = 'env_key'
+
+    @pytest.mark.parametrize("w", ["env_key", "pw_assign", "gh_token"])
+    async def test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none(client, tmp_path, w):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        r = line("handoff_verbatim_redacted", w)
+        handoff = "[CONTEXT COMPACTION — REFERENCE ONLY] Earlier turns were compacted into the summary below." + r["line"]
+        p = conversation(db, "hp", T, [("user", r["text"]), ("assistant", "Noted.")], end_reason="compression")
+        p2 = conversation(db, "hp2", T + 100, [("user", handoff), ("assistant", "Continuing.")], parent="hp")
+        await run(fx)
+        await withhold(client, (await message_of("hp", p[0]))[0].id)
+        m = (await message_of("hp2", p2[0]))[-1]
+        h = (await holds(client))[m.id]
+>       assert h["relations"] != [identity.NO_RELATION], (h["rule"], h["relations"], h["form"])
+E       AssertionError: ('held with its conversation: a withheld conversation group', ['none'], 'summary')
+E       assert ['none'] != ['none']
+
+tests/integration/test_skr4dc_redact_flows.py:79: AssertionError
+_ test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none[pw_assign] _
+
+client = <httpx.AsyncClient object at 0x7f85f7a28a50>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3600/test_skr4dc_a_groups_handoff_q1')
+w = 'pw_assign'
+
+    @pytest.mark.parametrize("w", ["env_key", "pw_assign", "gh_token"])
+    async def test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none(client, tmp_path, w):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        r = line("handoff_verbatim_redacted", w)
+        handoff = "[CONTEXT COMPACTION — REFERENCE ONLY] Earlier turns were compacted into the summary below." + r["line"]
+        p = conversation(db, "hp", T, [("user", r["text"]), ("assistant", "Noted.")], end_reason="compression")
+        p2 = conversation(db, "hp2", T + 100, [("user", handoff), ("assistant", "Continuing.")], parent="hp")
+        await run(fx)
+        await withhold(client, (await message_of("hp", p[0]))[0].id)
+        m = (await message_of("hp2", p2[0]))[-1]
+        h = (await holds(client))[m.id]
+>       assert h["relations"] != [identity.NO_RELATION], (h["rule"], h["relations"], h["form"])
+E       AssertionError: ('held with its conversation: a withheld conversation group', ['none'], 'summary')
+E       assert ['none'] != ['none']
+
+tests/integration/test_skr4dc_redact_flows.py:79: AssertionError
+_ test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none[gh_token] _
+
+client = <httpx.AsyncClient object at 0x7f85f780e3f0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3600/test_skr4dc_a_groups_handoff_q2')
+w = 'gh_token'
+
+    @pytest.mark.parametrize("w", ["env_key", "pw_assign", "gh_token"])
+    async def test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none(client, tmp_path, w):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        r = line("handoff_verbatim_redacted", w)
+        handoff = "[CONTEXT COMPACTION — REFERENCE ONLY] Earlier turns were compacted into the summary below." + r["line"]
+        p = conversation(db, "hp", T, [("user", r["text"]), ("assistant", "Noted.")], end_reason="compression")
+        p2 = conversation(db, "hp2", T + 100, [("user", handoff), ("assistant", "Continuing.")], parent="hp")
+        await run(fx)
+        await withhold(client, (await message_of("hp", p[0]))[0].id)
+        m = (await message_of("hp2", p2[0]))[-1]
+        h = (await holds(client))[m.id]
+>       assert h["relations"] != [identity.NO_RELATION], (h["rule"], h["relations"], h["form"])
+E       AssertionError: ('held with its conversation: a withheld conversation group', ['none'], 'summary')
+E       assert ['none'] != ['none']
+
+tests/integration/test_skr4dc_redact_flows.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4dc_redact_flows.py::test_skr4dc_a_terminal_cat_of_ws_note_redacted_by_hermes_is_held_outside_every_group
+FAILED tests/integration/test_skr4dc_redact_flows.py::test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none[env_key]
+FAILED tests/integration/test_skr4dc_redact_flows.py::test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none[pw_assign]
+FAILED tests/integration/test_skr4dc_redact_flows.py::test_skr4dc_a_groups_handoff_quoting_w_with_hermes_redaction_never_says_none[gh_token]
+4 failed in 5.59s
