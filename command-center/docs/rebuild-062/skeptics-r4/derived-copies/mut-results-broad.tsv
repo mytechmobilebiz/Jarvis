@@ -1,2 +1,11 @@
 # broad run: the 13 default files + SKR4_EXTRA=tests/unit tests/integration/test_brain_carrier_commit_f4_062.py tests/integration/test_brain_carriers_r2_062.py tests/integration/test_brain_derived3_062.py tests/integration/test_brain_derived_f3_062.py tests/integration/test_brain_mutation_closure_c1_062.py tests/integration/test_brain_mutation_closure_c_062.py tests/integration/test_brain_mutation_closure_r2_062.py tests/integration/test_brain_mutation_closure_s5_062.py tests/integration/test_brain_read_cut_f4_062.py --deselect tests/unit/test_brain_ops.py::test_the_package_ships_the_operations_files_and_not_the_sandbox_check --deselect tests/unit/test_release_version.py::test_the_built_package_carries_this_builds_timestamp_on_every_file
 # baseline a88ade7 unmutated (same set without --deselect): 2 failed, 872 passed, 18 skipped, 1 xfailed in 95.39s; the 2 failures are packaging tests (test_brain_ops sandbox-check packaging, test_release_version build timestamp), unrelated to identity.py, deselected
+fold_i_dot_above_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 156.04s (0:02:36)	-
+fold_first_translate_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 150.09s (0:02:30)	-
+unescape_surrogate_pair_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 173.98s (0:02:53)	-
+literal_window_off	CAUGHT	1 failed, 908 passed, 18 skipped, 2 deselected in 145.19s (0:02:25)	FAILED tests/integration/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_of_ws_beginning_is_held_outside_every_group[apostrophe]
+parse_fail_rest_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 192.69s (0:03:12)	-
+lead_prefix_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 183.73s (0:03:03)	-
+masked_unwrap_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 186.41s (0:03:06)	-
+reply_quote_reading_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 170.45s (0:02:50)	-
+span_cut_width_off	SURVIVED	936 passed, 18 skipped, 2 deselected, 1 xfailed in 166.59s (0:02:46)	-

@@ -88,3 +88,38 @@ Own databases: skr4dc, skr4dc_cr, skr4dc2, skr4dc2_cr (dropped at the end).
   superset (the shape is the part of round-3 F1 that the F3 fix left open).
 - Not re-reported: the snippet that starts inside W (an end piece; RECON-74 'kept as it was, pending N3/R5b') and the
   LIKE route's 120-character middle windows (none for W and control alike).
+
+## Mutants of app/brain/identity.py (a88ade7)
+Command (from any directory; own databases; the copy verified with sha256sum -c against freeze-FR3-MANIFEST.sha256
+before and after, RESTORED_OK):
+  eval "$(bash command-center/docs/rebuild-062/env.sh)"; export HERMES_SRC REQUIRE_HERMES_SRC=1
+  TEST_DATABASE_URL=postgresql+asyncpg://cc:cc@127.0.0.1:55432/<own db> TEST_CREDIT_REPAIR_DATABASE_URL=...<own db>_cr
+  $PY skr4dc_mut.py <a88ade7 copy>/command-center/backend mut-results.tsv [names]          (13 derived-copy files)
+  SKR4_EXTRA="tests/unit <9 derived integration files> --deselect <2 packaging tests>" ... mut-results-broad.tsv
+Baseline: 13 files "202 passed in 61.12s"; broad set "936 passed, 18 skipped, 2 deselected, 1 xfailed" (unmutated, the
+same set without --deselect: "2 failed, 872 passed, 18 skipped, 1 xfailed in 95.39s"; the 2 are packaging tests).
+
+| mutant | 13 files | broad | leak text (skr4dc_mut_demo.py / skr4dc_mut_demo2.py, out-mut-demo*.txt) |
+|---|---|---|---|
+| fold_tail_translate_off | SURVIVED | - | equivalent (NFKC never yields a default-ignorable that the first pass left) |
+| fold_i_dot_above_off | SURVIVED | SURVIVED | str.lower() copy of a Turkish W: product contains, mutant [] |
+| fold_first_translate_off | SURVIVED | SURVIVED | soft hyphen inside an NFD sequence: product contains, mutant [] |
+| unescape_surrogate_pair_off | SURVIVED | SURVIVED | ensure_ascii preview with an emoji, cut: product cut, mutant [] |
+| literal_window_off | SURVIVED | CAUGHT (test_brain_derived_f3_062 integration) | - |
+| parse_fail_rest_off | SURVIVED | SURVIVED | no text found where the product relates and the mutant does not (F-E's stored-cut JSON: both []) |
+| lead_prefix_off | SURVIVED | SURVIVED | none found; likely equivalent (a lead-only reading is the prune window, which is cut_end at 40: the cut-point route gives the same cut) |
+| masked_unwrap_off | SURVIVED | SURVIVED | snippet of a W with its own lone '<<<' (here-string): product cut, mutant [] |
+| reply_quote_reading_off | SURVIVED | SURVIVED | JSON copy of a reply quoting W's first 60 chars (group): product part_of, mutant none |
+| span_cut_width_off | SURVIVED | SURVIVED | vision_analyze question (wrapper + W) cut at 50: product cut, mutant [] |
+| fold_dotless_i_off, json_window_off, quote_block_off, prune_window_off, masked_frag_off, quick_snapshot_off, quick_quote_shape_off, short_w_family_off, tail_gram_gate_strict, capped_not_checked_off | CAUGHT | - | - |
+
+## Checked and held (no leak found in these shapes; not a claim of absence)
+- NFC / plain code-point cuts of Hermes's summaries (controls of F-A), Turkish copies (product's fold), multi-line W.
+- URL credentials (Hermes '***:***@' and the Command Center's clean give the same text), terminal redaction leaving
+  env_key / pw_assign whole.
+- session_search reads of compaction summaries (held through the 2,000 '…' cut), titles (derive_title cuts at a word
+  boundary; the title path compares raw text), the FTS snippet of a W whose own marks are FTS-shaped ('>>>WICHTIG<<<':
+  identical / cut), the LIKE window of W's beginning (cut).
+- Stored cut with W wholly before the cut (F-E control); a URL W with a path (F-D control).
+
+## Verdict: REFUTED (HIGH: F-A, F-B outside groups, F-C outside groups, F-E, F-F outside groups; MEDIUM: F-D and the group 'none' evidence of F-B, F-C, F-F). Own databases skr4dc, skr4dc_cr, skr4dc2, skr4dc2_cr dropped.

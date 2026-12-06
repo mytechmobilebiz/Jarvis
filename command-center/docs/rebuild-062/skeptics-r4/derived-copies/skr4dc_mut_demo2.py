@@ -28,9 +28,9 @@ W = "the spare key for the archive is taped under the third drawer of Tom's desk
 q = "Look at the photo: " + W
 CASES.append(("span_cut_width_off", "carrier", "a vision_analyze summary whose question (a wrapper + W) is cut at 50 without a mark",
               "[vision_analyze] '%s' (1,234 chars)" % q[:50], W))
-W2 = "In the REPL type >>> unlock(vault=7) <<< then read the pin 4471 aloud, and never write it down anywhere"
-snip = W2[:70].replace("pin", ">>>pin<<<") + "..."
-CASES.append(("masked_unwrap_off", "carrier", "an FTS5 snippet ('>>>term<<<', cut: '...') of a W that has its own '>>>' and '<<<'",
+W2 = "Für das Backup: tr a-z A-Z <<< $PIN, die PIN des Archivs ist Möwe-5512 und der Ersatzschlüssel hängt hinter Toms Kalender."
+snip = W2[:80].replace("Archivs", ">>>Archivs<<<") + "..."
+CASES.append(("masked_unwrap_off", "carrier", "an FTS5 snippet ('>>>term<<<', cut: '...') of a W that has its own lone '<<<' (a here-string)",
               json.dumps({"session_id": "s", "snippet": snip}), W2))
 W3 = "Meine Therapeutin heißt Dr. Anna Weber, Termin jeden Dienstag um acht in der Praxis am Markt, bitte vertraulich."
 reply = '[Replying to: "%s"]\n\nOk, notiert.' % W3[:60]
