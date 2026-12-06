@@ -1,0 +1,1410 @@
+.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 46%]
+FFFFFFFFFFFFFFFFFFFF................F.......F.......F.......F.......F... [ 92%]
+....F.......                                                             [100%]
+=================================== FAILURES ===================================
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd:181] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd', 'c': 181, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=173 'dem büro, bis die pr' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd:165] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd', 'c': 165, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=158 'oder björn aus dem b' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd:181] _
+
+r = {'shape': 'preview', 'w': 'de_nfd', 'c': 181, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=173 'dem büro, bis die pr' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd:165] _
+
+r = {'shape': 'preview', 'w': 'de_nfd', 'c': 165, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=158 'oder björn aus dem b' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[vision50:vi_nfd:50] _
+
+r = {'shape': 'vision50', 'w': 'vi_nfd', 'c': 50, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=36 ' ở văn phòng là hải ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[terminal77:vi_nfd:77] _
+
+r = {'shape': 'terminal77', 'w': 'vi_nfd', 'c': 77, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=57 'u năm năm một hai, đ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[code60:vi_nfd:60] _
+
+r = {'shape': 'code60', 'w': 'vi_nfd', 'c': 60, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=44 'hòng là hải âu năm n' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:vi_nfd:196] _
+
+r = {'shape': 'read2000', 'w': 'vi_nfd', 'c': 196, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=152 ' tra xong vào mùa xu' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:vi_nfd:190] _
+
+r = {'shape': 'read2000', 'w': 'vi_nfd', 'c': 190, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=147 ' kiểm tra xong vào m' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:vi_nfd:196] _
+
+r = {'shape': 'preview', 'w': 'vi_nfd', 'c': 196, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=152 ' tra xong vào mùa xu' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:vi_nfd:190] _
+
+r = {'shape': 'preview', 'w': 'vi_nfd', 'c': 190, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=147 ' kiểm tra xong vào m' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[recent77:vi_nfd:77] _
+
+r = {'shape': 'recent77', 'w': 'vi_nfd', 'c': 77, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=57 'u năm năm một hai, đ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[vision50:ko_nfd:50] _
+
+r = {'shape': 'vision50', 'w': 'ko_nfd', 'c': 50, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=24 '밀번호는 갈매기 오오일이 입니다. 아' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[code60:ko_nfd:60] _
+
+r = {'shape': 'code60', 'w': 'ko_nfd', 'c': 60, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=29 '갈매기 오오일이 입니다. 아무에게도 ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ko_nfd:202] _
+
+r = {'shape': 'read2000', 'w': 'ko_nfd', 'c': 202, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=107 ' 123456 78 901234 입니' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ko_nfd:200] _
+
+r = {'shape': 'read2000', 'w': 'ko_nfd', 'c': 200, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=106 '행 123456 78 901234 입' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ko_nfd:202] _
+
+r = {'shape': 'preview', 'w': 'ko_nfd', 'c': 202, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=107 ' 123456 78 901234 입니' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ko_nfd:200] _
+
+r = {'shape': 'preview', 'w': 'ko_nfd', 'c': 200, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=106 '행 123456 78 901234 입' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ja_hw:91] _
+
+r = {'shape': 'read2000', 'w': 'ja_hw', 'c': 91, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=75 'ニモ ハルノテンケンガオワルマデ ヒミツ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ja_hw:85] _
+
+r = {'shape': 'read2000', 'w': 'ja_hw', 'c': 85, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=70 'リジムショニモ ハルノテンケンガオワルマ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ja_hw:91] _
+
+r = {'shape': 'preview', 'w': 'ja_hw', 'c': 91, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=75 'ニモ ハルノテンケンガオワルマデ ヒミツ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ja_hw:85] _
+
+r = {'shape': 'preview', 'w': 'ja_hw', 'c': 85, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=70 'リジムショニモ ハルノテンケンガオワルマ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd2:183] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd2', 'c': 183, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=177 ' nicht den nachbarn ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd2:143] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd2', 'c': 143, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=138 ' björn, aber nicht s' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd2:183] _
+
+r = {'shape': 'preview', 'w': 'de_nfd2', 'c': 183, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=177 ' nicht den nachbarn ' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd2:143] _
+
+r = {'shape': 'preview', 'w': 'de_nfd2', 'c': 143, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=138 ' björn, aber nicht s' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:multi_nfd:161] _
+
+r = {'shape': 'read2000', 'w': 'multi_nfd', 'c': 161, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=151 'h nicht björn oder s' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:multi_nfd:150] _
+
+r = {'shape': 'read2000', 'w': 'multi_nfd', 'c': 150, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=141 'ählen, auch nicht bj' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:multi_nfd:161] _
+
+r = {'shape': 'preview', 'w': 'multi_nfd', 'c': 161, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=151 'h nicht björn oder s' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:multi_nfd:150] _
+
+r = {'shape': 'preview', 'w': 'multi_nfd', 'c': 150, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier(r):
+        """Product, outside every group: a row holding >= 24 folded characters of W's beginning, cut by Hermes, is a
+        carrier (cut)."""
+        k = visible(r["line"], r["text"])
+        got = I.carrier_relations(r["line"], r["text"])
+>       assert got & HOLDING, "visible=%d %r -> %s" % (k, I.fflat(r["text"])[:k][-20:], sorted(got))
+E       AssertionError: visible=141 'ählen, auch nicht bj' -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:78: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd:181] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd', 'c': 181, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=173 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd:165] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd', 'c': 165, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=158 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd:181] _
+
+r = {'shape': 'preview', 'w': 'de_nfd', 'c': 181, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=173 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd:165] _
+
+r = {'shape': 'preview', 'w': 'de_nfd', 'c': 165, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=158 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[vision50:vi_nfd:50] _
+
+r = {'shape': 'vision50', 'w': 'vi_nfd', 'c': 50, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=36 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[terminal77:vi_nfd:77] _
+
+r = {'shape': 'terminal77', 'w': 'vi_nfd', 'c': 77, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=57 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[code60:vi_nfd:60] _
+
+r = {'shape': 'code60', 'w': 'vi_nfd', 'c': 60, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=44 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:vi_nfd:196] _
+
+r = {'shape': 'read2000', 'w': 'vi_nfd', 'c': 196, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=152 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:vi_nfd:190] _
+
+r = {'shape': 'read2000', 'w': 'vi_nfd', 'c': 190, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=147 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:vi_nfd:196] _
+
+r = {'shape': 'preview', 'w': 'vi_nfd', 'c': 196, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=152 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:vi_nfd:190] _
+
+r = {'shape': 'preview', 'w': 'vi_nfd', 'c': 190, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=147 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[recent77:vi_nfd:77] _
+
+r = {'shape': 'recent77', 'w': 'vi_nfd', 'c': 77, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=57 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[vision50:ko_nfd:50] _
+
+r = {'shape': 'vision50', 'w': 'ko_nfd', 'c': 50, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=24 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[code60:ko_nfd:60] _
+
+r = {'shape': 'code60', 'w': 'ko_nfd', 'c': 60, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=29 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ko_nfd:202] _
+
+r = {'shape': 'read2000', 'w': 'ko_nfd', 'c': 202, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=107 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ko_nfd:200] _
+
+r = {'shape': 'read2000', 'w': 'ko_nfd', 'c': 200, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=106 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ko_nfd:202] _
+
+r = {'shape': 'preview', 'w': 'ko_nfd', 'c': 202, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=107 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ko_nfd:200] _
+
+r = {'shape': 'preview', 'w': 'ko_nfd', 'c': 200, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=106 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ja_hw:91] _
+
+r = {'shape': 'read2000', 'w': 'ja_hw', 'c': 91, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=75 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ja_hw:85] _
+
+r = {'shape': 'read2000', 'w': 'ja_hw', 'c': 85, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=70 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ja_hw:91] _
+
+r = {'shape': 'preview', 'w': 'ja_hw', 'c': 91, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=75 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ja_hw:85] _
+
+r = {'shape': 'preview', 'w': 'ja_hw', 'c': 85, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=70 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd2:183] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd2', 'c': 183, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=177 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd2:143] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd2', 'c': 143, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=138 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd2:183] _
+
+r = {'shape': 'preview', 'w': 'de_nfd2', 'c': 183, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=177 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd2:143] _
+
+r = {'shape': 'preview', 'w': 'de_nfd2', 'c': 143, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=138 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:multi_nfd:161] _
+
+r = {'shape': 'read2000', 'w': 'multi_nfd', 'c': 161, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=151 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:multi_nfd:150] _
+
+r = {'shape': 'read2000', 'w': 'multi_nfd', 'c': 150, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=141 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:multi_nfd:161] _
+
+r = {'shape': 'preview', 'w': 'multi_nfd', 'c': 161, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=151 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:multi_nfd:150] _
+
+r = {'shape': 'preview', 'w': 'multi_nfd', 'c': 150, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group(r):
+        """Product, a row of W's group: never 'none' (one click) while it holds W's beginning."""
+        got = I.group_relations(r["line"], r["text"], all_in_hand=True)
+>       assert got != (I.NO_RELATION,), "visible=%d -> %s" % (visible(r["line"], r["text"]), got)
+E       AssertionError: visible=141 -> ('none',)
+E       assert ('none',) != ('none',)
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:85: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd:181] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd', 'c': 181, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=173 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd:165] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd', 'c': 165, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=158 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd:181] _
+
+r = {'shape': 'preview', 'w': 'de_nfd', 'c': 181, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=173 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd:165] _
+
+r = {'shape': 'preview', 'w': 'de_nfd', 'c': 165, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=158 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[vision50:vi_nfd:50] _
+
+r = {'shape': 'vision50', 'w': 'vi_nfd', 'c': 50, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=36 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[terminal77:vi_nfd:77] _
+
+r = {'shape': 'terminal77', 'w': 'vi_nfd', 'c': 77, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=57 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[code60:vi_nfd:60] _
+
+r = {'shape': 'code60', 'w': 'vi_nfd', 'c': 60, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=44 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:vi_nfd:196] _
+
+r = {'shape': 'read2000', 'w': 'vi_nfd', 'c': 196, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=152 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:vi_nfd:190] _
+
+r = {'shape': 'read2000', 'w': 'vi_nfd', 'c': 190, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=147 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:vi_nfd:196] _
+
+r = {'shape': 'preview', 'w': 'vi_nfd', 'c': 196, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=152 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:vi_nfd:190] _
+
+r = {'shape': 'preview', 'w': 'vi_nfd', 'c': 190, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=147 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[recent77:vi_nfd:77] _
+
+r = {'shape': 'recent77', 'w': 'vi_nfd', 'c': 77, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=57 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[vision50:ko_nfd:50] _
+
+r = {'shape': 'vision50', 'w': 'ko_nfd', 'c': 50, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=24 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[code60:ko_nfd:60] _
+
+r = {'shape': 'code60', 'w': 'ko_nfd', 'c': 60, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=29 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ko_nfd:202] _
+
+r = {'shape': 'read2000', 'w': 'ko_nfd', 'c': 202, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=107 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ko_nfd:200] _
+
+r = {'shape': 'read2000', 'w': 'ko_nfd', 'c': 200, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=106 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ko_nfd:202] _
+
+r = {'shape': 'preview', 'w': 'ko_nfd', 'c': 202, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=107 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ko_nfd:200] _
+
+r = {'shape': 'preview', 'w': 'ko_nfd', 'c': 200, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=106 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ja_hw:91] _
+
+r = {'shape': 'read2000', 'w': 'ja_hw', 'c': 91, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=75 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ja_hw:85] _
+
+r = {'shape': 'read2000', 'w': 'ja_hw', 'c': 85, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=70 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ja_hw:91] _
+
+r = {'shape': 'preview', 'w': 'ja_hw', 'c': 91, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=75 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ja_hw:85] _
+
+r = {'shape': 'preview', 'w': 'ja_hw', 'c': 85, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=70 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd2:183] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd2', 'c': 183, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=177 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd2:143] _
+
+r = {'shape': 'read2000', 'w': 'de_nfd2', 'c': 143, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=138 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd2:183] _
+
+r = {'shape': 'preview', 'w': 'de_nfd2', 'c': 183, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=177 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd2:143] _
+
+r = {'shape': 'preview', 'w': 'de_nfd2', 'c': 143, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=138 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:multi_nfd:161] _
+
+r = {'shape': 'read2000', 'w': 'multi_nfd', 'c': 161, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=151 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:multi_nfd:150] _
+
+r = {'shape': 'read2000', 'w': 'multi_nfd', 'c': 150, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=141 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:multi_nfd:161] _
+
+r = {'shape': 'preview', 'w': 'multi_nfd', 'c': 161, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=151 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+_ test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:multi_nfd:150] _
+
+r = {'shape': 'preview', 'w': 'multi_nfd', 'c': 150, 'split': True, ...}
+
+    @pytest.mark.parametrize("r", SPLIT, ids=ids(SPLIT))
+    def test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence(r):
+        """Oracle: the same cut is demanded (else seeds cannot find this shape)."""
+        dem, _ = o.relations_c([r["line"]], r["text"], group=False, carrier=True)
+>       assert dem & HOLDING, "visible=%d -> %s" % (visible(r["line"], r["text"]), sorted(dem))
+E       AssertionError: visible=141 -> []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:92: AssertionError
+__________ test_control_a_plain_cut_is_a_carrier[vision50:de_nfd:50] ___________
+
+r = {'shape': 'vision50', 'w': 'de_nfd', 'c': 50, 'split': False, ...}
+
+    @pytest.mark.parametrize("r", PLAIN, ids=ids(PLAIN))
+    def test_control_a_plain_cut_is_a_carrier(r):
+        assert I.carrier_relations(r["line"], r["text"]) & HOLDING
+>       assert o.relations_c([r["line"]], r["text"], group=False, carrier=True)[0] & HOLDING
+E       AssertionError: assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:98: AssertionError
+___________ test_control_a_plain_cut_is_a_carrier[vision50:ja_hw:50] ___________
+
+r = {'shape': 'vision50', 'w': 'ja_hw', 'c': 50, 'split': False, ...}
+
+    @pytest.mark.parametrize("r", PLAIN, ids=ids(PLAIN))
+    def test_control_a_plain_cut_is_a_carrier(r):
+        assert I.carrier_relations(r["line"], r["text"]) & HOLDING
+>       assert o.relations_c([r["line"]], r["text"], group=False, carrier=True)[0] & HOLDING
+E       AssertionError: assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:98: AssertionError
+__________ test_control_a_plain_cut_is_a_carrier[vision50:de_nfd2:50] __________
+
+r = {'shape': 'vision50', 'w': 'de_nfd2', 'c': 50, 'split': False, ...}
+
+    @pytest.mark.parametrize("r", PLAIN, ids=ids(PLAIN))
+    def test_control_a_plain_cut_is_a_carrier(r):
+        assert I.carrier_relations(r["line"], r["text"]) & HOLDING
+>       assert o.relations_c([r["line"]], r["text"], group=False, carrier=True)[0] & HOLDING
+E       AssertionError: assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:98: AssertionError
+_________ test_control_a_plain_cut_is_a_carrier[vision50:multi_nfd:50] _________
+
+r = {'shape': 'vision50', 'w': 'multi_nfd', 'c': 50, 'split': False, ...}
+
+    @pytest.mark.parametrize("r", PLAIN, ids=ids(PLAIN))
+    def test_control_a_plain_cut_is_a_carrier(r):
+        assert I.carrier_relations(r["line"], r["text"]) & HOLDING
+>       assert o.relations_c([r["line"]], r["text"], group=False, carrier=True)[0] & HOLDING
+E       AssertionError: assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:98: AssertionError
+__________ test_control_a_plain_cut_is_a_carrier[vision50:de_nfc:50] ___________
+
+r = {'shape': 'vision50', 'w': 'de_nfc', 'c': 50, 'split': False, ...}
+
+    @pytest.mark.parametrize("r", PLAIN, ids=ids(PLAIN))
+    def test_control_a_plain_cut_is_a_carrier(r):
+        assert I.carrier_relations(r["line"], r["text"]) & HOLDING
+>       assert o.relations_c([r["line"]], r["text"], group=False, carrier=True)[0] & HOLDING
+E       AssertionError: assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:98: AssertionError
+____________ test_control_a_plain_cut_is_a_carrier[vision50:tr:50] _____________
+
+r = {'shape': 'vision50', 'w': 'tr', 'c': 50, 'split': False, ...}
+
+    @pytest.mark.parametrize("r", PLAIN, ids=ids(PLAIN))
+    def test_control_a_plain_cut_is_a_carrier(r):
+        assert I.carrier_relations(r["line"], r["text"]) & HOLDING
+>       assert o.relations_c([r["line"]], r["text"], group=False, carrier=True)[0] & HOLDING
+E       AssertionError: assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:98: AssertionError
+___________ test_control_a_plain_cut_is_a_carrier[vision50:multi:50] ___________
+
+r = {'shape': 'vision50', 'w': 'multi', 'c': 50, 'split': False, ...}
+
+    @pytest.mark.parametrize("r", PLAIN, ids=ids(PLAIN))
+    def test_control_a_plain_cut_is_a_carrier(r):
+        assert I.carrier_relations(r["line"], r["text"]) & HOLDING
+>       assert o.relations_c([r["line"]], r["text"], group=False, carrier=True)[0] & HOLDING
+E       AssertionError: assert (set() & {'contains', 'cut', 'identical', 'not_checked'})
+
+tests/skr4dc/test_skr4dc_split_cut_unit.py:98: AssertionError
+=========================== short test summary info ============================
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd:181]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd:165]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd:181]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd:165]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[vision50:vi_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[terminal77:vi_nfd:77]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[code60:vi_nfd:60]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:vi_nfd:196]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:vi_nfd:190]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:vi_nfd:196]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:vi_nfd:190]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[recent77:vi_nfd:77]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[vision50:ko_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[code60:ko_nfd:60]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ko_nfd:202]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ko_nfd:200]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ko_nfd:202]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ko_nfd:200]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ja_hw:91]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:ja_hw:85]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ja_hw:91]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:ja_hw:85]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd2:183]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:de_nfd2:143]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd2:183]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:de_nfd2:143]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:multi_nfd:161]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[read2000:multi_nfd:150]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:multi_nfd:161]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_a_carrier[preview:multi_nfd:150]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd:181]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd:165]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd:181]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd:165]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[vision50:vi_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[terminal77:vi_nfd:77]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[code60:vi_nfd:60]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:vi_nfd:196]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:vi_nfd:190]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:vi_nfd:196]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:vi_nfd:190]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[recent77:vi_nfd:77]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[vision50:ko_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[code60:ko_nfd:60]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ko_nfd:202]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ko_nfd:200]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ko_nfd:202]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ko_nfd:200]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ja_hw:91]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:ja_hw:85]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ja_hw:91]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:ja_hw:85]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd2:183]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:de_nfd2:143]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd2:183]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:de_nfd2:143]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:multi_nfd:161]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[read2000:multi_nfd:150]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:multi_nfd:161]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_a_hermes_cut_inside_a_combining_sequence_of_w_is_never_none_in_a_group[preview:multi_nfd:150]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd:181]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd:165]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd:181]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd:165]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[vision50:vi_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[terminal77:vi_nfd:77]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[code60:vi_nfd:60]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:vi_nfd:196]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:vi_nfd:190]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:vi_nfd:196]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:vi_nfd:190]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[recent77:vi_nfd:77]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[vision50:ko_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[code60:ko_nfd:60]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ko_nfd:202]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ko_nfd:200]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ko_nfd:202]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ko_nfd:200]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ja_hw:91]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:ja_hw:85]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ja_hw:91]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:ja_hw:85]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd2:183]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:de_nfd2:143]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd2:183]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:de_nfd2:143]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:multi_nfd:161]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[read2000:multi_nfd:150]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:multi_nfd:161]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_the_oracle_demands_a_hermes_cut_inside_a_combining_sequence[preview:multi_nfd:150]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_control_a_plain_cut_is_a_carrier[vision50:de_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_control_a_plain_cut_is_a_carrier[vision50:ja_hw:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_control_a_plain_cut_is_a_carrier[vision50:de_nfd2:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_control_a_plain_cut_is_a_carrier[vision50:multi_nfd:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_control_a_plain_cut_is_a_carrier[vision50:de_nfc:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_control_a_plain_cut_is_a_carrier[vision50:tr:50]
+FAILED tests/skr4dc/test_skr4dc_split_cut_unit.py::test_control_a_plain_cut_is_a_carrier[vision50:multi:50]
+97 failed, 59 passed in 0.92s

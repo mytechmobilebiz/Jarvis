@@ -1,0 +1,178 @@
+FFFFFF...                                                                [100%]
+=================================== FAILURES ===================================
+_ test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[read2000-de_nfd2-183] _
+
+client = <httpx.AsyncClient object at 0x7fcf7c4fea50>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3579/test_skr4dc_a_hermes_cut_insid0')
+shape = 'read2000', w = 'de_nfd2', c = 183
+
+    @pytest.mark.parametrize("shape,w,c", SPLIT)
+    async def test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group(
+            client, tmp_path, shape, w, c):
+        fx = bj.mini(tmp_path / "fx")
+        r = line(shape, w, c)
+        assert r["split"]
+        prefix = "dc%s%s" % (shape[:2], w[:2])
+        p, t = build(fx, prefix, r)
+        seen = await phases(client, fx, tmp_path, prefix, p, t, r["text"])
+>       assert {k: v.split(":")[0] for k, v in seen.items() if k != "export"} == {
+            k: "held" for k in seen if k != "export"}, seen
+E       AssertionError: {'withhold': 'readable:177', 'settle': 'readable:177', 'later import': 'readable:177', 'live': 'readable:177'}
+E       assert {'withhold': ...': 'readable'} == {'withhold': ...live': 'held'}
+E         
+E         Differing items:
+E         {'live': 'readable'} != {'live': 'held'}
+E         {'later import': 'readable'} != {'later import': 'held'}
+E         {'settle': 'readable'} != {'settle': 'held'}
+E         {'withhold': 'readable'} != {'withhold': 'held'}
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_split_cut_flows.py:112: AssertionError
+_ test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[read2000-vi_nfd-196] _
+
+client = <httpx.AsyncClient object at 0x7fcf7cbbc190>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3579/test_skr4dc_a_hermes_cut_insid1')
+shape = 'read2000', w = 'vi_nfd', c = 196
+
+    @pytest.mark.parametrize("shape,w,c", SPLIT)
+    async def test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group(
+            client, tmp_path, shape, w, c):
+        fx = bj.mini(tmp_path / "fx")
+        r = line(shape, w, c)
+        assert r["split"]
+        prefix = "dc%s%s" % (shape[:2], w[:2])
+        p, t = build(fx, prefix, r)
+        seen = await phases(client, fx, tmp_path, prefix, p, t, r["text"])
+>       assert {k: v.split(":")[0] for k, v in seen.items() if k != "export"} == {
+            k: "held" for k in seen if k != "export"}, seen
+E       AssertionError: {'withhold': 'readable:152', 'settle': 'readable:152', 'later import': 'readable:152', 'live': 'readable:152'}
+E       assert {'withhold': ...': 'readable'} == {'withhold': ...live': 'held'}
+E         
+E         Differing items:
+E         {'live': 'readable'} != {'live': 'held'}
+E         {'later import': 'readable'} != {'later import': 'held'}
+E         {'settle': 'readable'} != {'settle': 'held'}
+E         {'withhold': 'readable'} != {'withhold': 'held'}
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_split_cut_flows.py:112: AssertionError
+_ test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[read2000-ko_nfd-202] _
+
+client = <httpx.AsyncClient object at 0x7fcf7b996490>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3579/test_skr4dc_a_hermes_cut_insid2')
+shape = 'read2000', w = 'ko_nfd', c = 202
+
+    @pytest.mark.parametrize("shape,w,c", SPLIT)
+    async def test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group(
+            client, tmp_path, shape, w, c):
+        fx = bj.mini(tmp_path / "fx")
+        r = line(shape, w, c)
+        assert r["split"]
+        prefix = "dc%s%s" % (shape[:2], w[:2])
+        p, t = build(fx, prefix, r)
+        seen = await phases(client, fx, tmp_path, prefix, p, t, r["text"])
+>       assert {k: v.split(":")[0] for k, v in seen.items() if k != "export"} == {
+            k: "held" for k in seen if k != "export"}, seen
+E       AssertionError: {'withhold': 'readable:107', 'settle': 'readable:107', 'later import': 'readable:107', 'live': 'readable:107'}
+E       assert {'withhold': ...': 'readable'} == {'withhold': ...live': 'held'}
+E         
+E         Differing items:
+E         {'live': 'readable'} != {'live': 'held'}
+E         {'later import': 'readable'} != {'later import': 'held'}
+E         {'settle': 'readable'} != {'settle': 'held'}
+E         {'withhold': 'readable'} != {'withhold': 'held'}
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_split_cut_flows.py:112: AssertionError
+_ test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[preview-multi_nfd-161] _
+
+client = <httpx.AsyncClient object at 0x7fcf7b6175c0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3579/test_skr4dc_a_hermes_cut_insid3')
+shape = 'preview', w = 'multi_nfd', c = 161
+
+    @pytest.mark.parametrize("shape,w,c", SPLIT)
+    async def test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group(
+            client, tmp_path, shape, w, c):
+        fx = bj.mini(tmp_path / "fx")
+        r = line(shape, w, c)
+        assert r["split"]
+        prefix = "dc%s%s" % (shape[:2], w[:2])
+        p, t = build(fx, prefix, r)
+        seen = await phases(client, fx, tmp_path, prefix, p, t, r["text"])
+>       assert {k: v.split(":")[0] for k, v in seen.items() if k != "export"} == {
+            k: "held" for k in seen if k != "export"}, seen
+E       AssertionError: {'withhold': 'readable:151', 'settle': 'readable:151', 'later import': 'readable:151', 'live': 'readable:151'}
+E       assert {'withhold': ...': 'readable'} == {'withhold': ...live': 'held'}
+E         
+E         Differing items:
+E         {'live': 'readable'} != {'live': 'held'}
+E         {'later import': 'readable'} != {'later import': 'held'}
+E         {'settle': 'readable'} != {'settle': 'held'}
+E         {'withhold': 'readable'} != {'withhold': 'held'}
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_split_cut_flows.py:112: AssertionError
+_ test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[preview-ja_hw-91] _
+
+client = <httpx.AsyncClient object at 0x7fcf7ca0b6f0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3579/test_skr4dc_a_hermes_cut_insid4')
+shape = 'preview', w = 'ja_hw', c = 91
+
+    @pytest.mark.parametrize("shape,w,c", SPLIT)
+    async def test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group(
+            client, tmp_path, shape, w, c):
+        fx = bj.mini(tmp_path / "fx")
+        r = line(shape, w, c)
+        assert r["split"]
+        prefix = "dc%s%s" % (shape[:2], w[:2])
+        p, t = build(fx, prefix, r)
+        seen = await phases(client, fx, tmp_path, prefix, p, t, r["text"])
+>       assert {k: v.split(":")[0] for k, v in seen.items() if k != "export"} == {
+            k: "held" for k in seen if k != "export"}, seen
+E       AssertionError: {'withhold': 'readable:75', 'settle': 'readable:75', 'later import': 'readable:75', 'live': 'readable:75'}
+E       assert {'withhold': ...': 'readable'} == {'withhold': ...live': 'held'}
+E         
+E         Differing items:
+E         {'live': 'readable'} != {'live': 'held'}
+E         {'later import': 'readable'} != {'later import': 'held'}
+E         {'settle': 'readable'} != {'settle': 'held'}
+E         {'withhold': 'readable'} != {'withhold': 'held'}
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_split_cut_flows.py:112: AssertionError
+_ test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[vision50-vi_nfd-50] _
+
+client = <httpx.AsyncClient object at 0x7fcf7b2e3d10>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3579/test_skr4dc_a_hermes_cut_insid5')
+shape = 'vision50', w = 'vi_nfd', c = 50
+
+    @pytest.mark.parametrize("shape,w,c", SPLIT)
+    async def test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group(
+            client, tmp_path, shape, w, c):
+        fx = bj.mini(tmp_path / "fx")
+        r = line(shape, w, c)
+        assert r["split"]
+        prefix = "dc%s%s" % (shape[:2], w[:2])
+        p, t = build(fx, prefix, r)
+        seen = await phases(client, fx, tmp_path, prefix, p, t, r["text"])
+>       assert {k: v.split(":")[0] for k, v in seen.items() if k != "export"} == {
+            k: "held" for k in seen if k != "export"}, seen
+E       AssertionError: {'withhold': 'readable:36', 'settle': 'readable:36', 'later import': 'readable:36', 'live': 'readable:36'}
+E       assert {'withhold': ...': 'readable'} == {'withhold': ...live': 'held'}
+E         
+E         Differing items:
+E         {'live': 'readable'} != {'live': 'held'}
+E         {'later import': 'readable'} != {'later import': 'held'}
+E         {'settle': 'readable'} != {'settle': 'held'}
+E         {'withhold': 'readable'} != {'withhold': 'held'}
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_split_cut_flows.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4dc_split_cut_flows.py::test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[read2000-de_nfd2-183]
+FAILED tests/integration/test_skr4dc_split_cut_flows.py::test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[read2000-vi_nfd-196]
+FAILED tests/integration/test_skr4dc_split_cut_flows.py::test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[read2000-ko_nfd-202]
+FAILED tests/integration/test_skr4dc_split_cut_flows.py::test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[preview-multi_nfd-161]
+FAILED tests/integration/test_skr4dc_split_cut_flows.py::test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[preview-ja_hw-91]
+FAILED tests/integration/test_skr4dc_split_cut_flows.py::test_skr4dc_a_hermes_cut_inside_a_combining_sequence_of_w_is_held_outside_every_group[vision50-vi_nfd-50]
+6 failed, 3 passed in 15.79s
