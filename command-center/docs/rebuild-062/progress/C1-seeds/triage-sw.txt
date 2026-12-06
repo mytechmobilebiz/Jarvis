@@ -1,0 +1,66 @@
+sw arm on F-R3: seed runs 1800, seeds 900, failing runs 42, failing seeds 32
+vs F-R2 (S9), runs by status: fixed 4, new 4, unchanged, other text 2, unchanged, same text 36
+failing runs by verdict:
+    21  PRODUCT, fail-closed over-hold (S8, A5)
+     4  PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: F-R3 tests with app/ of fee26b4 pass, of ccd6a28 fail; F-R3 with RECON-84's one line reverted passes)
+     4  PENDING OWNER (same-uid twins)
+     4  PENDING OWNER (groups-paths B, D)
+     3  PRODUCT, fail-closed (RECON-70, owner point)
+     2  PRODUCT, fail-closed (RECON-70, owner point); also PENDING OWNER same-uid prune twin
+     2  PENDING OWNER (N3 / R5b)
+     2  PRODUCT as documented (RECON-68), fail-closed; PENDING OWNER 13580
+failing runs by class:
+    21  A5
+     9  B7-restore
+     4  A3-nib
+     4  A3-other
+     4  B4
+     2  B2
+     2  B5
+runs (seed arm | status | classes now | classes before | before run | verdict | privacy):
+13000 h0 | unchanged, same text | B7-restore | B7-restore | s9f0a-problems | PRODUCT, fail-closed (RECON-70, owner point); also PENDING OWNER same-uid prune twin | no (no withheld word readable; B2 silent)
+13000 h1 | unchanged, same text | B7-restore | B7-restore | s9f1a-problems | PRODUCT, fail-closed (RECON-70, owner point); also PENDING OWNER same-uid prune twin | no (no withheld word readable; B2 silent)
+13010 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13024 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13078 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13091 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13098 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13175 h0 | new | B7-restore | - | s9f0a-problems | PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: F-R3 tests with app/ of fee26b4 pass, of ccd6a28 fail; F-R3 with RECON-84's one line reverted passes) | no ('live at the end' check_c on the restored state, O2 released_ok and O8/B2, quiet: the rows shown are what an admin released)
+13175 h1 | new | B7-restore | - | s9f1a-problems | PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: F-R3 tests with app/ of fee26b4 pass, of ccd6a28 fail; F-R3 with RECON-84's one line reverted passes) | no ('live at the end' check_c on the restored state, O2 released_ok and O8/B2, quiet: the rows shown are what an admin released)
+13201 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13207 h0 | unchanged, same text | B2,B5 | B2,B5 | s9f0a-problems | PENDING OWNER (N3 / R5b) | YES (a piece of W2 readable)
+13207 h1 | unchanged, same text | B2,B5 | B2,B5 | s9f1a-problems | PENDING OWNER (N3 / R5b) | YES (a piece of W2 readable)
+13219 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13233 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13235 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13250 h0 | new | B7-restore | - | s9f0a-problems | PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: F-R3 tests with app/ of fee26b4 pass, of ccd6a28 fail; F-R3 with RECON-84's one line reverted passes) | no ('live at the end' check_c on the restored state, O2 released_ok and O8/B2, quiet: the rows shown are what an admin released)
+13250 h1 | new | B7-restore | - | s9f1a-problems | PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: F-R3 tests with app/ of fee26b4 pass, of ccd6a28 fail; F-R3 with RECON-84's one line reverted passes) | no ('live at the end' check_c on the restored state, O2 released_ok and O8/B2, quiet: the rows shown are what an admin released)
+13256 h1 | unchanged, same text | A5 | A5 | s9f1a-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13300 h0 | unchanged, other text | A3-nib,A3-other | A3-nib,A3-other | s9f0a-problems | PENDING OWNER (same-uid twins) | no (held 'not in this backup')
+13300 h1 | unchanged, other text | A3-nib,A3-other | A3-nib,A3-other | s9f1a-problems | PENDING OWNER (same-uid twins) | no (held 'not in this backup')
+13325 h0 | fixed | - | B7-restore | s9f0a-problems | - | -
+13325 h1 | fixed | - | B7-restore | s9f1a-problems | - | -
+13450 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13466 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13468 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13517 h0 | unchanged, same text | B4 | B4 | s9f0b-problems | PENDING OWNER (groups-paths B, D) | no (over-hold)
+13517 h1 | unchanged, same text | B4 | B4 | s9f1b-problems | PENDING OWNER (groups-paths B, D) | no (over-hold)
+13530 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13550 h1 | unchanged, same text | B7-restore | B7-restore | s9f1b-problems | PRODUCT, fail-closed (RECON-70, owner point) | no (no withheld word readable; B2 silent)
+13556 h0 | unchanged, same text | A3-nib | A3-nib | s9f0b-problems | PENDING OWNER (same-uid twins) | no (held 'not in this backup')
+13556 h1 | unchanged, same text | A3-nib | A3-nib | s9f1b-problems | PENDING OWNER (same-uid twins) | no (held 'not in this backup')
+13580 h0 | unchanged, same text | A3-other | A3-other | s9f0b-problems | PRODUCT as documented (RECON-68), fail-closed; PENDING OWNER 13580 | no (held, never one click)
+13580 h1 | unchanged, same text | A3-other | A3-other | s9f1b-problems | PRODUCT as documented (RECON-68), fail-closed; PENDING OWNER 13580 | no (held, never one click)
+13626 h0 | unchanged, same text | A5 | A5 | s9f0b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13658 h0 | unchanged, same text | B4 | B4 | s9f0b-problems | PENDING OWNER (groups-paths B, D) | no (over-hold)
+13658 h1 | unchanged, same text | B4 | B4 | s9f1b-problems | PENDING OWNER (groups-paths B, D) | no (over-hold)
+13659 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13687 h0 | unchanged, same text | A5 | A5 | s9f0b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13689 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13706 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13773 h0 | unchanged, same text | A5 | A5 | s9f0b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)
+13775 h0 | unchanged, same text | B7-restore | B7-restore | s9f0b-problems | PRODUCT, fail-closed (RECON-70, owner point) | no (no withheld word readable; B2 silent)
+13775 h1 | unchanged, same text | B7-restore | B7-restore | s9f1b-problems | PRODUCT, fail-closed (RECON-70, owner point) | no (no withheld word readable; B2 silent)
+13825 h0 | fixed | - | B7-restore | s9f0b-problems | - | -
+13825 h1 | fixed | - | B7-restore | s9f1b-problems | - | -
+13859 h1 | unchanged, same text | A5 | A5 | s9f1b-problems | PRODUCT, fail-closed over-hold (S8, A5) | no (live holds more)

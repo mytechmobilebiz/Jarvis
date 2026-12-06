@@ -1,0 +1,49 @@
+F-R3: seed runs 1800, seeds 900, failing seeds 32, failing runs 42
+BEFORE: seed runs 1800, failing seeds 32, failing runs 42
+A5                     21 runs  21 seeds  e.g. 13010h1 13024h1 13078h1 13091h1 13098h1 13201h1 13219h1 13233h1 13235h1 13256h1
+B7-restore              9 runs   5 seeds  e.g. 13000h0 13000h1 13175h0 13175h1 13250h0 13250h1 13550h1 13775h0 13775h1
+A3-nib                  4 runs   2 seeds  e.g. 13300h0 13300h1 13556h0 13556h1
+A3-other                4 runs   2 seeds  e.g. 13300h0 13300h1 13580h0 13580h1
+B4                      4 runs   2 seeds  e.g. 13517h0 13517h1 13658h0 13658h1
+B2                      2 runs   1 seeds  e.g. 13207h0 13207h1
+B5                      2 runs   1 seeds  e.g. 13207h0 13207h1
+runs new                      4: 13175h0 13175h1 13250h0 13250h1
+runs fixed                    4: 13325h0 13325h1 13825h0 13825h1
+runs unchanged               38: 13000h0 13000h1 13010h1 13024h1 13078h1 13091h1 13098h1 13201h1 13207h0 13207h1 13219h1 13233h1 13235h1 13256h1 13300h0 13300h1 13450h1 13466h1 13468h1 13517h0 13517h1 13530h1 13550h1 13556h0 13556h1 13580h0 13580h1 13626h0 13658h0 13658h1 13659h1 13687h0 13689h1 13706h1 13773h0 13775h0 13775h1 13859h1
+runs unchanged, other text    2: 13300h0 13300h1
+runs changed                  0: 
+runs missing-arm              0: 
+seeds failing now that passed in both arms before: [13175, 13250]
+seeds failing before now passing in both arms: [13325, 13825]
+13000 {'h0': ['B7-restore'], 'h1': ['B7-restore']} | BEFORE: {'h0': ['B7-restore'], 'h1': ['B7-restore']}
+13010 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13024 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13078 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13091 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13098 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13175 {'h0': ['B7-restore'], 'h1': ['B7-restore']} | BEFORE: {'h0': [], 'h1': []}
+13201 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13207 {'h0': ['B2', 'B5'], 'h1': ['B2', 'B5']} | BEFORE: {'h0': ['B2', 'B5'], 'h1': ['B2', 'B5']}
+13219 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13233 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13235 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13250 {'h0': ['B7-restore'], 'h1': ['B7-restore']} | BEFORE: {'h0': [], 'h1': []}
+13256 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13300 {'h0': ['A3-nib', 'A3-other'], 'h1': ['A3-nib', 'A3-other']} | BEFORE: {'h0': ['A3-nib', 'A3-other'], 'h1': ['A3-nib', 'A3-other']}
+13450 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13466 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13468 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13517 {'h0': ['B4'], 'h1': ['B4']} | BEFORE: {'h0': ['B4'], 'h1': ['B4']}
+13530 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13550 {'h0': [], 'h1': ['B7-restore']} | BEFORE: {'h0': [], 'h1': ['B7-restore']}
+13556 {'h0': ['A3-nib'], 'h1': ['A3-nib']} | BEFORE: {'h0': ['A3-nib'], 'h1': ['A3-nib']}
+13580 {'h0': ['A3-other'], 'h1': ['A3-other']} | BEFORE: {'h0': ['A3-other'], 'h1': ['A3-other']}
+13626 {'h0': ['A5'], 'h1': []} | BEFORE: {'h0': ['A5'], 'h1': []}
+13658 {'h0': ['B4'], 'h1': ['B4']} | BEFORE: {'h0': ['B4'], 'h1': ['B4']}
+13659 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13687 {'h0': ['A5'], 'h1': []} | BEFORE: {'h0': ['A5'], 'h1': []}
+13689 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13706 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
+13773 {'h0': ['A5'], 'h1': []} | BEFORE: {'h0': ['A5'], 'h1': []}
+13775 {'h0': ['B7-restore'], 'h1': ['B7-restore']} | BEFORE: {'h0': ['B7-restore'], 'h1': ['B7-restore']}
+13859 {'h0': [], 'h1': ['A5']} | BEFORE: {'h0': [], 'h1': ['A5']}
