@@ -1,0 +1,56 @@
+RECON-44 'carries W while its text was never in hand here (13639 shape)' notes in the C1 F-R3 lane outputs
+(scratchpad/c1/r4seeds/*.jsonl and seeds/*.jsonl: one line per seed run, passing runs included)
+r4seeds 13240 h0 FAILED (problems: ['A3', 'B7']) withholds=[['20261106_000042_1cc075', 71], ['20261107_000049_0391e8', 101]]
+    note: later backup 5: row 78 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup 6: row 78 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X: row 78 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 78 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 78 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+r4seeds 13774 h0 FAILED (problems: ['B7']) withholds=[['20261103_000021_3e83a5', 17], ['20261106_000042_2de909', 48]]
+    note: later backup X: row 78 carries 20261103_000021_3e83a5:17 by ['contains'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 78 carries 20261103_000021_3e83a5:17 by ['contains'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 79 carries 20261103_000021_3e83a5:17 by ['contains'] while its text was never in hand here (13639 shape)
+r4seeds 13785 h0 PASSED withholds=[['20261101_000007_76ec6f', 52], ['20261107_000049_df9922', 94]]
+    note: later backup 4: row 78 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X: row 78 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 78 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 91 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+r4seeds 13240 h1 FAILED (problems: ['A3', 'B7']) withholds=[['20261106_000042_1cc075', 71], ['20261107_000049_0391e8', 101]]
+    note: later backup 5: row 96 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup 6: row 96 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X: row 96 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 96 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 96 carries 20261106_000042_1cc075:71 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+r4seeds 13774 h1 FAILED (problems: ['B7']) withholds=[['20261103_000021_3e83a5', 17], ['20261106_000042_2de909', 48]]
+    note: later backup X: row 78 carries 20261103_000021_3e83a5:17 by ['contains'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 78 carries 20261103_000021_3e83a5:17 by ['contains'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 79 carries 20261103_000021_3e83a5:17 by ['contains'] while its text was never in hand here (13639 shape)
+r4seeds 13785 h1 PASSED withholds=[['20261101_000007_76ec6f', 52], ['20261107_000049_df9922', 94]]
+    note: later backup 4: row 78 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X: row 78 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 78 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 91 carries 20261101_000007_76ec6f:52 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+r4seeds: 1800 runs, 6 with the note
+seeds 13459 h0 PASSED withholds=[['20261105_000035_9dd630', 40], ['20261101_000007_c20c81', 76]]
+    note: later backup X: row 65 carries 20261105_000035_9dd630:40 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 65 carries 20261105_000035_9dd630:40 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 65 carries 20261105_000035_9dd630:40 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+seeds 13788 h0 PASSED withholds=[['20261103_000021_d6fcf1', 27], ['20261101_000007_5f03e2', 47]]
+    note: later backup 1: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup 2: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup 3: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+seeds 13459 h1 PASSED withholds=[['20261105_000035_9dd630', 40], ['20261101_000007_c20c81', 76]]
+    note: later backup X: row 83 carries 20261105_000035_9dd630:40 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 83 carries 20261105_000035_9dd630:40 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 83 carries 20261105_000035_9dd630:40 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+seeds 13788 h1 PASSED withholds=[['20261103_000021_d6fcf1', 27], ['20261101_000007_5f03e2', 47]]
+    note: later backup 1: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup 2: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup 3: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: later backup X after the review and the next import: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+    note: live at the end: row 64 carries 20261103_000021_d6fcf1:27 by ['contains', 'identical'] while its text was never in hand here (13639 shape)
+seeds: 1800 runs, 4 with the note

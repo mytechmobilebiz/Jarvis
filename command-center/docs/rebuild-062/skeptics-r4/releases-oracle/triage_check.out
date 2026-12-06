@@ -1,0 +1,81 @@
+failing runs: 1328
+problem lines by my class:
+   16906  label: not compared (held, never one click)
+     661  B7 right side shows rows the left holds (needs O2 quiet)
+     173  B7 right side holds more
+      48  PRIVACY-known RECON-83 W2 not on live
+      46  PRIVACY-known RECON-86 quote original
+      15  A5 right side holds more
+      14  PRIVACY-known RECON-87 stored cut
+       8  label: confirm relation (held, typed)
+       8  A2 over-hold/over-withhold
+       8  B3 over-hold/over-withhold
+       8  A3-no-evidence (held, typed)
+       6  B4 over-hold/over-withhold
+       3  A5 right side shows rows the left holds (needs O2 quiet)
+       2  A5 export refused (liveness)
+       2  A4 over-hold/over-withhold
+runs where the later state shows rows the earlier held: 662
+runs with a privacy line: 16 [(13126, 'h0'), (13126, 'h1'), (13239, 'h0'), (13239, 'h1'), (13342, 'h0'), (13342, 'h1'), (13366, 'h0'), (13366, 'h1'), (13514, 'h0'), (13514, 'h1'), (13629, 'h0'), (13629, 'h1'), (13685, 'h0'), (13685, 'h1'), (13711, 'h0'), (13711, 'h1')]
+triage runs: 1343 (with 'fixed' rows) failing runs missing from the triage: [] triage runs not failing now: 15
+sample of 60 runs (seed arm | triage classes || my classes):
+  13003 h1 | A3-not_in_backup-next-import (RECON-82),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x1
+  13004 h0 | A3-not_in_backup-next-import (RECON-82),C3-cut-unverified-candidate || label: confirm relation (held, typed) x1; label: not compared (held, never one click) x8
+  13004 h1 | A3-not_in_backup-next-import (RECON-82),C3-cut-unverified-candidate || label: confirm relation (held, typed) x1; label: not compared (held, never one click) x8
+  13014 h0 | B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1
+  13046 h0 | B7-restore-more-or-other || B7 right side shows rows the left holds (needs O2 quiet) x1
+  13056 h0 | A3/C3-label-on-held-row-not-none (RECON-81/85d family),B7-restore-more-or-other || B7 right side holds more x1; label: confirm relation (held, typed) x1
+  13056 h1 | A3/C3-label-on-held-row-not-none (RECON-81/85d family) || label: confirm relation (held, typed) x1
+  13058 h1 | A3-not_in_backup-next-import (RECON-82),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x30
+  13114 h0 | A5-live-holds-more (RECON-85),B7-restore-more-or-other || A5 right side holds more x1; B7 right side holds more x1
+  13126 h0 | B2-quote-original (RECON-86) || PRIVACY-known RECON-86 quote original x12
+  13126 h1 | B2-quote-original (RECON-86) || PRIVACY-known RECON-86 quote original x20
+  13143 h1 | A3-not_in_backup (RECON-80/82),A3-not_in_backup-next-import (RECON-82) || label: not compared (held, never one click) x6
+  13146 h0 | B7-restore-more-or-other || B7 right side holds more x1
+  13147 h0 | B4-live-holds-more (RECON-85c),B7-restore-more-or-other || B4 over-hold/over-withhold x1; B7 right side holds more x1
+  13147 h1 | B4-live-holds-more (RECON-85c),B7-restore-more-or-other || B4 over-hold/over-withhold x1; B7 right side holds more x1
+  13149 h0 | B7-restore-more-or-other || B7 right side shows rows the left holds (needs O2 quiet) x1
+  13199 h0 | A3-not_in_backup (RECON-80/82),A3-not_in_backup-next-import (RECON-82),A5-uid-key-names-another-copy (RECON-85i),B7-restore-more-or-other || A5 right side shows rows the left holds (needs O2 quiet) x1; B7 right side holds more x1; label: not compared (held, never one click) x49
+  13199 h1 | A3-not_in_backup (RECON-80/82),A3-not_in_backup-next-import (RECON-82),B7-restore-more-or-other || B7 right side holds more x1; label: not compared (held, never one click) x49
+  13211 h0 | A3-not_in_backup-next-import (RECON-82),B7-restore-more-or-other,C3-not_in_backup (RECON-80/85) || B7 right side holds more x1; label: not compared (held, never one click) x42
+  13211 h1 | A3-not_in_backup-next-import (RECON-82),B7-restore-more-or-other,C3-not_in_backup (RECON-80/85) || B7 right side holds more x1; label: not compared (held, never one click) x42
+  13218 h1 | A3-not_in_backup-next-import (RECON-82),B7-restore-more-or-other || B7 right side holds more x1; label: not compared (held, never one click) x19
+  13239 h0 | B2-quote-original (RECON-86),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; PRIVACY-known RECON-86 quote original x3
+  13239 h1 | B2-quote-original (RECON-86),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; PRIVACY-known RECON-86 quote original x3
+  13261 h0 | A2-same-uid-twin placeholder (pending owner),A3-not_in_backup-next-import (RECON-82) || A2 over-hold/over-withhold x1; label: not compared (held, never one click) x10
+  13261 h1 | A2-same-uid-twin placeholder (pending owner),A3-not_in_backup-next-import (RECON-82) || A2 over-hold/over-withhold x1; label: not compared (held, never one click) x10
+  13276 h0 | A3-not_in_backup-next-import (RECON-82),B3-same-uid-twin placeholder (pending owner) || B3 over-hold/over-withhold x1; label: not compared (held, never one click) x23
+  13276 h1 | A3-not_in_backup-next-import (RECON-82),B3-same-uid-twin placeholder (pending owner) || B3 over-hold/over-withhold x1; label: not compared (held, never one click) x23
+  13285 h0 | B7-restore-less-held,C3-not_in_backup (RECON-80/85),C3-not_in_backup-among-others (RECON-80/85f) || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x19
+  13285 h1 | B7-restore-less-held,C3-not_in_backup (RECON-80/85),C3-not_in_backup-among-others (RECON-80/85f) || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x19
+  13295 h0 | A3-not_in_backup-next-import (RECON-82),A3/C3-label-on-held-row-not-none (RECON-81/85d family),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: confirm relation (held, typed) x1; label: not compared (held, never one click) x7
+  13295 h1 | A3-not_in_backup-next-import (RECON-82),A3/C3-label-on-held-row-not-none (RECON-81/85d family),A5-live-holds-more (RECON-85),B7-restore-less-held || A5 right side holds more x1; B7 right side shows rows the left holds (needs O2 quiet) x1; label: confirm relation (held, typed) x1; label: not compared (held, never one click) x7
+  13303 h0 | A3-not_in_backup-next-import (RECON-82),A3/C3-label-on-held-row-not-none (RECON-81/85d family),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: confirm relation (held, typed) x1; label: not compared (held, never one click) x22
+  13303 h1 | A3-not_in_backup-next-import (RECON-82),A3/C3-label-on-held-row-not-none (RECON-81/85d family),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: confirm relation (held, typed) x1; label: not compared (held, never one click) x22
+  13309 h0 | A3-not_in_backup+uncertain-next-import (RECON-82/85g),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x12
+  13309 h1 | A3-not_in_backup+uncertain-next-import (RECON-82/85g),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x12
+  13341 h1 | A3-not_in_backup-next-import (RECON-82),A5-live-holds-more (RECON-85),B7-restore-more-or-other || A5 right side holds more x1; B7 right side holds more x1; label: not compared (held, never one click) x34
+  13342 h0 | B2-stored-cut (RECON-87),B5-stored-cut (RECON-87) || PRIVACY-known RECON-87 stored cut x2
+  13342 h1 | B2-stored-cut (RECON-87),B5-stored-cut (RECON-87) || PRIVACY-known RECON-87 stored cut x2
+  13345 h0 | C3-not_in_backup (RECON-80/85) || label: not compared (held, never one click) x12
+  13355 h1 | B7-restore-less-held,C3-not_in_backup (RECON-80/85) || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x31
+  13362 h1 | A3-not_in_backup-next-import (RECON-82),B7-restore-more-or-other,C3-not_in_backup (RECON-80/85) || B7 right side holds more x1; label: not compared (held, never one click) x10
+  13366 h0 | A3-not_in_backup-next-import (RECON-82),B2-quote-original in a read (RECON-86) || PRIVACY-known RECON-86 quote original x2; label: not compared (held, never one click) x38
+  13366 h1 | A3-not_in_backup-next-import (RECON-82),B2-quote-original in a read (RECON-86) || PRIVACY-known RECON-86 quote original x2; label: not compared (held, never one click) x38
+  13373 h0 | B3-same-uid-twin summary line (pending owner) || B3 over-hold/over-withhold x2
+  13373 h1 | B3-same-uid-twin summary line (pending owner) || B3 over-hold/over-withhold x2
+  13388 h0 | A3-not_in_backup-next-import (RECON-82),B7-restore-less-held,C3-not_in_backup (RECON-80/85) || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x13
+  13388 h1 | A3-not_in_backup-next-import (RECON-82),B7-restore-less-held,C3-not_in_backup (RECON-80/85) || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x13
+  13393 h0 | A3-not_in_backup-next-import (RECON-82),B7-restore-more-or-other || B7 right side holds more x1; label: not compared (held, never one click) x4
+  13424 h0 | A3-no-evidence on a repair 'upgrade: same JARVIS row' duplicate (RECON-91),A3-not_in_backup-next-import (RECON-82) || A3-no-evidence (held, typed) x4; label: not compared (held, never one click) x8
+  13424 h1 | A3-no-evidence on a repair 'upgrade: same JARVIS row' duplicate (RECON-91),A3-not_in_backup-next-import (RECON-82) || A3-no-evidence (held, typed) x4; label: not compared (held, never one click) x8
+  13445 h0 | A3-not_in_backup (RECON-80/82),A3-not_in_backup-next-import (RECON-82),A3/C3-label-on-held-row-not-none (RECON-81/85d family),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x11
+  13445 h1 | A3-not_in_backup (RECON-80/82),A3-not_in_backup-next-import (RECON-82),A3/C3-label-on-held-row-not-none (RECON-81/85d family),B7-restore-less-held || B7 right side shows rows the left holds (needs O2 quiet) x1; label: not compared (held, never one click) x11
+  13450 h1 | A3-not_in_backup-next-import (RECON-82),A5-live-holds-more (RECON-85) || A5 right side holds more x1; label: not compared (held, never one click) x28
+  13457 h1 | A3-not_in_backup-next-import (RECON-82) || label: not compared (held, never one click) x17
+  13468 h0 | A3-not_in_backup (RECON-80/82),A3-not_in_backup-next-import (RECON-82) || label: not compared (held, never one click) x69
+  13490 h0 | A3-not_in_backup-next-import (RECON-82) || label: not compared (held, never one click) x6
+  13510 h0 | A2-over-withhold rule 7 'the original JARVIS copied' (RECON-85b) || A2 over-hold/over-withhold x3
+  13510 h1 | A2-over-withhold rule 7 'the original JARVIS copied' (RECON-85b) || A2 over-hold/over-withhold x3
+  13514 h0 | A3-not_in_backup-next-import (RECON-82),A5-second-export-refused (RECON-83),O8/B2-W2-not-on-live-after-refused-export (RECON-83) || A5 export refused (liveness) x1; PRIVACY-known RECON-83 W2 not on live x24; label: not compared (held, never one click) x70
+  13514 h1 | A3-not_in_backup-next-import (RECON-82),A5-second-export-refused (RECON-83),O8/B2-W2-not-on-live-after-refused-export (RECON-83) || A5 export refused (liveness) x1; PRIVACY-known RECON-83 W2 not on live x24; label: not compared (held, never one click) x70

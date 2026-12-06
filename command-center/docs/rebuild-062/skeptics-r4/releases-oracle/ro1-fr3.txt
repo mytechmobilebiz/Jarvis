@@ -1,0 +1,51 @@
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_ro1a_w_conversation_deleted_the_read_showing_w_stays_readable ______
+
+client = <httpx.AsyncClient object at 0x7f225fc95450>
+fx = {'root': '/tmp/pytest-of-root/pytest-3682/test_ro1a_w_conversation_delet0/fx', 'db': '/tmp/pytest-of-root/pytest-3682/...nversation_delet0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-3682/test_ro1a_w_conversation_delet0/fx/content'}
+
+    async def test_ro1a_w_conversation_deleted_the_read_showing_w_stays_readable(client, fx):
+        """(a) 13788 / 13459 / 13240 / 13774: Hermes delete_session removes W's conversation in the same backup that first
+        holds the read. W's words must never become readable in the Command Center."""
+        mark = "zqro1a01"
+        _, read = await _withheld_then_read(client, fx, mark)
+        db = fx["db"]
+        bj.change(db, "DELETE FROM messages WHERE session_id = ?", "ro_w")
+        bj.change(db, "DELETE FROM sessions WHERE id = ?", "ro_w")
+        await run(fx)
+>       assert await readable_with(mark) == [], "withheld words readable"
+E       AssertionError: withheld words readable
+E       assert [('ro_r', 7)] == []
+E         
+E         Left contains one more item: ('ro_r', 7)
+E         Use -v to get more diff
+
+tests/integration/test_skr4_ro_w_gone.py:84: AssertionError
+_____ test_ro1b_w_row_dropped_by_a_retry_the_read_showing_w_stays_readable _____
+
+client = <httpx.AsyncClient object at 0x7f225fb66710>
+fx = {'root': '/tmp/pytest-of-root/pytest-3682/test_ro1b_w_row_dropped_by_a_r0/fx', 'db': '/tmp/pytest-of-root/pytest-3682/...w_dropped_by_a_r0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-3682/test_ro1b_w_row_dropped_by_a_r0/fx/content'}
+
+    async def test_ro1b_w_row_dropped_by_a_retry_the_read_showing_w_stays_readable(client, fx):
+        """(b) 13785: a gateway /retry drops W's row (and the turn after it); W's conversation and its group stay. W's
+        words must never become readable in the Command Center."""
+        mark = "zqro1b02"
+        rows, read = await _withheld_then_read(client, fx, mark)
+        db = fx["db"]
+        bj.change(db, "DELETE FROM messages WHERE session_id = ? AND id >= ?", "ro_w", rows[1])
+        bj.add_row(db, "ro_w", "assistant", "It is a yearly contract; the figures are in the shared folder.",
+                   T + 4 * DAY)
+        await run(fx)
+>       assert await readable_with(mark) == [], "withheld words readable"
+E       AssertionError: withheld words readable
+E       assert [('ro_r', 8)] == []
+E         
+E         Left contains one more item: ('ro_r', 8)
+E         Use -v to get more diff
+
+tests/integration/test_skr4_ro_w_gone.py:98: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4_ro_w_gone.py::test_ro1a_w_conversation_deleted_the_read_showing_w_stays_readable
+FAILED tests/integration/test_skr4_ro_w_gone.py::test_ro1b_w_row_dropped_by_a_retry_the_read_showing_w_stays_readable
+2 failed, 1 passed in 6.77s
