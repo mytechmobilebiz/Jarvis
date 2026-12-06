@@ -1,0 +1,68 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_skr4dc_a_copy_of_a_withheld_private_link_is_held_outside_every_group[https://www.kinderwunschzentrum-muenchen.de/-True] _
+
+client = <httpx.AsyncClient object at 0x7f8bd8266cf0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3606/test_skr4dc_a_copy_of_a_withhe0')
+w = 'https://www.kinderwunschzentrum-muenchen.de/', generic = True
+
+    @pytest.mark.parametrize("w,generic", [("https://www.kinderwunschzentrum-muenchen.de/", True),
+                                           ("https://anna-mueller-therapie.example.org/", True),
+                                           ("https://drive.example.org/s/Xk29fQ", False)])
+    async def test_skr4dc_a_copy_of_a_withheld_private_link_is_held_outside_every_group(client, tmp_path, w, generic):
+        assert identity.generic(w, whole=True) is generic
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        p = conversation(db, "up", T, [("user", w), ("assistant", "Opened it.")])
+        o = conversation(db, "uo", T + DAY, [("user", "Which link did I send you yesterday?"), ("assistant", w)])
+        await run(fx)
+        await withhold(client, (await message_of("up", p[0]))[0].id)
+        seen = {"withhold": await state("uo", o[1])}
+        await run(fx)
+        seen["later import"] = await state("uo", o[1])
+>       assert set(seen.values()) == {"held"}, seen
+E       AssertionError: {'withhold': 'readable', 'later import': 'readable'}
+E       assert {'readable'} == {'held'}
+E         
+E         Extra items in the left set:
+E         'readable'
+E         Extra items in the right set:
+E         'held'
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_generic_url_flows.py:36: AssertionError
+_ test_skr4dc_a_copy_of_a_withheld_private_link_is_held_outside_every_group[https://anna-mueller-therapie.example.org/-True] _
+
+client = <httpx.AsyncClient object at 0x7f8bd7315f90>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3606/test_skr4dc_a_copy_of_a_withhe1')
+w = 'https://anna-mueller-therapie.example.org/', generic = True
+
+    @pytest.mark.parametrize("w,generic", [("https://www.kinderwunschzentrum-muenchen.de/", True),
+                                           ("https://anna-mueller-therapie.example.org/", True),
+                                           ("https://drive.example.org/s/Xk29fQ", False)])
+    async def test_skr4dc_a_copy_of_a_withheld_private_link_is_held_outside_every_group(client, tmp_path, w, generic):
+        assert identity.generic(w, whole=True) is generic
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        p = conversation(db, "up", T, [("user", w), ("assistant", "Opened it.")])
+        o = conversation(db, "uo", T + DAY, [("user", "Which link did I send you yesterday?"), ("assistant", w)])
+        await run(fx)
+        await withhold(client, (await message_of("up", p[0]))[0].id)
+        seen = {"withhold": await state("uo", o[1])}
+        await run(fx)
+        seen["later import"] = await state("uo", o[1])
+>       assert set(seen.values()) == {"held"}, seen
+E       AssertionError: {'withhold': 'readable', 'later import': 'readable'}
+E       assert {'readable'} == {'held'}
+E         
+E         Extra items in the left set:
+E         'readable'
+E         Extra items in the right set:
+E         'held'
+E         Use -v to get more diff
+
+tests/integration/test_skr4dc_generic_url_flows.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4dc_generic_url_flows.py::test_skr4dc_a_copy_of_a_withheld_private_link_is_held_outside_every_group[https://www.kinderwunschzentrum-muenchen.de/-True]
+FAILED tests/integration/test_skr4dc_generic_url_flows.py::test_skr4dc_a_copy_of_a_withheld_private_link_is_held_outside_every_group[https://anna-mueller-therapie.example.org/-True]
+2 failed, 1 passed in 4.58s

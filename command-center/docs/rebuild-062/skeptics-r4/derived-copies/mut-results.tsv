@@ -1,0 +1,12 @@
+fold_tail_translate_off	SURVIVED	202 passed in 59.14s	-
+fold_dotless_i_off	CAUGHT	1 failed, 8 passed in 0.21s	FAILED tests/unit/test_brain_carriers_r2_062.py::test_oci_every_relation_ignores_case_and_normalisation[tr-all caps]
+fold_i_dot_above_off	SURVIVED	202 passed in 62.22s (0:01:02)	-
+fold_first_translate_off	SURVIVED	202 passed in 59.55s	-
+unescape_surrogate_pair_off	SURVIVED	202 passed in 66.94s (0:01:06)	-
+literal_window_off	SURVIVED	202 passed in 69.60s (0:01:09)	-
+json_window_off	CAUGHT	1 failed, 85 passed in 0.57s	FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_a_snippet_window_cut_without_a_mark_is_a_carrier[apostrophe]
+quote_block_off	CAUGHT	1 failed, 71 passed in 0.48s	FAILED tests/unit/test_brain_derived3_062.py::test_13546_a_short_w_quoted_with_markers_in_a_session_search_result_is_identical
+prune_window_off	CAUGHT	1 failed, 142 passed in 1.87s	FAILED tests/property/test_hermes_derived3_lines.py::test_hermes_lines_the_product_shows_every_relation_the_oracle_demands
+parse_fail_rest_off	SURVIVED	202 passed in 66.15s (0:01:06)	-
+lead_prefix_off	SURVIVED	202 passed in 66.19s (0:01:06)	-
+masked_frag_off	CAUGHT	1 failed, 93 passed in 0.83s	FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_highlight_marks_read_as_masks_cut_and_part_of_included

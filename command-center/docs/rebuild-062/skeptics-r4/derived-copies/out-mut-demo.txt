@@ -1,0 +1,5 @@
+fold_i_dot_above_off         a str.lower() copy of a Turkish W ('İ'.lower() is 'i' + U+0307)                            product=['contains'] mutant=[]
+unescape_surrogate_pair_off  an ensure_ascii JSON preview of a W with an emoji, cut after it                            product=['cut'] mutant=[]
+fold_first_translate_off     a decomposed copy with a soft hyphen inside a combining sequence                           product=['contains'] mutant=[]
+literal_window_off           a cut JSON text (a stored or previewed session_search result) whose 'snippet' window ends inside W product=['cut'] mutant=[]
+parse_fail_rest_off          a JSON array tool result (ensure_ascii) stored with the Command Center's cut note (ends with ']') product=[] mutant=[]

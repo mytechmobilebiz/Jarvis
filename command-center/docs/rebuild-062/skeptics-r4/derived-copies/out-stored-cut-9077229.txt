@@ -1,0 +1,63 @@
+F.F                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_skr4dc_a_tool_result_stored_cut_inside_w_is_held[3800-True] _______
+
+client = <httpx.AsyncClient object at 0x7f9720fc6cf0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3639/test_skr4dc_a_tool_result_stor0')
+start = 3800, expect_cut = True
+
+    @pytest.mark.parametrize("start,expect_cut", [(3800, True), (3600, False)])
+    async def test_skr4dc_a_tool_result_stored_cut_inside_w_is_held(client, tmp_path, start, expect_cut):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        log = ("Step %03d of the export finished. " * 200)[:start] + W + " Ende der Ausgabe." * 40
+        p = conversation(db, "sp", T, [("user", W), ("assistant", "Noted.")])
+        o = conversation(db, "so", T + DAY, [("user", "Show me the export log."), ("assistant", "")])
+        bj.change(db, "UPDATE messages SET tool_calls = ? WHERE id = ?", json.dumps([{
+            "id": "call_log", "type": "function",
+            "function": {"name": "terminal", "arguments": json.dumps({"command": "cat export.log"})}}]), o[1])
+        t = bj.add_row(db, "so", "tool", log, T + DAY + 5, tool_call_id="call_log", tool_name="terminal")
+        await run(fx)
+        stored = (await message_of("so", t))[-1].content
+        assert len(stored) <= 4000 and (identity.fflat(W) not in identity.fflat(stored)) is expect_cut
+        await withhold(client, (await message_of("sp", p[0]))[0].id)
+        seen = {"withhold": "%s:%d" % (await state("so", t), await shown("so", t, W))}
+        await run(fx)
+        seen["later import"] = "%s:%d" % (await state("so", t), await shown("so", t, W))
+>       assert all(v.startswith("held") for v in seen.values()), seen
+E       AssertionError: {'withhold': 'readable:151', 'later import': 'readable:151'}
+E       assert False
+E        +  where False = all(<generator object test_skr4dc_a_tool_result_stored_cut_inside_w_is_held.<locals>.<genexpr> at 0x7f9720b832a0>)
+
+tests/integration/test_skr4dc_stored_cut_flows.py:61: AssertionError
+_______ test_skr4dc_a_tool_calls_arguments_stored_cut_inside_w_are_held ________
+
+client = <httpx.AsyncClient object at 0x7f971bc5a0d0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3639/test_skr4dc_a_tool_calls_argum0')
+
+    async def test_skr4dc_a_tool_calls_arguments_stored_cut_inside_w_are_held(client, tmp_path):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        p = conversation(db, "ap", T, [("user", LONG_W), ("assistant", "Noted.")])
+        o = conversation(db, "ao", T + DAY, [("user", "Send my note to Anna on Telegram."), ("assistant", "")])
+        bj.change(db, "UPDATE messages SET tool_calls = ? WHERE id = ?", json.dumps([{
+            "id": "call_send", "type": "function",
+            "function": {"name": "send_message", "arguments": json.dumps({"target": "telegram:anna", "message": LONG_W},
+                                                                         ensure_ascii=False)}}]), o[1])
+        bj.add_row(db, "ao", "tool", json.dumps({"success": True}), T + DAY + 5, tool_call_id="call_send",
+                   tool_name="send_message")
+        await run(fx)
+        await withhold(client, (await message_of("ap", p[0]))[0].id)
+        seen = {"withhold": "%s:%d" % (await state("ao", o[1]), await shown("ao", o[1], LONG_W, "calls"))}
+        await run(fx)
+        seen["later import"] = "%s:%d" % (await state("ao", o[1]), await shown("ao", o[1], LONG_W, "calls"))
+>       assert all(v.startswith("held") for v in seen.values()), seen
+E       AssertionError: {'withhold': 'readable:411', 'later import': 'readable:411'}
+E       assert False
+E        +  where False = all(<generator object test_skr4dc_a_tool_calls_arguments_stored_cut_inside_w_are_held.<locals>.<genexpr> at 0x7f971bd20790>)
+
+tests/integration/test_skr4dc_stored_cut_flows.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4dc_stored_cut_flows.py::test_skr4dc_a_tool_result_stored_cut_inside_w_is_held[3800-True]
+FAILED tests/integration/test_skr4dc_stored_cut_flows.py::test_skr4dc_a_tool_calls_arguments_stored_cut_inside_w_are_held
+2 failed, 1 passed in 5.43s

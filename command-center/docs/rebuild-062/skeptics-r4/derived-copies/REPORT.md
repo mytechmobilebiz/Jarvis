@@ -53,3 +53,20 @@ Own databases: skr4dc, skr4dc_cr, skr4dc2, skr4dc2_cr (dropped at the end).
   terminal row (Hermes's redact_terminal_output of W) READABLE at the withhold and after a later import, showing
   every word of W but the token; the group handoff of W (env_key, pw_assign, gh_token) held with evidence ['none'].
   F-R2 identical ("4 failed in 5.96s").
+
+## F-D (MEDIUM, RECON-22 not fail-closed): any bare URL is 'generic'
+- identity._GENERIC_URL matches scheme + ANY host (+ '/', a search/index/wiki path), though RECON-22 says 'a bare
+  common URL'. A withheld message that is a bare link to a private or sensitive site is generic: carrier_relations
+  drops identical/contains, so every copy outside its group stays readable.
+- test_skr4dc_generic_url_flows.py: a88ade7 "2 failed, 1 passed in 4.68s" ({'withhold': 'readable', 'later import':
+  'readable'} for https://www.kinderwunschzentrum-muenchen.de/ and https://anna-mueller-therapie.example.org/; the
+  control with a path is held). F-R2 identical ("2 failed, 1 passed in 4.58s").
+
+## F-E (HIGH, new; differs from RECON-87): the Command Center's own stored cut, landing inside W
+- mapping.cut appends '\n[… cut: the full text is in the JARVIS backup]'. The '[' before the '…' cut mark ends the
+  text in front of the mark, so no beginning of W is found (product and oracle). RECON-87 records W wholly past the
+  cut (nothing of W stored); here W's beginning IS stored and readable.
+- test_skr4dc_stored_cut_flows.py: a88ade7 "2 failed, 1 passed in 6.24s": an unrelated terminal result (W from
+  character 3,800) readable with W's first 151 folded characters at the withhold and after a later import; an
+  unrelated tool call whose arguments hold a long W (stored cut at 500) readable with 411 characters. Control (W
+  before the cut) held. F-R2 identical ("2 failed, 1 passed in 5.43s").
