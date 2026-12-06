@@ -92,6 +92,8 @@ M = {
  "F4:carrier_at_write_off": ([(IMP, "CARRIERS_AT_WRITE = True", "CARRIERS_AT_WRITE = False")], [CAR]),
  "F4:carrier_at_write_noscan": ([(REV, "            scan = scan.where(ArchiveMessage.session_id.in_(only))",
                                   "            scan = scan.where(ArchiveMessage.session_id.in_([]))")], [CAR]),
+ "F4:carrier_at_write_records": ([(IMP, "            await self.flush()  # this session's import records: the content a release covers (RECON-51) is known\n", "")],
+                                 [CAR]),
  "F4:carrier_at_write_other_session": ([(IMP, "candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id])",
                                          "candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id - 1])")],
                                        [CAR]),

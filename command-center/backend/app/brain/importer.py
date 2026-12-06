@@ -3007,6 +3007,7 @@ class Processor:
             # is held before the session's checkpoint commits it (the central sweep at the end held it only after a
             # commit had shown it); the same scan, texts and exemptions as that sweep (review.hold_carriers)
             from . import review
+            await self.flush()  # this session's import records: the content a release covers (RECON-51) is known
             got = await review.hold_carriers(
                 self.s, {g: t for g, t in self.w_texts.items() if t is not None}, actor=self.actor, cause="import",
                 candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id])

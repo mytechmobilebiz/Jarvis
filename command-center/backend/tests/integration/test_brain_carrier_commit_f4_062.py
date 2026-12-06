@@ -10,17 +10,20 @@ transaction wrote). Synthetic data only."""
 from __future__ import annotations
 
 import json
+import shutil
 
 import pytest
 
 from app.brain import identity
+from app.brain import importer as imp
 
 from .. import brain_jarvis as bj
 from ..property import cc_adapter
+from ..conftest import ADMIN
 from .test_brain_api import client  # noqa: F401 - client is a fixture
 from .test_brain_hold_r2_062 import readable_with, row_id
 from .test_brain_later_062 import holds
-from .test_brain_withhold_identity import DAY, T, conversation, message_of, run, secret, withhold
+from .test_brain_withhold_identity import ALL, DAY, T, _fresh_production, conversation, message_of, run, secret, withhold
 
 pytestmark = pytest.mark.usefixtures("clean_db")
 
@@ -86,3 +89,46 @@ async def test_f4_control_a_row_outside_every_family_with_no_withheld_words_is_w
     await run(fx)
     [row] = await message_of("cm_o", new)
     assert not row.withheld and other in row.content
+
+
+async def test_f4_recon88_a_release_decided_on_the_decision_backup_keeps_its_row_readable_on_live(client, fx, tmp_path):
+    """F4:carrier_at_write_records. The test copy's admin released (typed word) a carrier outside every family, decided
+    on the decision backup B; live stored the row from an earlier backup B0 (its history) and imports B with the
+    decisions file. The scan as the conversation is written reads the content a release covers from this import's own
+    records ('already imported' from B: RECON-51): the release covers the row, which stays readable as on the test
+    copy (an earlier version held it: live then held more than the test copy, A5)."""
+    mark = "zqcm90"
+    db = fx["db"]
+    ids = conversation(db, "cm_w", T, [("user", secret(mark)), ("assistant", "Noted.")])
+    conversation(db, "cm_o", T + DAY, [("user", "What did we agree about the vendor?")])
+    new = bj.add_row(db, "cm_o", "tool", _discover(secret(mark)), T + DAY + 5, tool_call_id="call_cm3",
+                     tool_name="session_search")
+    b0 = str(tmp_path / "b0.db")
+    shutil.copyfile(db, b0)
+    conversation(db, "cm_x", T + 2 * DAY, [("user", "Unrelated: the harbour schedule moves next Monday.")])
+    b = str(tmp_path / "b.db")
+    shutil.copyfile(db, b)
+    # the test copy: the decision backup B, the withhold, the admin's review (the carrier released with the typed word)
+    await run(fx)
+    await withhold(client, await row_id("cm_w", ids[0]))
+    [carrier] = await message_of("cm_o", new)
+    assert carrier.withheld
+    await bj.settle(fx, keep=False)  # the admin decides every hold below (Settle's included)
+    for mid, h in (await holds(client)).items():
+        if mid == carrier.id:
+            r = await client.post("/api/brain/holds/%d/release" % mid, json={"confirm": identity.CONFIRM_WORD})
+        else:
+            r = await client.post("/api/brain/holds/%d/keep" % mid)
+        assert r.status_code == 200, (mid, h, r.text)
+    await run(fx)
+    assert not (await message_of("cm_o", new))[0].withheld
+    out = tmp_path / "decisions.json"
+    await imp.decisions_export(str(out))
+    # live: B0 imported before any decision existed, then B with the decisions file
+    await _fresh_production()
+    shutil.copyfile(b0, db)
+    await run(fx)
+    shutil.copyfile(b, db)
+    await imp.run(bj.paths(fx), ALL, decisions=str(out), actor=ADMIN[0])
+    [row] = await message_of("cm_o", new)
+    assert not row.withheld and mark in row.content, (row.withheld, row.content[:80])

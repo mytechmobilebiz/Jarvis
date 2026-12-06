@@ -62,3 +62,8 @@ baseline	-	BASELINE	42 passed in 13.49s	-
 F4:carrier_at_write_off	app/brain/importer.py	CAUGHT	1 failed, 1 passed in 4.88s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
 F4:carrier_at_write_noscan	app/brain/review.py	CAUGHT	1 failed, 1 passed in 5.14s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
 F4:carrier_at_write_other_session	app/brain/importer.py	CAUGHT	1 failed, 1 passed in 5.22s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
+baseline	-	BASELINE	42 passed in 10.37s	-
+F4:carrier_at_write_off	app/brain/importer.py	CAUGHT	1 failed, 2 passed in 6.24s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
+F4:carrier_at_write_noscan	app/brain/review.py	CAUGHT	1 failed, 2 passed in 6.29s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
+F4:carrier_at_write_records	app/brain/importer.py	CAUGHT	1 failed, 2 passed in 6.73s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_release_decided_on_the_decision_backup_keeps_its_row_readable_on_live
+F4:carrier_at_write_other_session	app/brain/importer.py	CAUGHT	1 failed, 2 passed in 6.62s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
