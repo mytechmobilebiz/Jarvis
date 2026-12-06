@@ -1,0 +1,99 @@
+F....................................................................... [ 90%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+______________________________ test_oracle[13000] ______________________________
+
+seed = 13000
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3068/test_oracle_13000_0')
+client = <httpx.AsyncClient object at 0x7f9918c723c0>
+restore = <tests.property.test_oracle_properties._Restore object at 0x7f9918c72ba0>
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    async def test_oracle(seed, tmp_path, client, restore):
+        run = await scenario.run_seed(seed, tmp_path, client, restore)
+        _record(seed, run)
+>       assert not run.problems, "\n".join(run.problems + ["--- notes"] + run.notes + ["--- Hermes log"] + run.sim.log)
+E       AssertionError: B7 seed 13000: restore of a backup taken before X, removals, re-import: 10 rows differ: jarvis:message:20261102_000014_212413:68: (False, '-', '-', '211b710f00b0e8f5') -> None; jarvis:message:20261106_000042_e06512:69: (False, '-', '-', '8e31ab5dbe4921d9') -> (True, 'pending', 'new in a later backup', 'e3b0c44298fc1c14'); jarvis:message:uid:1f5563891d92593da4140830eaf9ef29: (False, '-', '-', 'e4502a9f96086824') -> (False, '-', '-', '211b710f00b0e8f5'); jarvis:message:uid:402f8c3e68835ee2f7d66f5c93c0239a: (False, '-', '-', 'e4502a9f96086824') -> (True, 'pending', 'new in a later backup', 'e3b0c44298fc1c14'); jarvis:message:uid:789d588f174abe6fe4ff6bc2836e777b: (False, '-', '-', '9c3219d9fd5c2721') -> (True, 'pending', 'new in a later backup', 'e3b0c44298fc1c14'); jarvis:message:uid:91e511449bb1ba05ae19d94be339d521: (False, '-', '-', '4df4a9280ca95772') -> (True, 'pending', 'new in a later backup', 'e3b0c44298fc1c14')
+E         --- notes
+E         arms: live_history=0 second_withhold=1 round4=0
+E         test copy after Settle: rollback copies read 5, of group conversations 0
+E         check_c test copy after Settle: group 3, recorded 3 (uncertain 0), carrier holds 0
+E         test copy after the review: rollback copies read 33, of group conversations 28
+E         check_c test copy after the review: group 3, recorded 3 (uncertain 0), carrier holds 0
+E         test copy after the second withhold: rollback copies read 33, of group conversations 28
+E         check_c test copy after the second withhold: group 3, recorded 3 (uncertain 0), carrier holds 0
+E         test copy after the second review: rollback copies read 58, of group conversations 53
+E         check_c test copy after the second review: group 3, recorded 3 (uncertain 0), carrier holds 0
+E         live after the decisions import: rollback copies read 0, of group conversations 0
+E         check_c live after the decisions import: group 3, recorded 3 (uncertain 0), carrier holds 0
+E         later backup 3: rollback copies read 0, of group conversations 0
+E         check_c later backup 3: group 3, recorded 3 (uncertain 0), carrier holds 0
+E         later backup 4: rollback copies read 1, of group conversations 0
+E         check_c later backup 4: group 3, recorded 3 (uncertain 0), carrier holds 1
+E         D-45: 2 family conversation(s) bound only by per-row carrier holds: 20261102_000014_212413 20261106_000042_e06512
+E         later backup X: rollback copies read 1, of group conversations 0
+E         check_c later backup X: group 3, recorded 3 (uncertain 0), carrier holds 1
+E         B6 exercised in 20261106_000042_e06512: 200, 4 rows released
+E         later backup X after the review and the next import: rollback copies read 7, of group conversations 0
+E         check_c later backup X after the review and the next import: group 3, recorded 3 (uncertain 0), carrier holds 1
+E         rollback of the X run refused: later import runs depend on run 4: roll them back first, newest first
+E         live at the end: rollback copies read 0, of group conversations 0
+E         check_c live at the end: group 3, recorded 3 (uncertain 0), carrier holds 1
+E         --- Hermes log
+E         session 20261101_000007_1ae307 cli parent=None cfg=[]
+E         append 20261101_000007_1ae307 {'user': 1, 'answer': 2}
+E         append 20261101_000007_1ae307 {'user': 3, 'call': 4, 'tool': 5, 'answer': 6}
+E         append 20261101_000007_1ae307 {'user': 7, 'call': 8, 'tool': 9, 'answer': 10}
+E         append 20261101_000007_1ae307 {'user': 11, 'answer': 12}
+E         session 20261102_000014_212413 telegram parent=None cfg=[]
+E         append 20261102_000014_212413 {'user': 13, 'call': 14, 'tool': 15, 'answer': 16}
+E         append 20261102_000014_212413 {'user': 17, 'answer': 18}
+E         append 20261102_000014_212413 {'user': 19, 'answer': 20}
+E         prune 20261101_000007_1ae307 6 -> twin 21
+E         compact 20261102_000014_212413 head 3 tail 0 restate row -> [22, 23, 24, 25, 26]
+E         backup 0 tc2 sha da2168d630a0 rows 26
+E         append 20261101_000007_1ae307 {'user': 27, 'answer': 28}
+E         append 20261101_000007_1ae307 {'user': 29, 'answer': 30}
+E         session 20261103_000021_d7a6a2 cli parent=20261101_000007_1ae307 cfg=['_compressed_from']
+E         rotate 20261101_000007_1ae307 -> 20261103_000021_d7a6a2 head 2 tail 3 donor False marker True cfg ['_compressed_from'] rows [31, 32, 33, 34, 35, 36]
+E         session 20261104_000028_4be6ab cli parent=20261103_000021_d7a6a2 cfg=['_compressed_from']
+E         rotate 20261103_000021_d7a6a2 -> 20261104_000028_4be6ab head 2 tail 4 donor True marker True cfg ['_compressed_from'] rows [37, 38, 39, 40, 41, 42, 43]
+E         replace 20261102_000014_212413 archive_dropped=False drop_last=False kept 5
+E         session 20261105_000035_1bfadf cli parent=20261104_000028_4be6ab cfg=['_compressed_from']
+E         rotate 20261104_000028_4be6ab -> 20261105_000035_1bfadf head 2 tail 2 donor True marker True cfg ['_compressed_from'] rows [49, 50, 51, 52, 53]
+E         delete 20261105_000035_1bfadf
+E         undo 20261102_000014_212413 [48]
+E         cli_retry 20261102_000014_212413 (row 44) -> {'user': 54, 'answer': 55}
+E         backup 1 tc11 sha 3f71df11055e rows 37
+E         session 20261106_000042_e06512 telegram parent=20261102_000014_212413 cfg=['_compressed_from']
+E         rotate 20261102_000014_212413 -> 20261106_000042_e06512 head 0 tail 1 donor True marker True cfg ['_compressed_from'] rows [56, 57]
+E         compact 20261106_000042_e06512 head 0 tail 1 restate carrier -> [58, 59]
+E         backup 2 decision sha 66a0e233e797 rows 41
+E         WITHHOLD cc 24 = 20261101_000007_1ae307:27 'Please rewrite the newsletter draft when you have '
+E         WITHHOLD cc 39 = 20261104_000028_4be6ab:41 'Quick summary of the newsletter draft: on track, n'
+E         undo 20261106_000042_e06512 []
+E         checkpoint 0
+E         append 20261106_000042_e06512 {'user': 60, 'answer': 61}
+E         backup 3 x1 sha e9f84e969395 rows 43
+E         append 20261106_000042_e06512 {'user': 62, 'answer': 63}
+E         delete 20261104_000028_4be6ab
+E         append 20261106_000042_e06512 {'user': 64, 'call': 65, 'tool': 66, 'answer': 67}
+E         prune 20261102_000014_212413 55 -> twin 68
+E         backup 4 x5 sha 3c2677b85ff1 rows 43
+E         prune 20261106_000042_e06512 66 -> twin 69
+E         append 20261106_000042_e06512 {'user': 70, 'answer': 71}
+E         session 20261107_000049_100335 telegram parent=None cfg=[]
+E         append 20261107_000049_100335 {'user': 72, 'call': 73, 'tool': 74, 'answer': 75}
+E         session 20261108_000056_00f539 telegram parent=20261107_000049_100335 cfg=['_branched_from']
+E         gateway_branch 20261107_000049_100335 -> 20261108_000056_00f539
+E         cli_retry 20261108_000056_00f539 (row 76) -> {'user': 80, 'answer': 81}
+E         cli_retry 20261108_000056_00f539 (row 80) -> {'user': 82, 'answer': 83}
+E         append 20261106_000042_e06512 {'user': 84, 'answer': 85}
+E         backup 5 later sha ab937fe36cbe rows 60
+E       assert not ["B7 seed 13000: restore of a backup taken before X, removals, re-import: 10 rows differ: jarvis:message:20261102_0000...d94be339d521: (False, '-', '-', '4df4a9280ca95772') -> (True, 'pending', 'new in a later backup', 'e3b0c44298fc1c14')"]
+E        +  where ["B7 seed 13000: restore of a backup taken before X, removals, re-import: 10 rows differ: jarvis:message:20261102_0000...d94be339d521: (False, '-', '-', '4df4a9280ca95772') -> (True, 'pending', 'new in a later backup', 'e3b0c44298fc1c14')"] = Run(seed=13000, sim=<tests.property.hermes_sim.Sim object at 0x7f9918c72e40>, profile='/tmp/pytest-of-root/pytest-3068...6a2:35', 'jarvis:message:uid:19d61f764bd54dad60738e3a909d02fd', 'jarvis:message:20261102_000014_212413:26'}}, scope=[]).problems
+
+tests/property/test_oracle_properties.py:125: AssertionError
+=========================== short test summary info ============================
+FAILED tests/property/test_oracle_properties.py::test_oracle[13000] - Asserti...
+1 failed, 79 passed, 3 deselected in 4173.00s (1:09:32)
