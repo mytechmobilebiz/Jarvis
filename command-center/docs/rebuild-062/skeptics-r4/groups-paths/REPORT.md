@@ -17,3 +17,12 @@ Own databases: skr4gp(+_cr), skr4gp2(+_cr) in cc-test-pg. Runner: run.sh <db> <c
   release-unrelated (one click) releases its rows.
 - gp1c: FAIL. ... and after the next import (backup in hand: O 'uncertain') the one-click-released rows are readable.
 - gp2 (live with extra history, dangling form), gp3/3b/3c (second orphaned rotation chains): pass on F-R3, fail on F-R2.
+
+## Status update (resume pointers)
+- [x] mutation audit: mut.py, all-mutants.tsv (33 mutants; survivors listed in the hand-back), broad-targets.txt
+- [x] closers for gp4:hold_uncertain_released_untrusted: test_skr4_gp_mutant_closers.py (pass on F-R3 AND on the mutant: compensated)
+- [x] probes batch 2: gp4 restore (pass), gp6 partial copies (pass)
+- [ ] full remaining brain integration + property on gp4:hold_uncertain_released_untrusted (mutfull-*.txt)
+- Final runs: final-fr3.txt "4 failed, 13 passed in 25.39s"; final-fr2.txt "11 failed, 6 passed in 23.98s"
+- Finding GP-1 (MEDIUM): data stored before F1 (no hermes_parent_gone / marker_parent_gone): gp1, gp1b, gp1c fail on
+  F-R3 and F-R2 (probes-fr3-gp1-full.txt).

@@ -1,0 +1,38 @@
+gp4:joined_past_parent_off	app/brain/groups.py	CAUGHT	1 failed, 3 passed in 0.78s	tests/unit/test_brain_groups.py::test_uncertain_a_parent_that_does_not_resolve_makes_the_conversation_uncertain
+gp4:conflict_claims_off	app/brain/groups.py	CAUGHT	1 failed, 3 passed in 0.17s	tests/unit/test_brain_groups.py::test_uncertain_a_parent_that_does_not_resolve_makes_the_conversation_uncertain
+gp4:j8_weak_off	app/brain/groups.py	CAUGHT	1 failed, 7 passed in 0.17s	tests/unit/test_brain_groups.py::test_two_copies_of_one_origin_are_weak_evidence_for_each_other
+gp4:j8_min_one	app/brain/groups.py	CAUGHT	1 failed, 7 passed in 0.18s	tests/unit/test_brain_groups.py::test_two_copies_of_one_origin_are_weak_evidence_for_each_other
+gp4:j8_one_row_member	app/brain/groups.py	CAUGHT	1 failed, 7 passed in 0.17s	tests/unit/test_brain_groups.py::test_two_copies_of_one_origin_are_weak_evidence_for_each_other
+gp4:provenance_weak_member	app/brain/groups.py	CAUGHT	1 failed, 7 passed in 0.17s	tests/unit/test_brain_groups.py::test_two_copies_of_one_origin_are_weak_evidence_for_each_other
+gp4:reset_copies_member	app/brain/groups.py	CAUGHT	1 failed, 11 passed in 0.28s	tests/unit/test_brain_groups.py::test_a_reset_with_copied_looking_rows_never_joins_by_copied_history
+gp4:closure_edge_uncertain_off	app/brain/groups.py	CAUGHT	1 failed, 7 passed in 0.19s	tests/unit/test_brain_groups.py::test_two_copies_of_one_origin_are_weak_evidence_for_each_other
+gp4:merged_uncertain_wins_off	app/brain/groups.py	CAUGHT	1 failed, 15 passed in 0.19s	tests/unit/test_brain_groups.py::test_a_recorded_group_forgets_nothing_and_an_uncertain_member_stays_uncertain
+gp4:record_uncertain_update_off	app/brain/groups.py	CAUGHT	1 failed, 99 passed in 5.35s	tests/integration/test_brain_groups_d1_062.py::test_uncertain_a_parent_that_does_not_resolve_is_held_never_one_click_and_the_export_waits
+gp4:unanchored_unknown_parent_off	app/brain/groups.py	CAUGHT	1 failed, 7 passed in 0.16s	tests/unit/test_brain_groups.py::test_two_copies_of_one_origin_are_weak_evidence_for_each_other
+gp4:archive_two_parents_flag_off	app/brain/groups.py	SURVIVED	169 passed in 76.01s (0:01:16)	
+gp4:archive_orphan_flag_off	app/brain/groups.py	CAUGHT	1 failed, 115 passed in 22.41s	tests/integration/test_brain_groups_inherited_062.py::test_skc3_n1_an_orphaned_rotation_with_an_inherited_delegate_marker_is_one_conversation_with_its_parent[w_in_orphaned_rotation]
+gp4:backup_orphan_off	app/brain/groups.py	CAUGHT	1 failed, 122 passed in 30.07s	tests/integration/test_brain_groups_orphans_f1_062.py::test_f1_n1_orphan_fork_marker_withhold_before_the_orphaning_backup[True-_delegate_from]
+gp4:backup_conflict_off	app/brain/groups.py	CAUGHT	1 failed, 105 passed in 12.02s	tests/integration/test_brain_groups_d1_062.py::test_a_marker_naming_a_withheld_conversation_joins_in_the_import_that_first_sees_it
+gp4:copy_position_strict	app/brain/groups.py	SURVIVED	169 passed in 75.91s (0:01:15)	
+gp4:copy_position_backup_strict	app/brain/groups.py	SURVIVED	169 passed in 75.57s (0:01:15)	
+gp4:copied_up_off	app/brain/groups.py	CAUGHT	1 failed, 8 passed in 0.77s	tests/unit/test_brain_groups.py::test_j8_an_unanchored_conversation_with_two_copied_rows_joins_one_row_is_uncertain
+gp4:reset_down_only	app/brain/groups.py	CAUGHT	1 failed, 2 passed in 0.16s	tests/unit/test_brain_groups.py::test_j1_to_j4_continuations_branches_and_resets_link_both_ways
+gp4:shared_uid_edges_off	app/brain/groups.py	CAUGHT	1 failed, 13 passed in 0.17s	tests/unit/test_brain_groups.py::test_j9_a_shared_uid_joins_its_conversation
+gp4:refresh_stored_off	app/brain/groups.py	CAUGHT	1 failed, 159 passed in 66.13s (0:01:06)	tests/integration/test_brain_hold_r2_062.py::test_hgr_a_release_under_one_group_never_frees_a_row_of_two
+gp4:hold_group_no_key_skip	app/brain/groups.py	SURVIVED	169 passed in 75.39s (0:01:15)	
+gp4:hold_uncertain_released_untrusted	app/brain/groups.py	SURVIVED	169 passed in 75.86s (0:01:15)	
+gp4:siblings_parent_gone_conflict_off	app/brain/groups.py	SURVIVED	169 passed in 75.62s (0:01:15)	
+gp4:marker_doubt_any_orphan	app/brain/groups.py	CAUGHT	1 failed, 17 passed in 0.19s	tests/unit/test_brain_groups.py::test_f1_a_marker_naming_no_conversation_hermes_holds_is_an_uncertain_link
+gp4:imp_orphan_flag_off	app/brain/importer.py	CAUGHT	1 failed, 115 passed in 22.99s	tests/integration/test_brain_groups_inherited_062.py::test_skc3_n1_an_orphaned_rotation_with_an_inherited_delegate_marker_is_one_conversation_with_its_parent[w_in_orphaned_rotation]
+gp4:imp_two_parents_flag_off	app/brain/importer.py	SURVIVED	169 passed in 73.59s (0:01:13)	
+gp4:imp_lineage_forgotten	app/brain/importer.py	SURVIVED	169 passed in 76.42s (0:01:16)	
+gp4:imp_parent_forgotten	app/brain/importer.py	SURVIVED	169 passed in 76.60s (0:01:16)	
+gp4:imp_marker_links_copied_too	app/brain/importer.py	CAUGHT	1 failed, 114 passed in 22.82s	tests/integration/test_brain_groups_inherited_062.py::test_a_rotation_that_inherited_delegate_from_is_one_conversation_with_its_sub_agent[w_in_sub_agent]
+gp4:imp_child_link_off	app/brain/importer.py	CAUGHT	1 failed, 98 passed in 3.59s	tests/integration/test_brain_groups_d1_062.py::test_a_delegated_sub_agent_and_a_reset_join_and_their_links_are_recorded
+gp4:src_conflict_copied_ok	app/brain/source.py	SURVIVED	169 passed in 83.20s (0:01:23)	
+gp4:src_compressed_before_fork	app/brain/source.py	CAUGHT	1 failed, 88 passed in 0.42s	tests/unit/test_brain_source_markers.py::test_a_fork_marker_counts_only_when_it_names_the_sessions_own_parent[reset_with_inherited_compressed]
+gp4:hold_uncertain_released_untrusted	app/brain/groups.py	SURVIVED	994 passed, 18 skipped, 2 deselected in 282.56s (0:04:42)	
+gp4:imp_lineage_forgotten	app/brain/importer.py	SURVIVED	994 passed, 18 skipped, 2 deselected in 279.46s (0:04:39)	
+gp4:archive_two_parents_flag_off	app/brain/groups.py	SURVIVED	994 passed, 18 skipped, 2 deselected in 280.66s (0:04:40)	
+gp4:imp_two_parents_flag_off	app/brain/importer.py	SURVIVED	994 passed, 18 skipped, 2 deselected in 282.17s (0:04:42)	
+gp4:imp_parent_forgotten	app/brain/importer.py	SURVIVED	994 passed, 18 skipped, 2 deselected in 268.08s (0:04:28)	

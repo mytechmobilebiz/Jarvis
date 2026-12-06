@@ -1,0 +1,104 @@
+FFFFFFFFFFF......                                                        [100%]
+=================================== FAILURES ===================================
+_ test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold[copied_rows] __
+tests/integration/test_skr4_gp_probes.py:165: in test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold
+    assert await readable_rows("pwd") == [], await group()
+E   AssertionError: {'pwd2': ('withheld_here', 'member')}
+E   assert ['Work out th...lars a year.'] == []
+E     
+E     Left contains 2 more items, first extra item: 'Work out the deal value.'
+E     Use -v to get more diff
+_ test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold[no_rows_copied] _
+tests/integration/test_skr4_gp_probes.py:165: in test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold
+    assert await readable_rows("pwd") == [], await group()
+E   AssertionError: {'pwd2': ('withheld_here', 'member')}
+E   assert ['Work out th...lars a year.'] == []
+E     
+E     Left contains 2 more items, first extra item: 'Work out the deal value.'
+E     Use -v to get more diff
+____ test_gp1b_pre_f1_marker_gone_orphan_is_a_member_released_in_one_click _____
+tests/integration/test_skr4_gp_probes.py:187: in test_gp1b_pre_f1_marker_gone_orphan_is_a_member_released_in_one_click
+    assert found.get("pm_o", ("", ""))[1] == "uncertain" and not released, (found, r.status_code, r.text)
+E   AssertionError: ({'pm_o': ('delegated', 'member'), 'pm_p': ('withheld_here', 'member')}, 200, '{"session":2,"released":[3,4],"note":"their text comes back at the next import of a backup holding them"}')
+E   assert ('member' == 'uncertain'
+E     
+E     - uncertain
+E     + member)
+__________ test_gp2_live_extra_history_dangling_rotation[copied_rows] __________
+tests/integration/test_skr4_gp_probes.py:220: in test_gp2_live_extra_history_dangling_rotation
+    assert await readable_rows("lvd") == [], await group()
+E   AssertionError: {'lvd2': ('withheld_here', 'member')}
+E   assert ['Work out th...lars a year.'] == []
+E     
+E     Left contains 2 more items, first extra item: 'Work out the deal value.'
+E     Use -v to get more diff
+________ test_gp2_live_extra_history_dangling_rotation[no_rows_copied] _________
+tests/integration/test_skr4_gp_probes.py:220: in test_gp2_live_extra_history_dangling_rotation
+    assert await readable_rows("lvd") == [], await group()
+E   AssertionError: {'lvd2': ('withheld_here', 'member')}
+E   assert ['Work out th...lars a year.'] == []
+E     
+E     Left contains 2 more items, first extra item: 'Work out the deal value.'
+E     Use -v to get more diff
+__________ test_gp3_second_orphaned_rotation_of_the_undecided_orphan ___________
+tests/integration/test_skr4_gp_probes.py:246: in test_gp3_second_orphaned_rotation_of_the_undecided_orphan
+    assert await readable_rows("sqd2") == [] and await readable_rows("sqd3") == [], found
+E   AssertionError: {'sqd': ('withheld_here', 'member')}
+E   assert (['[CONTEXT CO...rgin for sq?'] == []
+E     
+E     Left contains 2 more items, first extra item: '[CONTEXT COMPACTION] Summary of earlier turns.'
+E     Use -v to get more diff)
+______________________ test_gp3b_dangling_second_rotation ______________________
+tests/integration/test_skr4_gp_probes.py:265: in test_gp3b_dangling_second_rotation
+    assert await readable_rows("srd2") == [] and await readable_rows("srd3") == [], found
+E   AssertionError: {'srd': ('withheld_here', 'member')}
+E   assert (['[CONTEXT CO...rgin for sr?'] == []
+E     
+E     Left contains 2 more items, first extra item: '[CONTEXT COMPACTION] Summary of earlier turns.'
+E     Use -v to get more diff)
+_____________ test_gp3c_w_in_latest_rotation_reaches_the_sub_agent _____________
+tests/integration/test_skr4_gp_probes.py:285: in test_gp3c_w_in_latest_rotation_reaches_the_sub_agent
+    assert await readable_rows("std2") == [] and await readable_rows("std") == [], found
+E   AssertionError: {'std3': ('withheld_here', 'member')}
+E   assert (['[CONTEXT CO...rgin for st?'] == []
+E     
+E     Left contains 2 more items, first extra item: '[CONTEXT COMPACTION] Summary of earlier turns.'
+E     Use -v to get more diff)
+_ test_gp1c_pre_f1_one_click_released_orphan_rows_readable_after_the_next_import _
+tests/integration/test_skr4_gp_probes.py:308: in test_gp1c_pre_f1_one_click_released_orphan_rows_readable_after_the_next_import
+    assert found["pn_o"][1] == "uncertain", found  # the backup in hand: uncertain
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: {'pn_o': ('delegated', 'member'), 'pn_p': ('withheld_here', 'member')}
+E   assert 'member' == 'uncertain'
+E     
+E     - uncertain
+E     + member
+_ test_gp4_restore_before_the_orphaning_backup_keeps_the_sub_agent_held[orphan_summary_rotation] _
+tests/integration/test_skr4_gp_probes.py:337: in test_gp4_restore_before_the_orphaning_backup_keeps_the_sub_agent_held
+    assert await readable_rows("rsd") == [], before
+E   AssertionError: {'rsd2': ('withheld_here', 'member')}
+E   assert ['Work out th...lars a year.'] == []
+E     
+E     Left contains 2 more items, first extra item: 'Work out the deal value.'
+E     Use -v to get more diff
+_ test_gp4_restore_before_the_orphaning_backup_keeps_the_sub_agent_held[dangling_summary_rotation] _
+tests/integration/test_skr4_gp_probes.py:337: in test_gp4_restore_before_the_orphaning_backup_keeps_the_sub_agent_held
+    assert await readable_rows("rsd") == [], before
+E   AssertionError: {'rsd2': ('withheld_here', 'member')}
+E   assert ['Work out th...lars a year.'] == []
+E     
+E     Left contains 2 more items, first extra item: 'Work out the deal value.'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold[copied_rows]
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold[no_rows_copied]
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp1b_pre_f1_marker_gone_orphan_is_a_member_released_in_one_click
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp2_live_extra_history_dangling_rotation[copied_rows]
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp2_live_extra_history_dangling_rotation[no_rows_copied]
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp3_second_orphaned_rotation_of_the_undecided_orphan
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp3b_dangling_second_rotation
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp3c_w_in_latest_rotation_reaches_the_sub_agent
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp1c_pre_f1_one_click_released_orphan_rows_readable_after_the_next_import
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp4_restore_before_the_orphaning_backup_keeps_the_sub_agent_held[orphan_summary_rotation]
+FAILED tests/integration/test_skr4_gp_probes.py::test_gp4_restore_before_the_orphaning_backup_keeps_the_sub_agent_held[dangling_summary_rotation]
+11 failed, 6 passed in 23.98s

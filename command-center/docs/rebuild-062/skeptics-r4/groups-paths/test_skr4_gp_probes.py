@@ -307,3 +307,76 @@ async def test_gp1c_pre_f1_one_click_released_orphan_rows_readable_after_the_nex
     found = await group()
     assert found["pn_o"][1] == "uncertain", found  # the backup in hand: uncertain
     assert await readable_rows("pn_o") == [], found  # ... but its rows were freed by one click
+
+
+# --- 4. Restore (restore.ps1: a dump, the removals-only file, the re-import) ----------------------------------------
+
+from .test_brain_contract_062 import restore_point  # noqa: E402,F401 - a fixture
+
+
+@pytest.mark.parametrize("shape", ["orphan_summary_rotation", "dangling_summary_rotation"])
+async def test_gp4_restore_before_the_orphaning_backup_keeps_the_sub_agent_held(client, fx, tmp_path, restore_point,
+                                                                                shape):
+    """b1: P and its sub-agent D (the private answer); restore point; b2: D's rotation D2 (summary only, inherited
+    _delegate_from: P), D gone from Hermes, D2 detached (orphan) or left naming D (dangling). W withheld in D2 (D is
+    uncertain or a member in its group). Restore to the point (D2 not stored there, no F1 flag), the removals-only file:
+    D's rows are never readable, after the file and after the re-import of b2."""
+    db = fx["db"]
+    b1_sub_agent(db, "rs")
+    await run(fx)
+    restore_point.take()
+    bj.change(db, "UPDATE sessions SET end_reason = 'compression' WHERE id = 'rsd'")
+    bj.add_session(db, "rsd2", started=T + 2 * DAY, parent="rsd", model_config={"_delegate_from": "rsp"},
+                   title="Rotation")
+    bj.add_row(db, "rsd2", "assistant", "[CONTEXT COMPACTION] Summary of earlier turns.", T + 2 * DAY + 1, uid=False)
+    w = bj.add_row(db, "rsd2", "user", "And the margin, %s?" % secret("zqrs"), T + 2 * DAY + 5, uid=False)
+    forget(db, "rsd", orphan="rsd2" if shape == "orphan_summary_rotation" else "")
+    await run(fx)
+    await withhold(client, (await message_of("rsd2", w))[0].id)
+    before = await group()
+    assert await readable_rows("rsd") == [], before
+    removals = tmp_path / "removals.json"
+    await imp.decisions_export(str(removals), removals_only=True)
+    await restore_point.restore()
+    await imp.decisions_apply(str(removals), None, actor=None, apply=True, removals_only=True)
+    assert await readable_rows("rsd") == [], (before, await group())
+    await run(fx)
+    assert await readable_rows("rsd") == [], (before, await group())
+    assert await readable_rows("rsd2") == [] or all("zqrs" not in r for r in await readable_rows("rsd2"))
+
+
+# --- 5. Partial copies (J8) -------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("copied", [1, 2])
+@pytest.mark.parametrize("where", ["w_in_parent", "w_in_orphan"])
+async def test_gp6_partial_copy_orphan_without_marker(client, fx, copied, where):
+    """An older Hermes rotates D (no markers at all) into D2, carrying only `copied` of D's rows with their times (the
+    rest of the handoff was rewritten: Hermes stamps those rows with the publish time), then D leaves Hermes and D2 is
+    detached. One copied row: D2 and D are 'uncertain' for each other (held, never one click); two: members."""
+    db = fx["db"]
+    d = conversation(db, "pc_d", T, [("user", "Price the renewal."), ("assistant", secret("zqpc")),
+                                     ("user", "And the discount?"), ("assistant", "Ten percent off list.")], uid=False)
+    await run(fx)
+    bj.change(db, "UPDATE sessions SET end_reason = 'compression' WHERE id = 'pc_d'")
+    bj.add_session(db, "pc_d2", started=T + DAY, parent="pc_d", title="Rotation")
+    src = bj.rows(db, "pc_d")
+    for r in src[:copied]:
+        bj.add_row(db, "pc_d2", r["role"], r["content"], r["timestamp"], uid=False)
+    bj.add_row(db, "pc_d2", "assistant", "[CONTEXT COMPACTION] Summary of the renewal pricing.", T + DAY + 1, uid=False)
+    w2 = bj.add_row(db, "pc_d2", "user", "Send the quote, it is %s." % secret("zqpc2"), T + DAY + 5, uid=False)
+    forget(db, "pc_d", orphan="pc_d2")
+    await run(fx)
+    if where == "w_in_parent":
+        await withhold(client, (await message_of("pc_d", d[1]))[0].id)
+        other = "pc_d2"
+    else:
+        await withhold(client, (await message_of("pc_d2", w2))[0].id)
+        other = "pc_d"
+    found = await group()
+    assert await readable_rows(other) == [], found
+    if copied == 1:
+        assert found[other][1] == "uncertain", found
+        await as_(client, "admin+")
+        r = await client.post("/api/brain/sessions/%d/holds/release-unrelated" % await session_pk(other))
+        assert r.status_code != 200 or not r.json().get("released"), r.text
