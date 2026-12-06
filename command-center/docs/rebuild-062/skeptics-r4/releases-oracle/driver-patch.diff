@@ -1,0 +1,25 @@
+--- /home/user/Jarvis/.worktrees/brain-062C/command-center/docs/rebuild-062/progress/C1-mutation/driver.py	2026-12-06 06:11:55.090694601 +0000
++++ skr4ro-mut-drv/progress-copy/C1-mutation/driver.py	2026-12-06 15:35:09.155246700 +0000
+@@ -25,7 +25,7 @@
+ S = os.path.dirname(os.path.abspath(__file__))
+ PY = "/home/user/rebuild/venv/bin/python"
+ HERMES = "/home/user/rebuild/hermes-src/h-b1a6350602383fdbed9b0bd0eb15d86eaa335da8"
+-SCRATCH = os.environ.get("C1_SCRATCH", "/tmp/claude-0/-home-user-Jarvis/1ab9c1cb-df4c-59f4-ae56-b5ac930a43fd/scratchpad/c1")
++SCRATCH = os.environ.get("C1_SCRATCH", "/home/user/rebuild/skr4ro-mut-drv/scratch")
+ CUT = re.compile(r"^(only|which|py) = sys\.argv", re.M)
+ 
+ SOURCES = [  # (step, driver script relative to progress/)
+@@ -65,8 +65,11 @@
+ 
+ 
+ def _rel(f):
+-    b = os.path.join(WT, "backend") + "/"
+-    return f[len(b):] if f.startswith(b) else f
++    for b in (os.path.join(WT, "backend") + "/", "/home/user/Jarvis/.worktrees/brain-062C/command-center/backend/"):
++        if f.startswith(b):
++            return f[len(b):]
++    assert not f.startswith("/"), f  # skeptic r4: never write outside the scratch copy
++    return f
+ 
+ 
+ def _f3_tests():

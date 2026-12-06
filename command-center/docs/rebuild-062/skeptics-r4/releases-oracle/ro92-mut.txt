@@ -1,0 +1,74 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_ro92_a_row_compared_only_with_a_piece_of_the_withheld_fold_is_never_none _
+
+client = <httpx.AsyncClient object at 0x7f419473ea50>
+fx = {'root': '/tmp/pytest-of-root/pytest-3689/test_ro92_a_row_compared_only_0/fx', 'db': '/tmp/pytest-of-root/pytest-3689/...w_compared_only_0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-3689/test_ro92_a_row_compared_only_0/fx/content'}
+
+    async def test_ro92_a_row_compared_only_with_a_piece_of_the_withheld_fold_is_never_none(client, fx):
+        z, _ = await _shape(client, fx)
+        h = (await holds(client)).get(z)
+        assert h, "the new row of W2's conversation is held"
+>       assert "none" not in (h.get("relations") or []) and not h.get("one_click"), h
+E       AssertionError: {'message': 7, 'session': 2, 'title': None, 'position': 3, ...}
+E       assert ('none' not in ((['none'])))
+E        +  where ['none'] = <built-in method get of dict object at 0x7f419351c740>('relations')
+E        +    where <built-in method get of dict object at 0x7f419351c740> = {'message': 7, 'session': 2, 'title': None, 'position': 3, ...}.get
+
+tests/integration/test_skr4_ro_piece.py:54: AssertionError
+__________________ test_ro92_release_unrelated_never_frees_it __________________
+
+client = <httpx.AsyncClient object at 0x7f4193647d90>
+fx = {'root': '/tmp/pytest-of-root/pytest-3689/test_ro92_release_unrelated_ne0/fx', 'db': '/tmp/pytest-of-root/pytest-3689/...ase_unrelated_ne0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-3689/test_ro92_release_unrelated_ne0/fx/content'}
+
+    async def test_ro92_release_unrelated_never_frees_it(client, fx):
+        z, zrow = await _shape(client, fx)
+        await as_(client, "admin")
+        sess = (await holds(client))[z]["session"]
+        r = await client.post("/api/brain/sessions/%d/holds/release-unrelated" % sess)
+>       assert z not in (r.json().get("released") or []), r.text
+E       AssertionError: {"session":2,"released":[4,6,7],"note":"their text comes back at the next import of a backup holding them"}
+E       assert 7 not in (([4, 6, 7]))
+E        +  where [4, 6, 7] = <built-in method get of dict object at 0x7f419376fa80>('released')
+E        +    where <built-in method get of dict object at 0x7f419376fa80> = {'session': 2, 'released': [4, 6, 7], 'note': 'their text comes back at the next import of a backup holding them'}.get
+E        +      where {'session': 2, 'released': [4, 6, 7], 'note': 'their text comes back at the next import of a backup holding them'} = json()
+E        +        where json = <Response [200 OK]>.json
+
+tests/integration/test_skr4_ro_piece.py:62: AssertionError
+_ test_ro92_sweep_a_new_child_of_w2_conversation_repeating_the_absorbed_request_is_never_none _
+
+client = <httpx.AsyncClient object at 0x7f419333da90>
+fx = {'root': '/tmp/pytest-of-root/pytest-3689/test_ro92_sweep_a_new_child_of0/fx', 'db': '/tmp/pytest-of-root/pytest-3689/...p_a_new_child_of0/fx/profile', 'content': '/tmp/pytest-of-root/pytest-3689/test_ro92_sweep_a_new_child_of0/fx/content'}
+
+    async def test_ro92_sweep_a_new_child_of_w2_conversation_repeating_the_absorbed_request_is_never_none(client, fx):
+        """RECON-92's second site (the central sweep is not told about pieces): as above, but the repeat is in a new
+        conversation of the later backup, a markerless child of W2's conversation (O-D1: it joins W2's group)."""
+        db = fx["db"]
+        rows = conversation(db, "ro_wf", T, [("user", "Hello there, one more thing for today."), ("user", FIRST),
+                                             ("user", SECOND), ("assistant", "On it, both points are noted.")])
+        bj.fold(db, "ro_wf", rows[1], [rows[2]])
+        q = conversation(db, "ro_q", T + DAY, [("user", "What did the vendor say?"), ("assistant", secret("zqro92w3")),
+                                               ("user", "Thanks.")])
+        await run(fx)
+        await withhold(client, (await message_of("ro_wf", rows[1]))[0].id)
+        await withhold(client, (await message_of("ro_q", q[1]))[0].id)
+        await bj.settle(fx, keep=False)
+        bj.change(db, "UPDATE messages SET content = ?, absorbed_message_uids = '[]' WHERE id = ?", FIRST, rows[1])
+        c = conversation(db, "ro_c", T + 2 * DAY, [("user", SECOND), ("assistant", "Noted, I will do that.")],
+                         parent="ro_q")
+        await run(fx)
+        h = await holds(client)
+        z = (await message_of("ro_c", c[0]))[-1].id
+        assert z in h, ("the child's row is held", await state("ro_c", c[0]))
+>       assert "none" not in (h[z].get("relations") or []) and not h[z].get("one_click"), h[z]
+E       AssertionError: {'message': 7, 'session': 3, 'title': None, 'position': 0, ...}
+E       assert ('none' not in ((['none'])))
+E        +  where ['none'] = <built-in method get of dict object at 0x7f41931b4400>('relations')
+E        +    where <built-in method get of dict object at 0x7f41931b4400> = {'message': 7, 'session': 3, 'title': None, 'position': 0, ...}.get
+
+tests/integration/test_skr4_ro_piece.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4_ro_piece.py::test_ro92_a_row_compared_only_with_a_piece_of_the_withheld_fold_is_never_none
+FAILED tests/integration/test_skr4_ro_piece.py::test_ro92_release_unrelated_never_frees_it
+FAILED tests/integration/test_skr4_ro_piece.py::test_ro92_sweep_a_new_child_of_w2_conversation_repeating_the_absorbed_request_is_never_none
+3 failed in 6.52s
