@@ -65,6 +65,35 @@ R4V = [
 ]
 
 
+# Seeds F4 triaged by hand after its lane run 3 (F4.md 'Re-runs on ccd6a28'; RECON-83, RECON-85) whose problems
+# triage_r4.py's classifier leaves as 'NEW:': (seed, problem prefix) -> class.
+SEED_CLS = {
+    (13510, "A2 "): "A2-over-withhold rule 7 'the original JARVIS copied' (RECON-85b)",
+    (13514, "A5 "): "A5-second-export-refused (RECON-83)",
+    (13514, "O8 "): "O8/B2-W2-not-on-live-after-refused-export (RECON-83)",
+    (13514, "B2 "): "O8/B2-W2-not-on-live-after-refused-export (RECON-83)",
+    (13522, "A5 "): "A5-released-group-rows-shown-on-live (RECON-85a)",
+}
+
+
+def r4_class(classify, seed, p):
+    c = classify(p)
+    if c.startswith("NEW:"):
+        for (s, pre), k in SEED_CLS.items():
+            if s == seed and p.startswith(pre):
+                return k
+    return c
+
+
+R4V += [
+    ("RECON-85b", "PRODUCT, over-withhold (RECON-85b, open)", "no (a row withheld for good without review; over-withholding)"),
+    ("A5-second-export-refused", "PENDING OWNER point (RECON-83, fail-closed liveness)", "no by itself (nothing readable; the export waits)"),
+    ("W2-not-on-live", "PENDING OWNER point (RECON-83: follows from the refused export)",
+     "YES-liveness (W2's words stay readable on live as the first file left them until the admin keeps the rows; the export refuses and says so)"),
+    ("RECON-85a", "PRODUCT, fail-closed (RECON-85a)", "no (live shows what the admin released; the test copy holds more)"),
+]
+
+
 def r4_verdict(c):
     if c.startswith("NEW:"):
         return "INVESTIGATE", "?"
@@ -91,6 +120,15 @@ for s in (13010, 13024, 13078, 13091, 13098, 13201, 13219, 13233, 13235, 13256, 
 SWV[13580] = ("PRODUCT as documented (RECON-68), fail-closed; PENDING OWNER 13580", "no (held, never one click)")
 
 
+# New or changed second-withhold runs on F-R3, traced in C1 (C1.md 'Triage'): (seed, arm) -> (verdict, privacy).
+SW_TRACED = {
+    (13175, "h0"): ("PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: "
+                    "F-R3 tests with app/ of fee26b4 pass, of ccd6a28 fail; F-R3 with RECON-84's one line reverted passes)",
+                    "no ('live at the end' check_c on the restored state, O2 released_ok and O8/B2, quiet: the rows shown "
+                    "are what an admin released)"),
+}
+
+
 def main():
     mode, files = sys.argv[1], sys.argv[2:]
     after = load(files)
@@ -98,7 +136,7 @@ def main():
         sig = _sig()
         before = load(sorted(glob.glob(os.path.join(P, "S9-seeds/results/s9f*-problems.jsonl"))))
         bname = "F-R2 (S9)"
-        cls = lambda ps: sorted({sig(p) for p in ps})
+        cls = lambda seed, ps: sorted({sig(p) for p in ps})
     else:
         classify = _classifier()
         fs = []
@@ -108,7 +146,7 @@ def main():
                                          "v": "F4 run 6 (916d1eb, pre RECON-90)", "w": "F4 run 7 (fa7932a = F-R3 product)"}[
             re.search(r"r4-f4([tuvw])", f).group(1)])
         bname = "F4"
-        cls = lambda ps: sorted({classify(p) for p in ps})
+        cls = lambda seed, ps: sorted({r4_class(classify, seed, p) for p in ps})
     runs = len(after)
     failing = sorted(k for k, (ps, _) in after.items() if ps)
     print("%s arm on F-R3: seed runs %d, seeds %d, failing runs %d, failing seeds %d" % (
@@ -128,25 +166,27 @@ def main():
             st = "no earlier run"
         elif not bps:
             st = "new"
-        elif cls(ps) == cls(bps):
+        elif cls(k[0], ps) == cls(k[0], bps):
             st = "unchanged, same text" if ps == bps else "unchanged, other text"
         else:
             st = "changed"
         status[st] += 1
         if not ps:
-            rows.append((k, st, [], cls(bps), b[1] if b else "", "", ""))
+            rows.append((k, st, [], cls(k[0], bps), b[1] if b else "", "", ""))
             continue
-        cs = cls(ps)
+        cs = cls(k[0], ps)
         if mode == "sw":
             v, pr = SWV.get(k[0], ("INVESTIGATE", "?"))
-            if st not in ("unchanged, same text", "unchanged, other text"):
+            if k in SW_TRACED:
+                v, pr = SW_TRACED[k]
+            elif st not in ("unchanged, same text", "unchanged, other text"):
                 v, pr = "INVESTIGATE (" + st + "; F-R2: " + v + ")", pr
         else:
             vs = [r4_verdict(c) for c in cs]
             v = "; ".join(sorted({x[0] for x in vs}))
             pr = "; ".join(sorted({x[1] for x in vs}))
         verd[v] += 1
-        rows.append((k, st, cs, cls(bps) if bps else [], b[1] if b else "-", v, pr))
+        rows.append((k, st, cs, cls(k[0], bps) if bps else [], b[1] if b else "-", v, pr))
     print("vs %s, runs by status: %s" % (bname, ", ".join("%s %d" % x for x in sorted(status.items()))))
     if mode == "r4":
         per = collections.defaultdict(collections.Counter)
