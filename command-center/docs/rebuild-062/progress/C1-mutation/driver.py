@@ -306,7 +306,11 @@ def main():
         for t in tests:
             byfile.setdefault(t.split("::")[0], []).append(t)
         brs = [dict(step="BASE", name=f, id="BASE/" + f, edits=[], tests=sorted(set(
-            [f] if any(x == f for x in v) else v))) for f, v in sorted(byfile.items())]
+            [f] if any(x == f for x in v) else v))) for f, v in sorted(byfile.items())
+            if not f.startswith("-") and not f.endswith("/")]
+        lists = {tuple(r["tests"]) for r in rows if any(t.startswith("-") or t.endswith("/") for t in r["tests"])}
+        brs += [dict(step="BASE", name="list%d" % i, id="BASE/list%d" % i, edits=[], tests=list(t))
+                for i, t in enumerate(sorted(lists))]
         run(brs, int(opt("--workers", "3")), opt("--out", os.path.join(S, "baseline.jsonl")), opt("--label", "c1b"))
 
 
