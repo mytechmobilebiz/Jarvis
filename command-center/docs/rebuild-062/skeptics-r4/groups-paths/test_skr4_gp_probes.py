@@ -380,3 +380,36 @@ async def test_gp6_partial_copy_orphan_without_marker(client, fx, copied, where)
         await as_(client, "admin+")
         r = await client.post("/api/brain/sessions/%d/holds/release-unrelated" % await session_pk(other))
         assert r.status_code != 200 or not r.json().get("released"), r.text
+
+
+# --- 6. A conversation deleted (rollback) and created again ----------------------------------------------------------
+
+
+@pytest.mark.parametrize("where", ["w_in_sub_agent", "w_in_root"])
+async def test_gp7_rollback_of_the_run_that_stored_the_uncertain_orphan_then_reimport(client, fx, where):
+    """b1: P and its sub-agent D. b2: D2 (D's summary-only rotation, inherited _delegate_from: P), D gone, D2
+    detached: run2 stores D2. W withheld in D (D2 uncertain) or in P (D member; D2 a member through the marker that
+    still names P). run2 is rolled back (D2 leaves the archive) and b2 imported again (D2 created again): D2's rows are
+    never readable, and its title stays hidden."""
+    from app.models import ArchiveSession as AS
+
+    db = fx["db"]
+    d = b1_sub_agent(db, "rb")
+    await run(fx)
+    summary_rotation(db, "rb")
+    r2 = await run(fx)
+    if where == "w_in_sub_agent":
+        await withhold(client, (await message_of("rbd", d[1]))[0].id)
+    else:
+        p = [r["id"] for r in bj.rows(db, "rbp")]
+        await withhold(client, (await message_of("rbp", p[1]))[0].id)
+    before = await group()
+    assert await readable_rows("rbd2") == [], before
+    async with session_scope() as s:
+        await imp.rollback_run(s, r2["run_id"], ADMIN[0])
+        await s.commit()
+    async with session_scope() as s:
+        gone = await s.scalar(select(AS.id).where(AS.source_session_id == "rbd2"))
+    await run(fx)
+    assert await readable_rows("rbd2") == [], (gone, before, await group())
+    assert not await stored_title("rbd2")

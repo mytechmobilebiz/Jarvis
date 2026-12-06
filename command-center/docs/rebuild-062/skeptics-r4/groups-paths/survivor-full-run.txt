@@ -1,0 +1,5 @@
+mutant gp4:hold_uncertain_released_untrusted (groups._released accepts any covering release), remaining 38 brain integration files in 2 shards:
+shard1 (db skr4gp): 361 passed, 9 skipped in 1300.56s (0:21:40)
+shard2 (db skr4gp2): 353 passed, 2 xfailed in 1063.69s (0:17:43)
+ORACLE_SEEDS=0 property on mutant gp4:hold_uncertain_released_untrusted: '1 failed, 290 passed, 1 skipped, 2 errors in 787.31s (0:13:07)' (the failure/errors were my own probe run colliding on db skr4gp3: deadlock/TRUNCATE); rerun of test_rv3_bug_seed_replayed_exactly on own db skr4gp4: '48 passed in 199.78s (0:03:19)'
+shard files: shard1.txt shard2.txt

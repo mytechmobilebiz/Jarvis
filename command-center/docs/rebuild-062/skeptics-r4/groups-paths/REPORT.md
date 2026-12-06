@@ -26,3 +26,6 @@ Own databases: skr4gp(+_cr), skr4gp2(+_cr) in cc-test-pg. Runner: run.sh <db> <c
 - Final runs: final-fr3.txt "4 failed, 13 passed in 25.39s"; final-fr2.txt "11 failed, 6 passed in 23.98s"
 - Finding GP-1 (MEDIUM): data stored before F1 (no hermes_parent_gone / marker_parent_gone): gp1, gp1b, gp1c fail on
   F-R3 and F-R2 (probes-fr3-gp1-full.txt).
+- [x] full run of gp4:hold_uncertain_released_untrusted: survivor-full-run.txt (SURVIVED unit + all 57 brain integration files + property ORACLE_SEEDS=0)
+- [x] gp7 rollback/re-create probe (pass on F-R3; fails on F-R2 for w_in_sub_agent)
+- Final: final-fr3.txt "4 failed, 15 passed in 41.49s"; final-fr2.txt "12 failed, 7 passed in 38.61s". Done.

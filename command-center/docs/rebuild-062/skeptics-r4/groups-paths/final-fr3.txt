@@ -1,4 +1,4 @@
-FFF.....F........                                                        [100%]
+FFF.....F..........                                                      [100%]
 =================================== FAILURES ===================================
 _ test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold[copied_rows] __
 tests/integration/test_skr4_gp_probes.py:165: in test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold
@@ -38,4 +38,4 @@ FAILED tests/integration/test_skr4_gp_probes.py::test_gp1_pre_f1_dangling_rotati
 FAILED tests/integration/test_skr4_gp_probes.py::test_gp1_pre_f1_dangling_rotation_rows_readable_after_withhold[no_rows_copied]
 FAILED tests/integration/test_skr4_gp_probes.py::test_gp1b_pre_f1_marker_gone_orphan_is_a_member_released_in_one_click
 FAILED tests/integration/test_skr4_gp_probes.py::test_gp1c_pre_f1_one_click_released_orphan_rows_readable_after_the_next_import
-4 failed, 13 passed in 25.39s
+4 failed, 15 passed in 41.49s
