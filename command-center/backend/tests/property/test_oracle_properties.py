@@ -55,7 +55,10 @@ RECORDED_SEEDS: tuple[int, ...] = (13001, 13003, 13004, 13005, 13006, 13007, 130
 #   snippets, a persisted result, W2 deleted between the files, X, and the restore whose removals-only file names W2
 #   while the restored database never stored W2's row (S2). (13480, recorded first, ends with RECON-79's B7 on the
 #   final simulator (D-64/D-65 changed its run): replaced, not weakened.)
-RECORDED_ROUND4_SEEDS: tuple[int, ...] = (13086, 13451)
+# 13781: a 'same tool call' member (a continuation's copy of a persisted tool result, no uid) that JARVIS summarised
+#   in place while W2's own row is in no imported backup: the product took the prune line as W2's text and said
+#   'none' for a row repeating W2's words (RECON-90, fixed); passes in both live-history arms on the fixed code.
+RECORDED_ROUND4_SEEDS: tuple[int, ...] = (13086, 13451, 13781)
 if os.environ.get("ORACLE_RECORDED", "1") != "1":
     RECORDED_SEEDS = ()
     RECORDED_ROUND4_SEEDS = ()
