@@ -19,6 +19,7 @@ CUTT = "tests/property/test_sim_cut_carries_f4.py"
 REL = "tests/integration/test_brain_later_release_f4_062.py"  # needs TEST_DATABASE_URL (own database)
 CAR = "tests/integration/test_brain_carrier_commit_f4_062.py"  # needs TEST_DATABASE_URL (own database)
 IMP = "app/brain/importer.py"
+MRW = "tests/integration/test_brain_member_rewrite_f4_062.py"  # needs TEST_DATABASE_URL (own database)
 
 M = {
  "baseline": ([], [SELF, CONF, NEXT, CUTT]),
@@ -97,6 +98,12 @@ M = {
  "F4:carrier_at_write_other_session": ([(IMP, "candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id])",
                                          "candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id - 1])")],
                                        [CAR]),
+ # RECON-90 (13781): a certain member's row JARVIS rewrote in place is not the withheld text in hand
+ "F4:member_rewrite_off": ([(IMP, "MEMBER_REWRITE_GUARD = True", "MEMBER_REWRITE_GUARD = False")], [MRW]),
+ "F4:member_rewrite_unwired": ([(IMP, "            if row is not None and st is not own and MEMBER_REWRITE_GUARD and self._rewritten_in_place(st.session, row):",
+                                 "            if False:")], [MRW]),
+ "F4:member_rewrite_live_twins": ([(IMP, "                if r.at is not None and not r.active and r.compacted:",
+                                    "                if r.at is not None and r.active and r.compacted:")], [MRW]),
 }
 
 only = sys.argv[1:]

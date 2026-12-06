@@ -156,6 +156,9 @@ CHAT_IN, CHAT_OUT = 200_000, 50_000
 TOOL_IN, TOOL_OUT = 20_000, 4_000
 # F4 (RECON-88): carriers outside every family are held as their conversation is written, before any commit (C1)
 CARRIERS_AT_WRITE = True
+# F4 (RECON-90): a certain member's row JARVIS rewrote in place (an archived twin with another text) is not the
+# withheld text in hand (_w_text)
+MEMBER_REWRITE_GUARD = True
 ARG_OUT = 500
 CARRIED = identity.CARRIED
 SAME_AS_PREVIOUS = identity.SAME_AS_PREVIOUS
@@ -788,6 +791,7 @@ class Processor:
         # stored row id -> (its exact identity, the uids it absorbed): later_rows judges a stored row by what it holds
         self._stored_by_id: dict[int, tuple[identity.Exact, tuple[str, ...]]] = {}
         self._bound_rows: dict[tuple[str, str], src.SourceMessage | None] = {}
+        self._rewrites: dict[str, dict[Any, set[str]]] = {}  # F4 (RECON-90): per session, archived twins' texts
         self._uid_backfill: list[tuple[int, str, list[str]]] = []
         # Texts and contents of the rows matched as members, per group: in memory for this run only.
         self.group_texts: dict[str, set[tuple[str, str, str]]] = {}
@@ -1833,6 +1837,8 @@ class Processor:
             if not st.session or not st.row:
                 continue
             row = self._bound_row(st.session, st.row)
+            if row is not None and st is not own and MEMBER_REWRITE_GUARD and self._rewritten_in_place(st.session, row):
+                continue  # F4 (RECON-90): JARVIS rewrote the member's row in place: it no longer holds the very words
             if row is not None and not identity.is_placeholder(row.content) and not self._absorbs_more(group, row) \
                     and identity.same_row(
                     identity.exact_of_stone(st), identity.exact_of_source(st.session, row)):
@@ -1860,6 +1866,24 @@ class Processor:
             self._w_piece.add(group)
             return piece.content
         return None
+
+    def _rewritten_in_place(self, session_id: str, row: src.SourceMessage) -> bool:
+        """F4 (RECON-90): JARVIS rewrote this row in place: Hermes's proactive prune (hermes_state_prune_rewrite.py
+        rewrite_pruned_rows: the compressor's summary of an old tool result, agent/context_compressor.py
+        _summarize_tool_result) gives the row 'one archived twin of its pre-prune self (active=0, compacted=1)' and
+        takes the replacement under its own id, role, tool_call_id and time. A row of the same session with that role,
+        tool_call_id and time, archived and compacted, with another text is such a twin: the row's text is not the
+        one its stone was made from. A row with a uid is left as it was (a twin sharing a uid is a pending owner
+        decision: same-uid twins)."""
+        if row.uid or row.at is None:
+            return False
+        if session_id not in self._rewrites:
+            self._rewrites[session_id] = twins = {}
+            for r in self.src.backup.messages(session_id):
+                if r.at is not None and not r.active and r.compacted:
+                    twins.setdefault((r.role, r.tool_call_id or "", r.at), set()).add(identity.flat(r.content))
+        twins = self._rewrites[session_id].get((row.role, row.tool_call_id or "", row.at))
+        return bool(twins) and any(t != identity.flat(row.content) for t in twins)
 
     def _is_piece(self, group: str, row: src.SourceMessage) -> bool:
         """Rebuild S4 (RECON-64): the row absorbed fewer messages than the withheld row had when it was stored (a

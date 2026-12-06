@@ -67,3 +67,7 @@ F4:carrier_at_write_off	app/brain/importer.py	CAUGHT	1 failed, 2 passed in 6.24s
 F4:carrier_at_write_noscan	app/brain/review.py	CAUGHT	1 failed, 2 passed in 6.29s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
 F4:carrier_at_write_records	app/brain/importer.py	CAUGHT	1 failed, 2 passed in 6.73s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_release_decided_on_the_decision_backup_keeps_its_row_readable_on_live
 F4:carrier_at_write_other_session	app/brain/importer.py	CAUGHT	1 failed, 2 passed in 6.62s	tests/integration/test_brain_carrier_commit_f4_062.py::test_f4_recon88_a_carrier_outside_every_family_is_never_committed_readable
+baseline	-	BASELINE	42 passed in 9.99s	-
+F4:member_rewrite_off	app/brain/importer.py	CAUGHT	1 failed, 1 passed in 6.45s	tests/integration/test_brain_member_rewrite_f4_062.py::test_f4_recon90_a_member_jarvis_summarised_in_place_is_not_the_withheld_text
+F4:member_rewrite_unwired	app/brain/importer.py	CAUGHT	1 failed, 1 passed in 6.50s	tests/integration/test_brain_member_rewrite_f4_062.py::test_f4_recon90_a_member_jarvis_summarised_in_place_is_not_the_withheld_text
+F4:member_rewrite_live_twins	app/brain/importer.py	CAUGHT	1 failed, 1 passed in 6.49s	tests/integration/test_brain_member_rewrite_f4_062.py::test_f4_recon90_a_member_jarvis_summarised_in_place_is_not_the_withheld_text
