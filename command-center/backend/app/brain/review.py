@@ -722,7 +722,8 @@ SCAN_CHUNK = 2000
 
 
 async def hold_carriers(session: AsyncSession, texts: dict[str, str | None], *, actor: str, cause: str,
-                        ip: str = "", candidates: dict[str, list[str]] | None = None) -> dict[str, int]:
+                        ip: str = "", candidates: dict[str, list[str]] | None = None,
+                        session_ids: Iterable[int] | None = None) -> dict[str, int]:
     """Carriers of a withheld text in hand (texts: anchor -> text, in memory only), held per row (option C, rebuild
     R3): a full scan of every readable stored row (no prefilter by the withheld text's longest words; only the quick
     filter that never skips a row a reading could relate: identity.quick_related), wherever it is, compared over every
@@ -737,7 +738,12 @@ async def hold_carriers(session: AsyncSession, texts: dict[str, str | None], *, 
     Stabilisation S7 (RECON-68): `candidates` (anchor -> texts) are, for a withheld text this backup holds no verified
     copy of, the texts of members an earlier rule took as it (a kept 'identical' hold, a row with W's uid): compared
     the same way, so a carrier of the withheld words is held although W's own row is gone (fail-closed: a candidate
-    that is not W's text holds more, never less)."""
+    that is not W's text holds more, never less).
+
+    Fix round 4 (F4, RECON-88): `session_ids` limits the scan to the rows of those conversations (titles and memory
+    items are left to the full sweep): the importer holds the carriers of a conversation it just wrote before the
+    commit that would show them (plan 3.3, C1: no withheld text is readable at any moment)."""
+    only = None if session_ids is None else sorted({int(x) for x in session_ids})
     pairs: list[tuple[str, str]] = sorted({(a, w) for a, w in (texts or {}).items()
                                            if a and w and identity.wform(w) is not None}
                                           | {(a, w) for a, ws in (candidates or {}).items() for w in ws
@@ -761,9 +767,11 @@ async def hold_carriers(session: AsyncSession, texts: dict[str, str | None], *, 
     cands: dict[int, list[tuple[str, tuple[str, ...]]]] = {}
     last = 0
     while True:  # the full stored-row scan, in chunks by id (rows only, never the text kept)
-        batch = (await session.execute(select(ArchiveMessage.id, ArchiveMessage.content, ArchiveMessage.tool_calls)
-                                       .where(ArchiveMessage.withheld.is_(False), ArchiveMessage.id > last)
-                                       .order_by(ArchiveMessage.id).limit(SCAN_CHUNK))).all()
+        scan = select(ArchiveMessage.id, ArchiveMessage.content, ArchiveMessage.tool_calls).where(
+            ArchiveMessage.withheld.is_(False), ArchiveMessage.id > last)
+        if only is not None:
+            scan = scan.where(ArchiveMessage.session_id.in_(only))
+        batch = (await session.execute(scan.order_by(ArchiveMessage.id).limit(SCAN_CHUNK))).all()
         if not batch:
             break
         last = int(batch[-1][0])
@@ -801,6 +809,9 @@ async def hold_carriers(session: AsyncSession, texts: dict[str, str | None], *, 
         await withhold_copies(session, messages=held, actor=actor, cause=cause, ip=ip)
         for sid_ in sorted({r.session_id for r in held}):
             await recompute_session(session, sid_)
+    if only is not None:
+        await session.flush()
+        return out
     # Titles: a conversation's title that carries a withheld text (Hermes derives it from the first user message) is
     # hidden for good, as the title trigger hides a group conversation's
     hidden: list[int] = []

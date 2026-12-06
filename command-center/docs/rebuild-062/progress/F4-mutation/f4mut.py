@@ -17,6 +17,8 @@ NEXT = "tests/property/test_scenario_next_review_f4.py"
 REV = "app/brain/review.py"
 CUTT = "tests/property/test_sim_cut_carries_f4.py"
 REL = "tests/integration/test_brain_later_release_f4_062.py"  # needs TEST_DATABASE_URL (own database)
+CAR = "tests/integration/test_brain_carrier_commit_f4_062.py"  # needs TEST_DATABASE_URL (own database)
+IMP = "app/brain/importer.py"
 
 M = {
  "baseline": ([], [SELF, CONF, NEXT, CUTT]),
@@ -86,6 +88,13 @@ M = {
  "F4:release_later_on_evidence_unwired": ([(REV, "    if decided_by is None and stone.via in RELEASE_ON_EVIDENCE and stone.decided_on:",
                                             "    if decided_by is None and stone.via in brain_groups.RELEASE_ON_EVIDENCE and stone.decided_on:")],
                                           [REL]),
+ # RECON-88 (13636): a carrier outside every family is held as its conversation is written, before any commit
+ "F4:carrier_at_write_off": ([(IMP, "CARRIERS_AT_WRITE = True", "CARRIERS_AT_WRITE = False")], [CAR]),
+ "F4:carrier_at_write_noscan": ([(REV, "            scan = scan.where(ArchiveMessage.session_id.in_(only))",
+                                  "            scan = scan.where(ArchiveMessage.session_id.in_([]))")], [CAR]),
+ "F4:carrier_at_write_other_session": ([(IMP, "candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id])",
+                                         "candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id - 1])")],
+                                       [CAR]),
 }
 
 only = sys.argv[1:]

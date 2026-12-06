@@ -154,6 +154,8 @@ DEFAULT_ACTOR = "importer (cli)"
 PHASES = ("files", "jobs", "sessions", "orphans")
 CHAT_IN, CHAT_OUT = 200_000, 50_000
 TOOL_IN, TOOL_OUT = 20_000, 4_000
+# F4 (RECON-88): carriers outside every family are held as their conversation is written, before any commit (C1)
+CARRIERS_AT_WRITE = True
 ARG_OUT = 500
 CARRIED = identity.CARRIED
 SAME_AS_PREVIOUS = identity.SAME_AS_PREVIOUS
@@ -2999,6 +3001,17 @@ class Processor:
         changed = await self.write_messages(plans, rows, sess_id, withheld, why, ss)
         changed += await self._blank_stored_twins()
         await self._tripwire_locations(sess_id)
+        if self.write and sess_id > 0 and not withheld and CARRIERS_AT_WRITE and not self.family_groups(ss.id) \
+                and ss.id[:200] not in self._group_of and (self.w_texts or self.w_candidates):
+            # F4 (RECON-88; plan 3.3, C1): a carrier of a withheld text in hand in a conversation outside every family
+            # is held before the session's checkpoint commits it (the central sweep at the end held it only after a
+            # commit had shown it); the same scan, texts and exemptions as that sweep (review.hold_carriers)
+            from . import review
+            got = await review.hold_carriers(
+                self.s, {g: t for g, t in self.w_texts.items() if t is not None}, actor=self.actor, cause="import",
+                candidates={g: list(v) for g, v in self.w_candidates.items()}, session_ids=[sess_id])
+            if got.get("carrier_rows_held"):
+                self.t.bump("carrier_rows_held_as_written", got["carrier_rows_held"])
         if self._later_session and ss.id[:200] not in self.replay_sessions:
             await self._plan_counts(ss, plans, rows, created)
         if title_held and not title_hidden_other and not withheld and not member_titled:
