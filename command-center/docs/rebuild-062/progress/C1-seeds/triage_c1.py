@@ -73,6 +73,8 @@ SEED_CLS = {
     (13514, "O8 "): "O8/B2-W2-not-on-live-after-refused-export (RECON-83)",
     (13514, "B2 "): "O8/B2-W2-not-on-live-after-refused-export (RECON-83)",
     (13522, "A5 "): "A5-released-group-rows-shown-on-live (RECON-85a)",
+    (13126, "B2 "): "B2-quote-original (RECON-86)",
+    (13636, "A5 "): "A5-mixed: released uncertain rows shown on live (RECON-85a) + carriers held on live only (RECON-85e)",
 }
 
 
@@ -90,6 +92,8 @@ R4V += [
     ("A5-second-export-refused", "PENDING OWNER point (RECON-83, fail-closed liveness)", "no by itself (nothing readable; the export waits)"),
     ("W2-not-on-live", "PENDING OWNER point (RECON-83: follows from the refused export)",
      "YES-liveness (W2's words stay readable on live as the first file left them until the admin keeps the rows; the export refuses and says so)"),
+    ("A5-mixed", "PRODUCT, fail-closed (RECON-85a, RECON-85e)",
+     "no (live's check_c quiet: O2 released_ok on the uncertain conversation's readable rows, O8/B2; live holds the carriers)"),
     ("RECON-85a", "PRODUCT, fail-closed (RECON-85a)", "no (live shows what the admin released; the test copy holds more)"),
 ]
 
@@ -121,12 +125,15 @@ SWV[13580] = ("PRODUCT as documented (RECON-68), fail-closed; PENDING OWNER 1358
 
 
 # New or changed second-withhold runs on F-R3, traced in C1 (C1.md 'Triage'): (seed, arm) -> (verdict, privacy).
-SW_TRACED = {
-    (13175, "h0"): ("PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: "
+SW_TRACED = {}
+SW84 = {13175: "h0, h1", 13250: "h0, h1"}  # new B7 runs whose run on F-R3 with RECON-84's line reverted passes (arms run)
+SW_TRACED[(13175, "h0")] = ("PENDING OWNER (RECON-79 shape (b) with RECON-70: restore order); new since RECON-84 (ccd6a28, bisected: "
                     "F-R3 tests with app/ of fee26b4 pass, of ccd6a28 fail; F-R3 with RECON-84's one line reverted passes)",
                     "no ('live at the end' check_c on the restored state, O2 released_ok and O8/B2, quiet: the rows shown "
-                    "are what an admin released)"),
-}
+                    "are what an admin released)")
+for _s in SW84:
+    for _a in ("h0", "h1"):
+        SW_TRACED[(_s, _a)] = SW_TRACED[(13175, "h0")]
 
 
 def main():
