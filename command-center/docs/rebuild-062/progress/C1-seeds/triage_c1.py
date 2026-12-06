@@ -74,7 +74,7 @@ SEED_CLS = {
     (13514, "B2 "): "O8/B2-W2-not-on-live-after-refused-export (RECON-83)",
     (13522, "A5 "): "A5-released-group-rows-shown-on-live (RECON-85a)",
     (13126, "B2 "): "B2-quote-original (RECON-86)",
-    (13636, "A5 "): "A5-mixed: released uncertain rows shown on live (RECON-85a) + carriers held on live only (RECON-85e)",
+    (13636, "A5 seed 13636: test copy vs live"): "A5-mixed: released uncertain rows shown on live (RECON-85a) + carriers held on live only (RECON-85e)",
 }
 
 
