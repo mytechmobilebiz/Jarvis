@@ -1,0 +1,4 @@
+span_cut_width_off       carrier  a vision_analyze summary whose question (a wrapper + W) is cut at 50 without a mark                  product=['cut'] mutant=[]
+masked_unwrap_off        carrier  an FTS5 snippet ('>>>term<<<', cut: '...') of a W that has its own '>>>' and '<<<'                   product=[] mutant=[]
+reply_quote_reading_off  group    a JSON copy (a session_search read) of a reply that quotes W's first 60 characters                   product=('part_of',) mutant=('none',)
+lead_prefix_off          carrier  a generic prune line (window reading: lead, not unit) whose value is W cut at 40                     product=['cut'] mutant=['cut']

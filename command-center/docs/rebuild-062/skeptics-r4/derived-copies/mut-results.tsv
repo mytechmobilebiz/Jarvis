@@ -10,3 +10,11 @@ prune_window_off	CAUGHT	1 failed, 142 passed in 1.87s	FAILED tests/property/test
 parse_fail_rest_off	SURVIVED	202 passed in 66.15s (0:01:06)	-
 lead_prefix_off	SURVIVED	202 passed in 66.19s (0:01:06)	-
 masked_frag_off	CAUGHT	1 failed, 93 passed in 0.83s	FAILED tests/unit/test_brain_derived_f3_062.py::test_f3_f1_highlight_marks_read_as_masks_cut_and_part_of_included
+masked_unwrap_off	SURVIVED	202 passed in 68.33s (0:01:08)	-
+quick_snapshot_off	CAUGHT	1 failed, 38 passed in 0.23s	FAILED tests/unit/test_brain_carriers_r2_062.py::test_p2_a_snapshot_of_earlier_turns_is_never_skipped_by_the_quick_filter
+quick_quote_shape_off	CAUGHT	1 failed, 137 passed in 1.36s	FAILED tests/unit/test_brain_mutation_closure_s5_062.py::test_p2_a_cut_quoted_over_marked_lines_is_never_skipped_by_the_quick_filter
+reply_quote_reading_off	SURVIVED	202 passed in 66.17s (0:01:06)	-
+short_w_family_off	CAUGHT	1 failed, 11 passed in 0.20s	FAILED tests/unit/test_brain_carriers_r2_062.py::test_oci_a_short_withheld_text_in_another_case_is_ambiguous_not_none
+span_cut_width_off	SURVIVED	202 passed in 66.43s (0:01:06)	-
+tail_gram_gate_strict	CAUGHT	1 failed, 146 passed in 3.10s	FAILED tests/property/test_hermes_preview_f3.py::test_f3_m1_unrepr_cut_keep_a_preview_cut_inside_ws_escape_is_a_cut
+capped_not_checked_off	CAUGHT	1 failed, 55 passed in 0.24s	FAILED tests/unit/test_brain_derived3_062.py::test_n2_nesting_past_the_depth_cap_is_not_checked

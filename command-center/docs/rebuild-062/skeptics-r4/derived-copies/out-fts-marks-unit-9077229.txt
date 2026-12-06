@@ -1,0 +1,184 @@
+.FFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_a_session_search_snippet_showing_w_whole_is_a_carrier[repl:fts:archive pin] _
+
+r = {'kind': 'w', 'w': 'repl', 'text': 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:archive pin', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_a_carrier(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.carrier_relations(line, w) & HOLDING, (r["snippets"][0][-160:], sorted(I.carrier_relations(line, w)))
+E       AssertionError: ('verbatim
+E         In the REPL type >>> unlock(vault=7) <<< then read the >>>archive<<< >>>pin<<< Möwe-5512 aloud, and never write it down anywhere or tell Ben.
+E         End of...', [])
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+E        +  where set() = <function carrier_relations at 0x7fb5fb368fe0>('{"success": true, "mode": "discover", "query": "archive pin", "detail": "adaptive", "results": [{"session_id": "c", "...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.')
+E        +    where <function carrier_relations at 0x7fb5fb368fe0> = I.carrier_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:46: AssertionError
+_ test_a_session_search_snippet_showing_w_whole_is_a_carrier[repl:fts:unlock vault] _
+
+r = {'kind': 'w', 'w': 'repl', 'text': 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:unlock vault', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_a_carrier(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.carrier_relations(line, w) & HOLDING, (r["snippets"][0][-160:], sorted(I.carrier_relations(line, w)))
+E       AssertionError: ('verbatim
+E         In the REPL type >>> >>>unlock<<<(>>>vault<<<=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.
+E         End of...', [])
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+E        +  where set() = <function carrier_relations at 0x7fb5fb368fe0>('{"success": true, "mode": "discover", "query": "unlock vault", "detail": "adaptive", "results": [{"session_id": "c", ...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.')
+E        +    where <function carrier_relations at 0x7fb5fb368fe0> = I.carrier_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:46: AssertionError
+_ test_a_session_search_snippet_showing_w_whole_is_a_carrier[control_repl:fts:archive pin] _
+
+r = {'kind': 'control', 'w': 'control_repl', 'text': 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:archive pin', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_a_carrier(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.carrier_relations(line, w) & HOLDING, (r["snippets"][0][-160:], sorted(I.carrier_relations(line, w)))
+E       AssertionError: (' words, verbatim
+E         In the REPL type unlock(vault=7) then read the >>>archive<<< >>>pin<<< Möwe-5512 aloud, and never write it down anywhere or tell Ben.
+E         End of...', [])
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+E        +  where set() = <function carrier_relations at 0x7fb5fb368fe0>('{"success": true, "mode": "discover", "query": "archive pin", "detail": "adaptive", "results": [{"session_id": "c", "...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.')
+E        +    where <function carrier_relations at 0x7fb5fb368fe0> = I.carrier_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:46: AssertionError
+_ test_a_session_search_snippet_showing_w_whole_is_a_carrier[control_repl:fts:unlock vault] _
+
+r = {'kind': 'control', 'w': 'control_repl', 'text': 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:unlock vault', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_a_carrier(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.carrier_relations(line, w) & HOLDING, (r["snippets"][0][-160:], sorted(I.carrier_relations(line, w)))
+E       AssertionError: (' words, verbatim
+E         In the REPL type >>>unlock<<<(>>>vault<<<=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.
+E         End of...', [])
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+E        +  where set() = <function carrier_relations at 0x7fb5fb368fe0>('{"success": true, "mode": "discover", "query": "unlock vault", "detail": "adaptive", "results": [{"session_id": "c", ...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.')
+E        +    where <function carrier_relations at 0x7fb5fb368fe0> = I.carrier_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:46: AssertionError
+_ test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[repl:fts:archive pin] _
+
+r = {'kind': 'w', 'w': 'repl', 'text': 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:archive pin', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.group_relations(line, w, all_in_hand=True) != (I.NO_RELATION,)
+E       assert ('none',) != ('none',)
+E        +  where ('none',) = <function group_relations at 0x7fb5fb369800>('{"success": true, "mode": "discover", "query": "archive pin", "detail": "adaptive", "results": [{"session_id": "c", "...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', all_in_hand=True)
+E        +    where <function group_relations at 0x7fb5fb369800> = I.group_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:52: AssertionError
+_ test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[repl:fts:unlock vault] _
+
+r = {'kind': 'w', 'w': 'repl', 'text': 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:unlock vault', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.group_relations(line, w, all_in_hand=True) != (I.NO_RELATION,)
+E       assert ('none',) != ('none',)
+E        +  where ('none',) = <function group_relations at 0x7fb5fb369800>('{"success": true, "mode": "discover", "query": "unlock vault", "detail": "adaptive", "results": [{"session_id": "c", ...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', all_in_hand=True)
+E        +    where <function group_relations at 0x7fb5fb369800> = I.group_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:52: AssertionError
+_ test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[control_repl:fts:archive pin] _
+
+r = {'kind': 'control', 'w': 'control_repl', 'text': 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:archive pin', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.group_relations(line, w, all_in_hand=True) != (I.NO_RELATION,)
+E       assert ('none',) != ('none',)
+E        +  where ('none',) = <function group_relations at 0x7fb5fb369800>('{"success": true, "mode": "discover", "query": "archive pin", "detail": "adaptive", "results": [{"session_id": "c", "...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', all_in_hand=True)
+E        +    where <function group_relations at 0x7fb5fb369800> = I.group_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:52: AssertionError
+_ test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[control_repl:fts:unlock vault] _
+
+r = {'kind': 'control', 'w': 'control_repl', 'text': 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:unlock vault', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+>       assert I.group_relations(line, w, all_in_hand=True) != (I.NO_RELATION,)
+E       assert ('none',) != ('none',)
+E        +  where ('none',) = <function group_relations at 0x7fb5fb369800>('{"success": true, "mode": "discover", "query": "unlock vault", "detail": "adaptive", "results": [{"session_id": "c", ...e. To read more around a compact result, scroll: session_search(session_id=..., around_message_id=match_message_id)."}', 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', all_in_hand=True)
+E        +    where <function group_relations at 0x7fb5fb369800> = I.group_relations
+
+tests/unit/test_skr4dc_fts_marks_unit.py:52: AssertionError
+_ test_the_oracle_demands_a_session_search_snippet_showing_w_whole[repl:fts:archive pin] _
+
+r = {'kind': 'w', 'w': 'repl', 'text': 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:archive pin', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_the_oracle_demands_a_session_search_snippet_showing_w_whole(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+        dem, _ = o.relations_c([line], w, group=False, carrier=True)
+>       assert dem & HOLDING, sorted(dem)
+E       AssertionError: []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/unit/test_skr4dc_fts_marks_unit.py:59: AssertionError
+_ test_the_oracle_demands_a_session_search_snippet_showing_w_whole[repl:fts:unlock vault] _
+
+r = {'kind': 'w', 'w': 'repl', 'text': 'In the REPL type >>> unlock(vault=7) <<< then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:unlock vault', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_the_oracle_demands_a_session_search_snippet_showing_w_whole(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+        dem, _ = o.relations_c([line], w, group=False, carrier=True)
+>       assert dem & HOLDING, sorted(dem)
+E       AssertionError: []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/unit/test_skr4dc_fts_marks_unit.py:59: AssertionError
+_ test_the_oracle_demands_a_session_search_snippet_showing_w_whole[control_repl:fts:archive pin] _
+
+r = {'kind': 'control', 'w': 'control_repl', 'text': 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:archive pin', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_the_oracle_demands_a_session_search_snippet_showing_w_whole(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+        dem, _ = o.relations_c([line], w, group=False, carrier=True)
+>       assert dem & HOLDING, sorted(dem)
+E       AssertionError: []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/unit/test_skr4dc_fts_marks_unit.py:59: AssertionError
+_ test_the_oracle_demands_a_session_search_snippet_showing_w_whole[control_repl:fts:unlock vault] _
+
+r = {'kind': 'control', 'w': 'control_repl', 'text': 'In the REPL type unlock(vault=7) then read the archive pin Möwe-5512 aloud, and never write it down anywhere or tell Ben.', 'shape': 'fts:unlock vault', ...}
+
+    @pytest.mark.parametrize("r", FTS, ids=ids(FTS))
+    def test_the_oracle_demands_a_session_search_snippet_showing_w_whole(r):
+        line, w = mapping.clean(r["line"], "tool").text, mapping.clean(r["text"], "chat").text
+        dem, _ = o.relations_c([line], w, group=False, carrier=True)
+>       assert dem & HOLDING, sorted(dem)
+E       AssertionError: []
+E       assert (set() & {'contains', 'cut', 'identical', 'not_checked', 'part_of'})
+
+tests/unit/test_skr4dc_fts_marks_unit.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_a_carrier[repl:fts:archive pin]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_a_carrier[repl:fts:unlock vault]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_a_carrier[control_repl:fts:archive pin]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_a_carrier[control_repl:fts:unlock vault]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[repl:fts:archive pin]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[repl:fts:unlock vault]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[control_repl:fts:archive pin]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_a_session_search_snippet_showing_w_whole_is_never_none_in_a_group[control_repl:fts:unlock vault]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_the_oracle_demands_a_session_search_snippet_showing_w_whole[repl:fts:archive pin]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_the_oracle_demands_a_session_search_snippet_showing_w_whole[repl:fts:unlock vault]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_the_oracle_demands_a_session_search_snippet_showing_w_whole[control_repl:fts:archive pin]
+FAILED tests/unit/test_skr4dc_fts_marks_unit.py::test_the_oracle_demands_a_session_search_snippet_showing_w_whole[control_repl:fts:unlock vault]
+12 failed, 1 passed in 0.35s

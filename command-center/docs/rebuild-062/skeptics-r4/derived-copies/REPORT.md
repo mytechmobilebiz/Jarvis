@@ -70,3 +70,21 @@ Own databases: skr4dc, skr4dc_cr, skr4dc2, skr4dc2_cr (dropped at the end).
   character 3,800) readable with W's first 151 folded characters at the withhold and after a later import; an
   unrelated tool call whose arguments hold a long W (stored cut at 500) readable with 411 characters. Control (W
   before the cut) held. F-R2 identical ("2 failed, 1 passed in 5.43s").
+
+## F-F (HIGH outside groups / MEDIUM in a group, new): an FTS5 snippet of a W that has its own '>>> ... <<<'
+- RECON-74 reads highlight marks as masks: every mark removed, or each '>>>(.*?)<<<' pair unwrapped, "(a '>>>' or
+  '<<<' of W's own kept)". When W itself has a '>>>' before a '<<<' (a Python REPL prompt '>>> unlock(vault=7) <<<', a
+  bash here-string), the non-greedy pair regex unwraps W's OWN pair first and the all-marks variant drops W's own marks
+  too: no variant equals W's text with only Hermes's marks removed. A session_search hit (real Hermes b1a63506,
+  skr4dc_gen4.py, fixture skr4dc_marks_texts.json: W after character 4,000 of a summary, so the snippet is the only
+  copy) shows W whole (129 folded characters) and relates to nothing: carrier {} / group ('none',) / oracle {}.
+  Control (the same W without its own marks): 'contains'.
+- test_skr4dc_fts_marks_unit.py: a88ade7 "6 failed, 7 passed in 0.36s" (the repl rows; controls pass);
+  F-R2 9077229 "12 failed, 1 passed in 0.35s" (the controls fail too there: the round-3 F1 shape, open on F-R2).
+- test_skr4dc_fts_marks_flows.py: a88ade7 "2 failed, 1 passed in 5.22s":
+  outside every group, the search result in unrelated conversation O: {'withhold': 'readable', 'later import':
+  'readable'} (control held); in W's own conversation: ('held with its conversation: a withheld conversation group',
+  ['none'], 'summary') - wrong evidence. F-R2 "3 failed in 5.02s" (control readable too): NOT identical; F-R2 is a
+  superset (the shape is the part of round-3 F1 that the F3 fix left open).
+- Not re-reported: the snippet that starts inside W (an end piece; RECON-74 'kept as it was, pending N3/R5b') and the
+  LIKE route's 120-character middle windows (none for W and control alike).

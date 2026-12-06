@@ -1,0 +1,54 @@
+F.F                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_skr4dc_a_session_search_snippet_showing_w_whole_in_an_unrelated_conversation_is_held[repl] _
+
+client = <httpx.AsyncClient object at 0x7fe3ec2734d0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3651/test_skr4dc_a_session_search_s0')
+w = 'repl'
+
+    @pytest.mark.parametrize("w", ["repl", "control_repl"])
+    async def test_skr4dc_a_session_search_snippet_showing_w_whole_in_an_unrelated_conversation_is_held(client, tmp_path, w):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        r = line(w, "fts:archive pin")
+        p = conversation(db, "mp", T, [("user", "Where is the spare key?"), ("assistant", r["text"])])
+        t = search_row(db, "mo", T + 2 * DAY, "archive pin", r["line"])
+        await run(fx)
+        assert await state("mo", t) == "readable"
+        await withhold(client, (await message_of("mp", p[1]))[0].id)
+        seen = {"withhold": await state("mo", t)}
+        await run(fx)
+        seen["later import"] = await state("mo", t)
+>       assert not [k for k, v in seen.items() if v == "readable"], seen
+E       AssertionError: {'withhold': 'readable', 'later import': 'readable'}
+E       assert not ['withhold', 'later import']
+
+tests/integration/test_skr4dc_fts_marks_flows.py:56: AssertionError
+_____ test_skr4dc_the_same_snippet_in_ws_own_conversation_never_says_none ______
+
+client = <httpx.AsyncClient object at 0x7fe3eaf320d0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3651/test_skr4dc_the_same_snippet_i0')
+
+    async def test_skr4dc_the_same_snippet_in_ws_own_conversation_never_says_none(client, tmp_path):
+        fx = bj.mini(tmp_path / "fx")
+        db = fx["db"]
+        r = line("repl", "fts:archive pin")
+        p = conversation(db, "mp", T, [("user", "Where is the spare key?"), ("assistant", r["text"]),
+                                       ("user", "Did we talk about the archive pin?"), ("assistant", "")])
+        bj.change(db, "UPDATE messages SET tool_calls = ? WHERE id = ?", json.dumps([{
+            "id": "call_s", "type": "function",
+            "function": {"name": "session_search", "arguments": json.dumps({"query": "archive pin"})}}]), p[3])
+        t = bj.add_row(db, "mp", "tool", r["line"], T + 10, tool_call_id="call_s", tool_name="session_search")
+        await run(fx)
+        await withhold(client, (await message_of("mp", p[1]))[0].id)
+        m = (await message_of("mp", t))[-1]
+        h = (await holds(client))[m.id]
+>       assert h["relations"] != [identity.NO_RELATION], (h["rule"], h["relations"], h["form"])
+E       AssertionError: ('held with its conversation: a withheld conversation group', ['none'], 'summary')
+E       assert ['none'] != ['none']
+
+tests/integration/test_skr4dc_fts_marks_flows.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_skr4dc_fts_marks_flows.py::test_skr4dc_a_session_search_snippet_showing_w_whole_in_an_unrelated_conversation_is_held[repl]
+FAILED tests/integration/test_skr4dc_fts_marks_flows.py::test_skr4dc_the_same_snippet_in_ws_own_conversation_never_says_none
+2 failed, 1 passed in 5.22s
